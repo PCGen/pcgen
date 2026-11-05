@@ -30,6 +30,7 @@ import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.event.ActionEvent;
+import java.awt.event.MouseEvent;
 import java.text.NumberFormat;
 import java.util.Arrays;
 import java.util.Collection;
@@ -57,6 +58,7 @@ import javax.swing.LayoutFocusTraversalPolicy;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
+import javax.swing.ToolTipManager;
 import javax.swing.border.Border;
 import javax.swing.border.TitledBorder;
 import javax.swing.event.HyperlinkEvent;
@@ -195,7 +197,17 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 		this.classComboBox = new JComboBox<>();
 		this.tabLabelField = new JTextField();
 		this.ageField = new JFormattedTextField(NumberFormat.getIntegerInstance());
-		this.generateRollsButton = new JButton();
+		// Report the tooltip even while disabled, so the user learns why Roll is
+		// inert in non-rolled stat-generation methods (Swing hides tooltips on
+		// disabled components by default).
+		this.generateRollsButton = new JButton()
+		{
+			@Override
+			public String getToolTipText(MouseEvent event)
+			{
+				return getToolTipText();
+			}
+		};
 		this.rollMethodButton = new JButton();
 		this.createMonsterButton = new JButton();
 		this.addLevelsButton = new JButton();
@@ -708,6 +720,10 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 
 		random.setAction(models.get(RandomNameAction.class));
 		generateRollsButton.setAction(models.get(GenerateRollsAction.class));
+		// Set the tooltip after setAction, which would otherwise clear it: the action
+		// defines no SHORT_DESCRIPTION. Registering keeps the tip showing while disabled.
+		generateRollsButton.setToolTipText(LanguageBundle.getString("in_sumGenerate_Rolls_Tip")); //$NON-NLS-1$
+		ToolTipManager.sharedInstance().registerComponent(generateRollsButton);
 		rollMethodButton.setAction(models.get(RollMethodAction.class));
 		createMonsterButton.setAction(models.get(CreateMonsterAction.class));
 		AddLevelsAction addLevelsAction = models.get(AddLevelsAction.class);

@@ -1602,7 +1602,15 @@ public class CharacterFacadeImpl
 	@Override
 	public boolean isStatRollEnabled()
 	{
-		return (charLevelsFacade.getSize() == 0);
+		// Rolling only produces a visible result for a dice-rolled method; the
+		// other methods assign fixed scores, so the button must be inert there.
+		if (charLevelsFacade.getSize() != 0)
+		{
+			return false;
+		}
+		GameMode game = dataSet.getGameMode();
+		return game.getRollMethod() == Constants.CHARACTER_STAT_METHOD_ROLLED
+			&& game.getCurrentRollingMethod() != null;
 	}
 
 	/**
