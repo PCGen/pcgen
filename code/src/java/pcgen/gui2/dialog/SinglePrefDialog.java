@@ -61,6 +61,10 @@ public final class SinglePrefDialog extends JDialog
 		this.getContentPane().add(prefsPanel, BorderLayout.CENTER);
 		this.getContentPane().add(GuiUtility.wrapParentAsJFXPanel(controlPanel), BorderLayout.PAGE_END);
 		prefsPanel.applyOptionValuesToControls();
+		// The embedded JavaFX panels set their scenes on the FX thread "eventually", so
+		// their preferred size is not yet known; size them before packing or the dialog
+		// collapses the form to a near-zero height.
+		GuiUtility.sizeEmbeddedJFXPanels(this.getContentPane());
 		pack();
 		Utility.installEscapeCloseOperation(this);
 	}
