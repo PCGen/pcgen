@@ -92,7 +92,7 @@ public final class PurchaseModeFrame extends JDialog
 
 	/** Creates new form PurchaseModeFrame
 	 */
-	PurchaseModeFrame()
+	public PurchaseModeFrame()
 	{
 		initComponents();
 	}
@@ -715,7 +715,7 @@ public final class PurchaseModeFrame extends JDialog
 	/**
 	 * @param statMin The new lowest value a purchase mode can take a stat to.
 	 */
-	void setStatMin(int statMin)
+	public void setStatMin(int statMin)
 	{
 		this.statMin = statMin;
 	}
@@ -723,7 +723,7 @@ public final class PurchaseModeFrame extends JDialog
 	/**
 	 * @param statMax The new highest value a purchase mode can take a stat to.
 	 */
-	void setStatMax(int statMax)
+	public void setStatMax(int statMax)
 	{
 		this.statMax = statMax;
 	}
