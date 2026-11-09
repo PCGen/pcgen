@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  * Copyright 2026 Vest <Vest@users.noreply.github.com>
+  * Distributed under the GNU Lesser General Public License, version 2.1 or later.
+  -->
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:id="root"
+      styleClass="character-stats"
+      fx:controller="pcgen.gui3.preferences.CharacterStatsController">
+    <Label fx:id="headingLabel" styleClass="section-heading"/>
+
+    <VBox fx:id="userRolledCard" styleClass="method-card">
+        <RadioButton fx:id="abilitiesUserRolledButton" styleClass="option-choice"
+                     text="%in_Prefs_abilitiesUserRolled"/>
+    </VBox>
+
+    <VBox fx:id="allSameCard" styleClass="method-card">
+        <RadioButton fx:id="abilitiesAllSameButton" styleClass="option-choice"
+                     text="%in_Prefs_abilitiesAllSame"/>
+        <HBox styleClass="option-detail">
+            <ComboBox fx:id="abilityScoreCombo"/>
+        </HBox>
+    </VBox>
+
+    <VBox fx:id="rolledCardContainer"/>
+
+    <VBox fx:id="purchaseCard" styleClass="method-card">
+        <RadioButton fx:id="abilitiesPurchasedButton" styleClass="option-choice"
+                     text="%in_Prefs_abilitiesPurchased"/>
+        <HBox fx:id="purchaseModeRow" styleClass="option-detail">
+            <ComboBox fx:id="abilityPurchaseModeCombo"/>
+        </HBox>
+        <HBox styleClass="option-detail">
+            <Button fx:id="purchaseModeButton" text="%in_Prefs_purchaseModeConfig"
+                    onAction="#onPurchaseModeConfig"/>
+        </HBox>
+    </VBox>
+
+    <VBox fx:id="buttonBarContainer"/>
+</VBox>
