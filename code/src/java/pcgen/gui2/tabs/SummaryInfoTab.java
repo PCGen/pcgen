@@ -87,8 +87,6 @@ import pcgen.gui2.UIPropertyContext;
 import pcgen.gui2.dialog.CharacterHPDialog;
 import pcgen.gui2.dialog.KitSelectionDialog;
 import pcgen.gui3.namegen.RandomNameDialog;
-import pcgen.gui2.dialog.SinglePrefDialog;
-import pcgen.gui2.prefs.CharacterStatsPanel;
 import pcgen.gui2.tabs.models.CharacterComboBoxModel;
 import pcgen.gui2.tabs.models.DeferredCharacterComboBoxModel;
 import pcgen.gui2.tabs.models.FormattedFieldHandler;
@@ -105,7 +103,9 @@ import pcgen.gui2.util.SignIcon;
 import pcgen.gui2.util.SignIcon.Sign;
 import pcgen.gui2.util.SimpleTextIcon;
 import pcgen.gui3.JFXPanelFromResource;
+import pcgen.gui3.PanelFromResource;
 import pcgen.gui3.SimpleHtmlPanelController;
+import pcgen.gui3.preferences.CharacterStatsController;
 import pcgen.gui3.utilty.ColorUtilty;
 import pcgen.system.LanguageBundle;
 import pcgen.util.enumeration.Tab;
@@ -1327,11 +1327,13 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 		@Override
 		public void actionPerformed(ActionEvent e)
 		{
-			CharacterStatsPanel charStatsPanel = new CharacterStatsPanel();
-			SinglePrefDialog prefsDialog = new SinglePrefDialog(parent, charStatsPanel);
-			prefsDialog.setLocationRelativeTo(parent);
-			prefsDialog.setVisible(true);
-			character.refreshRollMethod();
+			PanelFromResource<CharacterStatsController> stage =
+				new PanelFromResource<>(CharacterStatsController.class, "CharacterStats.fxml");
+			stage.showAndBlock(LanguageBundle.getString("in_Prefs_abilities"));
+			if (stage.getController().isOkPressed())
+			{
+				character.refreshRollMethod();
+			}
 		}
 
 	}
