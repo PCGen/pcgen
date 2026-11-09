@@ -17,18 +17,15 @@ import pcgen.core.GameMode;
 import pcgen.core.PointBuyMethod;
 import pcgen.core.SettingsHandler;
 import pcgen.gui2.prefs.PurchaseModeFrame;
-import pcgen.gui3.GuiUtility;
 import pcgen.gui3.ResettableController;
 import pcgen.gui3.component.OKCloseButtonBar;
 import pcgen.system.LanguageBundle;
 
-import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
@@ -70,8 +67,6 @@ public final class CharacterStatsController implements ResettableController
 	private HBox purchaseModeRow;
 	@FXML
 	private VBox rolledCardContainer;
-	@FXML
-	private Button purchaseModeButton;
 	@FXML
 	private VBox buttonBarContainer;
 
@@ -209,12 +204,7 @@ public final class CharacterStatsController implements ResettableController
 				else
 				{
 					abilitiesRolledButton.setSelected(true);
-					GuiUtility.runOnJavaFXThreadNow(() ->
-					{
-						abilityRolledModeCombo.getSelectionModel().select(gameMode.getRollMethodExpressionName());
-						return true;
-					});
-
+					abilityRolledModeCombo.getSelectionModel().select(gameMode.getRollMethodExpressionName());
 				}
 
 				break;
@@ -234,8 +224,7 @@ public final class CharacterStatsController implements ResettableController
 		int allStatsValue = Math.min(gameMode.getStatMax(), gameMode.getAllStatsValue());
 		allStatsValue = Math.max(gameMode.getStatMin(), allStatsValue);
 		gameMode.setAllStatsValue(allStatsValue);
-		final int finalAllStatsValue = allStatsValue;
-		Platform.runLater(() -> abilityScoreCombo.getSelectionModel().select(finalAllStatsValue - gameMode.getStatMin()));
+		abilityScoreCombo.getSelectionModel().select(allStatsValue - gameMode.getStatMin());
 
 		if ((pMode != null) && (pModeMethodName != null))
 		{
@@ -245,12 +234,7 @@ public final class CharacterStatsController implements ResettableController
 			{
 				if (pModeMethodName[i].equals(methodName))
 				{
-					final int iFinal = i;
-					GuiUtility.runOnJavaFXThreadNow(() ->
-					{
-						abilityPurchaseModeCombo.getSelectionModel().select(iFinal);
-						return true;
-					});
+					abilityPurchaseModeCombo.getSelectionModel().select(i);
 				}
 			}
 		}
@@ -379,7 +363,6 @@ public final class CharacterStatsController implements ResettableController
 
 	}
 
-	@FXML
 	void onOk(ActionEvent actionEvent)
 	{
 		okPressed = true;
@@ -387,7 +370,6 @@ public final class CharacterStatsController implements ResettableController
 		hideWindow();
 	}
 
-	@FXML
 	void onCancel(ActionEvent actionEvent)
 	{
 		hideWindow();
