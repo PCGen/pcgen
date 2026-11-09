@@ -21,9 +21,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import pcgen.AbstractCharacterTestCase;
+import pcgen.cdom.base.Constants;
+import pcgen.core.GameMode;
 import pcgen.core.PlayerCharacter;
 import pcgen.core.SettingsHandler;
 import pcgen.core.character.EquipSet;
+import pcgen.facade.core.StatGenerationAction;
 import plugin.lsttokens.testsupport.BuildUtilities;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -57,6 +60,31 @@ class CharacterFacadeImplTest extends AbstractCharacterTestCase
 				pc.getEquipSetByIdPath(EquipSet.DEFAULT_SET_PATH);
 		assertNotNull(defaultEquipSet, "Unable to find default equip set");
 		assertEquals(EquipSet.DEFAULT_SET_PATH, defaultEquipSet.getIdPath(), "Incorrect id of the default equip set");
+	}
+
+	@Test
+	void testStatGenerationActionPerMethod()
+	{
+		PlayerCharacter pc = new PlayerCharacter();
+		CharacterFacadeImpl charFacade =
+				new CharacterFacadeImpl(pc, uiDelegate, dataset);
+		GameMode game = dataset.getGameMode();
+
+		game.setRollMethod(Constants.CHARACTER_STAT_METHOD_USER);
+		assertEquals(StatGenerationAction.DISABLED, charFacade.getStatGenerationAction(),
+				"User-rolled must disable the button");
+
+		game.setRollMethod(Constants.CHARACTER_STAT_METHOD_ALL_THE_SAME);
+		assertEquals(StatGenerationAction.SET, charFacade.getStatGenerationAction(),
+				"All-the-same must offer Set");
+
+		game.setRollMethod(Constants.CHARACTER_STAT_METHOD_PURCHASE);
+		assertEquals(StatGenerationAction.DISABLED, charFacade.getStatGenerationAction(),
+				"Purchase mode must disable the button");
+
+		game.setRollMethod(Constants.CHARACTER_STAT_METHOD_ROLLED);
+		assertEquals(StatGenerationAction.DISABLED, charFacade.getStatGenerationAction(),
+				"Rolled without a selected rolling method must disable the button");
 	}
 
 	@BeforeEach

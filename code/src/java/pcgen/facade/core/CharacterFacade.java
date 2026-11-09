@@ -586,9 +586,9 @@ public interface CharacterFacade extends CompanionFacade
     void rollStats();
 
 	/**
-	 * @return true If the current stat generation method supports randomly rolling stats.
+	 * @return What the stat-generation button should do for the current method.
 	 */
-    boolean isStatRollEnabled();
+    StatGenerationAction getStatGenerationAction();
 
 	ReferenceFacade<Integer> getTotalHPRef();
 

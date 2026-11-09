@@ -135,6 +135,7 @@ import pcgen.facade.core.InfoFactory;
 import pcgen.facade.core.LanguageChooserFacade;
 import pcgen.facade.core.SpellFacade;
 import pcgen.facade.core.SpellSupportFacade;
+import pcgen.facade.core.StatGenerationAction;
 import pcgen.facade.core.TempBonusFacade;
 import pcgen.facade.core.TodoFacade;
 import pcgen.facade.core.UIDelegate;
@@ -1600,17 +1601,22 @@ public class CharacterFacadeImpl
 	}
 
 	@Override
-	public boolean isStatRollEnabled()
+	public StatGenerationAction getStatGenerationAction()
 	{
-		// Rolling only produces a visible result for a dice-rolled method; the
-		// other methods assign fixed scores, so the button must be inert there.
+		// Stats are locked once the character has class levels.
 		if (charLevelsFacade.getSize() != 0)
 		{
-			return false;
+			return StatGenerationAction.DISABLED;
 		}
 		GameMode game = dataSet.getGameMode();
-		return game.getRollMethod() == Constants.CHARACTER_STAT_METHOD_ROLLED
-			&& game.getCurrentRollingMethod() != null;
+		return switch (game.getRollMethod())
+		{
+			case Constants.CHARACTER_STAT_METHOD_ROLLED -> game.getCurrentRollingMethod() != null
+				? StatGenerationAction.ROLL
+				: StatGenerationAction.DISABLED;
+			case Constants.CHARACTER_STAT_METHOD_ALL_THE_SAME -> StatGenerationAction.SET;
+			default -> StatGenerationAction.DISABLED; // USER, PURCHASE
+		};
 	}
 
 	/**

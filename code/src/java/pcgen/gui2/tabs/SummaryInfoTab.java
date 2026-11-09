@@ -76,6 +76,7 @@ import pcgen.facade.core.CharacterLevelFacade;
 import pcgen.facade.core.CharacterLevelsFacade;
 import pcgen.facade.core.DataSetFacade;
 import pcgen.facade.core.InfoFacade;
+import pcgen.facade.core.StatGenerationAction;
 import pcgen.facade.core.TodoFacade;
 import pcgen.facade.util.ReferenceFacade;
 import pcgen.facade.util.event.ListEvent;
@@ -1229,7 +1230,6 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 		GenerateRollsAction(CharacterFacade character)
 		{
 			this.character = character;
-			putValue(NAME, LanguageBundle.getString("in_sumGenerate_Rolls")); //$NON-NLS-1$
 			update();
 		}
 
@@ -1267,7 +1267,11 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 		 */
 		void update()
 		{
-			setEnabled(character.isStatRollEnabled());
+			StatGenerationAction action = character.getStatGenerationAction();
+			setEnabled(action != StatGenerationAction.DISABLED);
+			putValue(NAME, LanguageBundle.getString(action == StatGenerationAction.SET
+				? "in_sumGenerate_Set" //$NON-NLS-1$
+				: "in_sumGenerate_Rolls")); //$NON-NLS-1$
 		}
 
 		@Override
