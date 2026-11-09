@@ -38,7 +38,7 @@ import javax.swing.SwingUtilities;
 /**
  * Controller for the native JavaFX character stats method dialog. Ports the
  * stat-generation preference logic formerly in the Swing-embedded
- * {@code pcgen.gui2.prefs.CharacterStatsPanel}. See CODE-xxxx.
+ * {@code pcgen.gui2.prefs.CharacterStatsPanel}.
  */
 public final class CharacterStatsController implements ResettableController
 {

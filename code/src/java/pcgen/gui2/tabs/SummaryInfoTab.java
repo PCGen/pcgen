@@ -665,7 +665,7 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 
 		models.put(GenerateRollsAction.class, new GenerateRollsAction(character));
 		models.put(RollMethodAction.class,
-				new RollMethodAction(character, (JFrame) SwingUtilities.getWindowAncestor(this))
+				new RollMethodAction(character)
 		);
 		models.put(CreateMonsterAction.class,
                 new CreateMonsterAction(character, (JFrame) SwingUtilities.getWindowAncestor(this)));
@@ -1313,14 +1313,12 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 	private static final class RollMethodAction extends AbstractAction
 	{
 
-		private final JFrame parent;
 		private final CharacterFacade character;
 
-		private RollMethodAction(CharacterFacade character, JFrame parent)
+		private RollMethodAction(CharacterFacade character)
 		{
 			putValue(NAME, LanguageBundle.getString("in_sumRoll_Method")); //$NON-NLS-1$
 			putValue(SHORT_DESCRIPTION, LanguageBundle.getString("in_sumRoll_Method_Tip")); //$NON-NLS-1$
-			this.parent = parent;
 			this.character = character;
 		}
 
