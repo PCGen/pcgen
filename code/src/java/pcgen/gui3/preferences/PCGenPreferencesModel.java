@@ -19,7 +19,6 @@
 package pcgen.gui3.preferences;
 
 import pcgen.cdom.base.Constants;
-import pcgen.gui2.prefs.CharacterStatsPanel;
 import pcgen.gui2.prefs.HouseRulesPanel;
 import pcgen.gui2.prefs.LanguagePanel;
 import pcgen.gui2.prefs.OutputPanel;
@@ -94,7 +93,10 @@ public final class PCGenPreferencesModel
 		TreeItem<PCGenPrefsPanel> characterNode =
 				buildEmptyPanel(IN_CHARACTER, LanguageBundle.getString("in_Prefs_charTip"));
 
-		PCGenPrefsPanel characterStatsPanel = new CharacterStatsPanel();
+		PCGenPrefsPanel characterStatsPanel = new ConvertedJavaFXPanel<>(
+				CharacterStatsController.class,
+				"CharacterStats.fxml",
+				"in_Prefs_abilities");
 		characterNode.getChildren().add(new TreeItem<>(characterStatsPanel));
 
 		PCGenPrefsPanel hitPointsPanel = new ConvertedJavaFXPanel<>(
