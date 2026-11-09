@@ -22,7 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import pcgen.AbstractCharacterTestCase;
 import pcgen.cdom.base.Constants;
+import pcgen.cdom.content.RollMethod;
 import pcgen.core.GameMode;
+import pcgen.core.PCClass;
 import pcgen.core.PlayerCharacter;
 import pcgen.core.SettingsHandler;
 import pcgen.core.character.EquipSet;
@@ -85,6 +87,51 @@ class CharacterFacadeImplTest extends AbstractCharacterTestCase
 		game.setRollMethod(Constants.CHARACTER_STAT_METHOD_ROLLED);
 		assertEquals(StatGenerationAction.DISABLED, charFacade.getStatGenerationAction(),
 				"Rolled without a selected rolling method must disable the button");
+	}
+
+	@Test
+	void testStatGenerationActionRolledWithMethodOffersRoll()
+	{
+		PlayerCharacter pc = new PlayerCharacter();
+		CharacterFacadeImpl charFacade =
+				new CharacterFacadeImpl(pc, uiDelegate, dataset);
+		GameMode game = dataset.getGameMode();
+
+		// Construct a rolling method in the mode's reference context under a known
+		// name, then select it; setRollMethodExpressionByName resolves it via
+		// silentlyGetConstructedCDOMObject and sets both ROLLED and activeRollMethod.
+		game.getModeContext().getReferenceContext()
+				.constructCDOMObject(RollMethod.class, "TestRoll");
+		game.setRollMethodExpressionByName("TestRoll");
+
+		assertNotNull(game.getCurrentRollingMethod(),
+				"Selected rolling method must be resolved");
+		assertEquals(Constants.CHARACTER_STAT_METHOD_ROLLED, game.getRollMethod(),
+				"Selecting a rolling method must switch the mode to Rolled");
+		assertEquals(StatGenerationAction.ROLL, charFacade.getStatGenerationAction(),
+				"Rolled with a selected rolling method must offer Roll");
+	}
+
+	@Test
+	void testStatGenerationActionLeveledCharacterIsDisabled()
+	{
+		GameMode game = dataset.getGameMode();
+
+		PCClass aClass = new PCClass();
+		aClass.setName("TestClass");
+		game.getModeContext().getReferenceContext().importObject(aClass);
+
+		PlayerCharacter pc = new PlayerCharacter();
+		pc.incrementClassLevel(1, aClass, true, true);
+
+		CharacterFacadeImpl charFacade =
+				new CharacterFacadeImpl(pc, uiDelegate, dataset);
+
+		// All-the-same is SET for a level-0 character, so it proves the leveled
+		// guard overrides the method rather than coinciding with a DISABLED method.
+		game.setRollMethod(Constants.CHARACTER_STAT_METHOD_ALL_THE_SAME);
+		assertEquals(StatGenerationAction.DISABLED, charFacade.getStatGenerationAction(),
+				"A character with class levels must disable the button regardless of method");
 	}
 
 	@BeforeEach
