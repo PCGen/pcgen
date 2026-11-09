@@ -264,9 +264,10 @@ class CharacterStatsControllerTest
 		asyncFx(() -> {
 			FXMLLoader loader = new FXMLLoader(
 					CharacterStatsController.class.getResource("CharacterStats.fxml"), LanguageBundle.getBundle());
-			VBox root = loader.load();
+			Scene scene = loader.load();
 			CharacterStatsController controller = loader.getController();
-			stage.setScene(new Scene(root));
+			VBox root = (VBox) scene.getRoot();
+			stage.setScene(scene);
 			stage.show();
 			assertion.check(new Form(controller, root));
 			return null;
