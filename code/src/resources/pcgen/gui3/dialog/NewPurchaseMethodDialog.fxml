@@ -15,25 +15,24 @@
   * License along with this library; if not, write to the Free Software
   * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
   -->
-<!-- todo: i18n -->
 <?import javafx.geometry.Insets?><?import javafx.scene.control.Button?><?import javafx.scene.control.ButtonBar?><?import javafx.scene.control.Label?><?import javafx.scene.control.Spinner?><?import javafx.scene.control.TextField?><?import javafx.scene.control.TitledPane?><?import javafx.scene.layout.GridPane?><?import javafx.scene.layout.VBox?><?import javafx.scene.Scene?>
 <Scene xmlns="http://javafx.com/javafx"
        xmlns:fx="http://javafx.com/fxml"
        fx:id="newPurchaseDialog"
        fx:controller="pcgen.gui3.dialog.NewPurchaseMethodDialogController">
-    <TitledPane text="Enter name and points for Purchase Method" collapsible="false">
+    <TitledPane text="%in_Prefs_newPurchaseMethodHeader" collapsible="false">
         <VBox spacing="12.0">
             <padding>
                 <Insets top="12.0" right="12.0" bottom="12.0" left="12.0"/>
             </padding>
             <GridPane hgap="8.0" vgap="8.0">
-                <Label text="Name:" labelFor="$nameEdit"
+                <Label text="%in_Prefs_newPurchaseMethodName" labelFor="$nameEdit"
                        GridPane.columnIndex="0" GridPane.rowIndex="0"/>
                 <TextField fx:id="nameEdit"
                            GridPane.columnIndex="1" GridPane.rowIndex="0"/>
-                <Label text="Points:" labelFor="$pointsEdit"
+                <Label text="%in_Prefs_points" labelFor="$pointsEdit"
                        GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-                <Spinner fx:id="pointsEdit" editable="true"
+                <Spinner fx:id="pointsEdit"
                          min="0" max="1000" initialValue="10" amountToStepBy="1"
                          GridPane.columnIndex="1" GridPane.rowIndex="1"/>
             </GridPane>
