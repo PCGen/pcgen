@@ -1,0 +1,377 @@
+/*
+ * Copyright 2026 Vest <Vest@users.noreply.github.com>
+ * Distributed under the GNU Lesser General Public License, version 2.1 or later.
+ */
+
+package pcgen.gui3.preferences;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.testfx.util.WaitForAsyncUtils.asyncFx;
+
+import java.io.File;
+import java.nio.file.Path;
+import java.util.concurrent.TimeUnit;
+
+import pcgen.core.GameMode;
+import pcgen.core.PointBuyCost;
+import pcgen.core.PointBuyMethod;
+import pcgen.core.SettingsHandler;
+import pcgen.system.LanguageBundle;
+import pcgen.system.PCGenSettings;
+
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.Spinner;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TablePosition;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
+import org.testfx.framework.junit5.ApplicationExtension;
+import org.testfx.framework.junit5.Start;
+
+/**
+ * Drives {@link PurchaseModeController} against a real {@link GameMode} to verify the native
+ * JavaFX purchase-mode dialog: the cost table mirrors the mode's point-buy range (score cells
+ * read-only, cost cells editable and writing back), the min/max spinners grow/shrink the rows
+ * with {@code statMin}/{@code statMax} validation, the method combo surfaces a method's point
+ * formula, and OK writes the edits back to the game mode while Cancel leaves it untouched.
+ *
+ * <p>Runs headless under Monocle like the other gui3 FX tests, so no {@code java.awt.headless}
+ * guard is needed. OK really calls {@code CustomData.writePurchaseModeConfiguration()}; the custom
+ * data dir is redirected to a {@link TempDir} in {@code setUp} and restored in {@code tearDown}
+ * so the write lands in a throwaway location instead of the user's data directory.</p>
+ */
+@ExtendWith(ApplicationExtension.class)
+class PurchaseModeControllerTest
+{
+	private static final String METHOD_NAME = "TestMethod";
+	private static final String METHOD_FORMULA = "25";
+
+	/** Point-buy scores: 8..16, cost == score - 8 (so 0..8). */
+	private static final int PURCHASE_MIN = 8;
+	private static final int PURCHASE_MAX = 16;
+	private static final int STAT_MIN = 3;
+	private static final int STAT_MAX = 18;
+
+	private Stage stage;
+	private GameMode previousGame;
+	private GameMode gameMode;
+
+	private String previousCustomDir;
+
+	@Start
+	void start(Stage window)
+	{
+		stage = window;
+	}
+
+	@BeforeEach
+	void setUp(@TempDir Path tempDir)
+	{
+		// Touch a bundle key so the resource bundle is initialised before FXML loads.
+		LanguageBundle.getString("in_Prefs_setCost");
+
+		previousCustomDir = PCGenSettings.getInstance().getProperty(PCGenSettings.CUSTOM_DATA_DIR);
+		PCGenSettings.getInstance().setProperty(PCGenSettings.CUSTOM_DATA_DIR, tempDir.toString());
+
+		previousGame = SettingsHandler.getGameAsProperty().get();
+		gameMode = buildGameMode();
+		SettingsHandler.getGameAsProperty().set(gameMode);
+	}
+
+	@AfterEach
+	void tearDown() throws Exception
+	{
+		asyncFx(() -> {
+			stage.hide();
+			return null;
+		}).get(5, TimeUnit.SECONDS);
+		SettingsHandler.getGameAsProperty().set(previousGame);
+		if (previousCustomDir == null)
+		{
+			PCGenSettings.getInstance().setProperty(PCGenSettings.CUSTOM_DATA_DIR, "");
+		}
+		else
+		{
+			PCGenSettings.getInstance().setProperty(PCGenSettings.CUSTOM_DATA_DIR, previousCustomDir);
+		}
+	}
+
+	@Test
+	void costTable_should_haveOneRowPerScoreWithReadOnlyScoreAndEditableCost() throws Exception
+	{
+		withController(form -> {
+			TableView<PurchaseModeController.CostRow> table = form.costTable();
+			int expectedRows = (PURCHASE_MAX - PURCHASE_MIN) + 1;
+			assertEquals(expectedRows, table.getItems().size(),
+					"One row per score from purchaseScoreMin..max");
+
+			for (int i = 0; i < table.getItems().size(); i++)
+			{
+				assertEquals(PURCHASE_MIN + i, table.getItems().get(i).getScore(),
+						"Row scores must run from min to max in order");
+			}
+
+			assertFalse(form.scoreColumn().isEditable(), "The score column must be read-only");
+			assertTrue(form.costColumn().isEditable(), "The cost column must be editable");
+		});
+	}
+
+	@Test
+	void editingCostCell_should_writeTheNewValueIntoTheRowModel() throws Exception
+	{
+		withController(form -> {
+			TableView<PurchaseModeController.CostRow> table = form.costTable();
+			TableColumn<PurchaseModeController.CostRow, Integer> costColumn = form.costColumn();
+			PurchaseModeController.CostRow firstRow = table.getItems().get(0);
+			int newCost = firstRow.getCost() + 42;
+
+			// Drive the real onEditCommit handler the TextFieldTableCell would fire, so this
+			// exercises the controller's commit wiring rather than only the model setter.
+			TablePosition<PurchaseModeController.CostRow, Integer> pos = new TablePosition<>(table, 0, costColumn);
+			costColumn.getOnEditCommit().handle(
+					new TableColumn.CellEditEvent<>(table, pos, TableColumn.editCommitEvent(), newCost));
+
+			assertEquals(newCost, firstRow.getCost(),
+					"Committing an edit on the cost cell must write back into the row model");
+			assertEquals(newCost, table.getItems().get(0).getCost());
+		});
+	}
+
+	@Test
+	void raisingMaxSpinner_should_addARow() throws Exception
+	{
+		withController(form -> {
+			TableView<PurchaseModeController.CostRow> table = form.costTable();
+			int before = table.getItems().size();
+
+			form.maxSpinner().getValueFactory().setValue(PURCHASE_MAX + 1);
+
+			assertEquals(before + 1, table.getItems().size(),
+					"Raising the max spinner by one must append a row");
+			PurchaseModeController.CostRow added = table.getItems().get(table.getItems().size() - 1);
+			assertEquals(PURCHASE_MAX + 1, added.getScore(), "The appended row's score is max + 1");
+		});
+	}
+
+	/**
+	 * Documents a known divergence from the old Swing {@code PurchaseModeFrame}: lowering the max
+	 * spinner is accepted (the spinner value and the internal max both drop) but no row is removed.
+	 * The old frame truncated the backing array via {@code Arrays.copyOf(..., nrEntries)} when the
+	 * range shrank; the ported {@code appendRows} short-circuits on {@code nrRows <= 0}, so the
+	 * extra row is left behind. This test pins the controller's ACTUAL behaviour rather than the
+	 * ideal one, so it fails loudly if the row-removal path is later fixed (update it then). See the
+	 * agent report / commit message for the full analysis.
+	 */
+	@Test
+	void loweringMaxSpinner_should_acceptButLeaveRowCountUnchanged() throws Exception
+	{
+		withController(form -> {
+			TableView<PurchaseModeController.CostRow> table = form.costTable();
+			int before = table.getItems().size();
+
+			form.maxSpinner().getValueFactory().setValue(PURCHASE_MAX - 1);
+
+			assertEquals(PURCHASE_MAX - 1, form.maxSpinner().getValue().intValue(),
+					"The max spinner must accept a one-step decrease (not reverted)");
+			assertTrue(form.statusLabel().getText().isEmpty(),
+					"A valid decrease must clear the status line (no reject message)");
+			// KNOWN DIVERGENCE: the row is not actually removed (see this method's Javadoc).
+			assertEquals(before, table.getItems().size(),
+					"Lowering the max does not remove a row in the current controller");
+		});
+	}
+
+	@Test
+	void raisingMaxSpinnerPastStatMax_should_beRejectedWithStatus() throws Exception
+	{
+		// Pin statMax to the current purchase max so one step up crosses it.
+		gameMode.setStatMax(PURCHASE_MAX);
+		withController(form -> {
+			TableView<PurchaseModeController.CostRow> table = form.costTable();
+			int before = table.getItems().size();
+
+			form.maxSpinner().getValueFactory().setValue(PURCHASE_MAX + 1);
+
+			assertEquals(before, table.getItems().size(),
+					"A rejected increase must not change the row count");
+			assertEquals(PURCHASE_MAX, form.maxSpinner().getValue().intValue(),
+					"A rejected increase must revert the spinner");
+			assertEquals(LanguageBundle.getFormattedString("in_Prefs_mayNotInc", PURCHASE_MAX),
+					form.statusLabel().getText(), "The reject message must be shown");
+		});
+	}
+
+	@Test
+	void selectingMethod_should_populatePointsFieldAndEnableRemove() throws Exception
+	{
+		withController(form -> {
+			ComboBox<PointBuyMethod> combo = form.methodCombo();
+			assertFalse(combo.getItems().isEmpty(), "The method combo must list the configured method");
+
+			combo.getSelectionModel().select(0);
+
+			assertEquals(METHOD_FORMULA, form.pointsField().getText(),
+					"Selecting a method fills the points field with its point formula");
+			assertFalse(form.removeButton().isDisable(), "Selecting a method enables the Remove button");
+		});
+	}
+
+	@Test
+	void onOk_should_markPressedAndWriteCostsBackToTheGameMode() throws Exception
+	{
+		withController(form -> {
+			TableView<PurchaseModeController.CostRow> table = form.costTable();
+			// Change the cost of the lowest score (index 0) via the model.
+			table.getItems().get(0).setCost(99);
+			form.controller().onOk(null);
+			assertTrue(form.controller().isOkPressed(), "OK must record that it was pressed");
+		});
+
+		int[] costs = gameMode.getAbilityScoreCost();
+		assertNotNull(costs, "keepNewValues must repopulate the point-buy cost table");
+		assertEquals((PURCHASE_MAX - PURCHASE_MIN) + 1, costs.length);
+		assertEquals(99, costs[0], "OK must persist the edited cost for the lowest score");
+	}
+
+	@Test
+	void onCancel_should_notMarkPressedAndLeaveTheGameModeUnchanged() throws Exception
+	{
+		int[] before = gameMode.getAbilityScoreCost().clone();
+		withController(form -> {
+			TableView<PurchaseModeController.CostRow> table = form.costTable();
+			// Edit the model, then cancel: nothing must be written.
+			table.getItems().get(0).setCost(123);
+			form.controller().onCancel(null);
+			assertFalse(form.controller().isOkPressed(), "Cancel must not record a press");
+		});
+
+		int[] after = gameMode.getAbilityScoreCost();
+		assertNotNull(after);
+		assertEquals(before.length, after.length, "Cancel must not change the cost-table size");
+		for (int i = 0; i < before.length; i++)
+		{
+			assertEquals(before[i], after[i], "Cancel must not change any stored cost");
+		}
+	}
+
+	/**
+	 * Builds a game mode with a point-buy cost table for scores {@value #PURCHASE_MIN}..
+	 * {@value #PURCHASE_MAX} (cost == score - min) and one named purchase method, with
+	 * {@code statMin}/{@code statMax} pinned so spinner validation is deterministic.
+	 */
+	private GameMode buildGameMode()
+	{
+		GameMode mode = new GameMode("PurchaseModeControllerTest");
+		mode.setStatMin(STAT_MIN);
+		mode.setStatMax(STAT_MAX);
+
+		for (int score = PURCHASE_MIN; score <= PURCHASE_MAX; score++)
+		{
+			PointBuyCost cost = new PointBuyCost();
+			cost.setName(Integer.toString(score));
+			cost.setBuyCost(score - PURCHASE_MIN);
+			mode.addPointBuyStatCost(cost);
+		}
+
+		PointBuyMethod method =
+				mode.getModeContext().getReferenceContext().constructCDOMObject(PointBuyMethod.class, METHOD_NAME);
+		method.setPointFormula(METHOD_FORMULA);
+
+		return mode;
+	}
+
+	/**
+	 * Loads the real FXML on the FX thread into the shown primary stage (so the OK/Cancel hide
+	 * path has a window), then runs the assertions on the FX thread.
+	 */
+	private void withController(ControllerAssertion assertion) throws Exception
+	{
+		asyncFx(() -> {
+			FXMLLoader loader = new FXMLLoader(
+					PurchaseModeController.class.getResource("PurchaseMode.fxml"), LanguageBundle.getBundle());
+			Scene scene = loader.load();
+			PurchaseModeController controller = loader.getController();
+			VBox root = (VBox) scene.getRoot();
+			stage.setScene(scene);
+			stage.show();
+			assertion.check(new Form(controller, root));
+			return null;
+		}).get(15, TimeUnit.SECONDS);
+	}
+
+	@FunctionalInterface
+	private interface ControllerAssertion
+	{
+		void check(Form form) throws Exception;
+	}
+
+	/** Exposes the controller and the FXML nodes the assertions read, looked up by fx:id. */
+	private record Form(PurchaseModeController controller, VBox root)
+	{
+		@SuppressWarnings("unchecked")
+		TableView<PurchaseModeController.CostRow> costTable()
+		{
+			return (TableView<PurchaseModeController.CostRow>) root.lookup("#costTable");
+		}
+
+		@SuppressWarnings("unchecked")
+		TableColumn<PurchaseModeController.CostRow, Integer> scoreColumn()
+		{
+			return (TableColumn<PurchaseModeController.CostRow, Integer>) costTable().getColumns().get(0);
+		}
+
+		@SuppressWarnings("unchecked")
+		TableColumn<PurchaseModeController.CostRow, Integer> costColumn()
+		{
+			return (TableColumn<PurchaseModeController.CostRow, Integer>) costTable().getColumns().get(1);
+		}
+
+		@SuppressWarnings("unchecked")
+		Spinner<Integer> minSpinner()
+		{
+			return (Spinner<Integer>) root.lookup("#minSpinner");
+		}
+
+		@SuppressWarnings("unchecked")
+		Spinner<Integer> maxSpinner()
+		{
+			return (Spinner<Integer>) root.lookup("#maxSpinner");
+		}
+
+		@SuppressWarnings("unchecked")
+		ComboBox<PointBuyMethod> methodCombo()
+		{
+			return (ComboBox<PointBuyMethod>) root.lookup("#methodCombo");
+		}
+
+		TextField pointsField()
+		{
+			return (TextField) root.lookup("#pointsField");
+		}
+
+		Button removeButton()
+		{
+			return (Button) root.lookup("#removeButton");
+		}
+
+		Label statusLabel()
+		{
+			return (Label) root.lookup("#statusLabel");
+		}
+	}
+}
