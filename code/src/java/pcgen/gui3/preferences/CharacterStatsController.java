@@ -5,8 +5,7 @@
 
 package pcgen.gui3.preferences;
 
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
+import java.io.IOException;
 import java.net.URL;
 import java.util.Collection;
 import java.util.List;
@@ -16,24 +15,26 @@ import pcgen.cdom.content.RollMethod;
 import pcgen.core.GameMode;
 import pcgen.core.PointBuyMethod;
 import pcgen.core.SettingsHandler;
-import pcgen.gui2.prefs.PurchaseModeFrame;
 import pcgen.gui3.ResettableController;
 import pcgen.gui3.component.OKCloseButtonBar;
 import pcgen.system.LanguageBundle;
+import pcgen.util.Logging;
 
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-
-import javax.swing.SwingUtilities;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 /**
  * Controller for the native JavaFX character stats method dialog. Ports the
@@ -75,7 +76,6 @@ public final class CharacterStatsController implements ResettableController
 
 	private String[] pMode;
 	private String[] pModeMethodName;
-	private PurchaseModeFrame pmsFrame;
 
 	private EventHandler<ActionEvent> rolledModeListener;
 	private EventHandler<ActionEvent> purchaseModeListener;
@@ -159,6 +159,10 @@ public final class CharacterStatsController implements ResettableController
 		}
 
 		buttonBarContainer.getChildren().add(new OKCloseButtonBar(this::onOk, this::onCancel));
+
+		scoreListener = evt -> abilitiesAllSameButton.setSelected(true);
+		purchaseModeListener = evt -> abilitiesPurchasedButton.setSelected(true);
+		rolledModeListener = evt -> abilitiesRolledButton.setSelected(true);
 
 		reset();
 	}
@@ -281,86 +285,80 @@ public final class CharacterStatsController implements ResettableController
 	}
 
 	/**
-	 * Create and display purchase mode stats popup frame.
+	 * Open the native purchase mode configuration window as an owned modal FX stage,
+	 * then refresh the available purchase methods once it closes.
 	 */
 	@FXML
 	void onPurchaseModeConfig(ActionEvent actionEvent)
 	{
-		SwingUtilities.invokeLater(this::showPurchaseModeConfiguration);
+		try
+		{
+			FXMLLoader loader = new FXMLLoader(
+				PurchaseModeController.class.getResource("PurchaseMode.fxml"),
+				LanguageBundle.getBundle());
+			Scene scene = loader.load();
+			Stage stage = new Stage();
+			stage.setTitle(LanguageBundle.getString("in_Prefs_purModConf")); //$NON-NLS-1$
+			stage.initOwner(root.getScene().getWindow());
+			stage.initModality(Modality.WINDOW_MODAL);
+			stage.setScene(scene);
+			stage.sizeToScene();
+			stage.showAndWait();
+			refreshPurchaseMethodsAfterConfig();
+		}
+		catch (IOException e)
+		{
+			Logging.errorPrint("Failed to load PurchaseMode.fxml", e); //$NON-NLS-1$
+		}
 	}
 
-	private void showPurchaseModeConfiguration()
+	/**
+	 * Rebuild the purchase-method choices and the purchased-method visibility after the
+	 * purchase mode configuration window closes, falling back to User Rolled if the
+	 * previously selected purchased method is no longer available.
+	 */
+	private void refreshPurchaseMethodsAfterConfig()
 	{
-		if (pmsFrame == null)
+		Collection<PointBuyMethod> methods = SettingsHandler.getGameAsProperty().get().getModeContext()
+			.getReferenceContext().getConstructedCDOMObjects(PointBuyMethod.class);
+		final int purchaseMethodCount = methods.size();
+		pMode = new String[purchaseMethodCount];
+		pModeMethodName = new String[purchaseMethodCount];
+
+		final String methodName = SettingsHandler.getGameAsProperty().get().getPurchaseModeMethodName();
+		abilityPurchaseModeCombo.getItems().clear();
+
+		int i = 0;
+		for (PointBuyMethod pbm : methods)
 		{
-			pmsFrame = new PurchaseModeFrame();
-			final GameMode gameMode = SettingsHandler.getGameAsProperty().get();
+			pMode[i] = pbm.getDescription();
+			pModeMethodName[i] = pbm.getDisplayName();
+			abilityPurchaseModeCombo.getItems().add(pMode[i]);
 
-			pmsFrame.setStatMin(gameMode.getStatMin());
-			pmsFrame.setStatMax(gameMode.getStatMax());
-
-			// add a listener to know when the window has closed
-			pmsFrame.addWindowListener(new WindowAdapter()
+			if (pModeMethodName[i].equals(methodName))
 			{
-				@Override
-				public void windowClosed(WindowEvent e)
-				{
-					Collection<PointBuyMethod> methods = SettingsHandler.getGameAsProperty().get().getModeContext()
-						.getReferenceContext().getConstructedCDOMObjects(PointBuyMethod.class);
-					final int purchaseMethodCount = methods.size();
-					pMode = new String[purchaseMethodCount];
-					pModeMethodName = new String[purchaseMethodCount];
-
-					final String methodName = SettingsHandler.getGameAsProperty().get().getPurchaseModeMethodName();
-					abilityPurchaseModeCombo.getItems().clear();
-
-					int i = 0;
-					for (PointBuyMethod pbm : methods)
-					{
-						pMode[i] = pbm.getDescription();
-						pModeMethodName[i] = pbm.getDisplayName();
-						abilityPurchaseModeCombo.getItems().add(pMode[i]);
-
-						if (pModeMethodName[i].equals(methodName))
-						{
-							abilityPurchaseModeCombo.getSelectionModel().select(i);
-						}
-						i++;
-					}
-
-					// free resources
-					pmsFrame = null;
-
-					//
-					// If user has added at least one method, then make the controls visible. Otherwise
-					// it is not a valid choice and cannot be selected, so hide it.
-					//
-					purchaseModeRow.setVisible(purchaseMethodCount != 0);
-					purchaseModeRow.setManaged(purchaseMethodCount != 0);
-					abilityPurchaseModeCombo.setVisible(purchaseMethodCount != 0);
-					abilitiesPurchasedButton.setVisible(purchaseMethodCount != 0);
-					abilitiesPurchasedButton.setManaged(purchaseMethodCount != 0);
-
-					//
-					// If no longer visible, but was selected, then use 'user rolled' instead
-					//
-					if (!abilitiesPurchasedButton.isVisible() && abilitiesPurchasedButton.isSelected())
-					{
-						abilitiesUserRolledButton.setSelected(true);
-					}
-
-				}
-			});
+				abilityPurchaseModeCombo.getSelectionModel().select(i);
+			}
+			i++;
 		}
 
-		pmsFrame.pack();
-		pmsFrame.setLocationRelativeTo(null);
-		pmsFrame.setVisible(true);
-		scoreListener = evt -> abilitiesAllSameButton.setSelected(true);
-		purchaseModeListener = evt -> abilitiesPurchasedButton.setSelected(true);
-		rolledModeListener = evt -> abilitiesRolledButton.setSelected(true);
-		startListeners();
+		//
+		// If user has added at least one method, then make the controls visible. Otherwise
+		// it is not a valid choice and cannot be selected, so hide it.
+		//
+		purchaseModeRow.setVisible(purchaseMethodCount != 0);
+		purchaseModeRow.setManaged(purchaseMethodCount != 0);
+		abilityPurchaseModeCombo.setVisible(purchaseMethodCount != 0);
+		abilitiesPurchasedButton.setVisible(purchaseMethodCount != 0);
+		abilitiesPurchasedButton.setManaged(purchaseMethodCount != 0);
 
+		//
+		// If no longer visible, but was selected, then use 'user rolled' instead
+		//
+		if (!abilitiesPurchasedButton.isVisible() && abilitiesPurchasedButton.isSelected())
+		{
+			abilitiesUserRolledButton.setSelected(true);
+		}
 	}
 
 	void onOk(ActionEvent actionEvent)
