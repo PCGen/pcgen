@@ -509,7 +509,6 @@ public final class PurchaseModeController
 		if (oldValue != score)
 		{
 			prependRows(score - oldValue);
-			resetAllCosts();
 		}
 	}
 
@@ -572,17 +571,6 @@ public final class PurchaseModeController
 				final int score = i + currentPurchaseScoreMin;
 				currentValues.add(i, new CostRow(score, 0));
 			}
-		}
-	}
-
-	/** Port of {@code PurchaseModel.resetAllCosts}. */
-	private void resetAllCosts()
-	{
-		int cost = 0;
-		for (CostRow row : currentValues)
-		{
-			row.setCost(cost);
-			cost++;
 		}
 	}
 

@@ -262,6 +262,41 @@ class PurchaseModeControllerTest
 		}
 	}
 
+	@Test
+	void loweringMinSpinner_should_prependARowAndPreserveExistingCosts() throws Exception
+	{
+		// A non-linear curve so a wipe-to-ramp (resetAllCosts renumbering 0,1,2,...) would be
+		// detectable: here cost != row index for the interesting rows.
+		int[] nonLinearCosts = {-4, -2, -1, 0, 2, 5, 9, 14, 20};
+		rebuildGameModeWithCosts(nonLinearCosts);
+
+		withController(form -> {
+			TableView<PurchaseModeController.CostRow> table = form.costTable();
+			int before = table.getItems().size();
+
+			form.minSpinner().getValueFactory().setValue(PURCHASE_MIN - 1);
+
+			assertEquals(PURCHASE_MIN - 1, form.minSpinner().getValue().intValue(),
+					"The min spinner must accept a one-step decrease (not reverted)");
+			assertEquals(before + 1, table.getItems().size(),
+					"Lowering the min spinner by one must prepend a row");
+			assertEquals(PURCHASE_MIN - 1, table.getItems().get(0).getScore(),
+					"The prepended row's score is min - 1");
+
+			// The bug: updatePurchaseScoreMin used to call resetAllCosts(), renumbering every
+			// row to 0,1,2,... and wiping the real curve. The existing rows (now shifted by one)
+			// must retain their original non-linear costs.
+			for (int i = 0; i < nonLinearCosts.length; i++)
+			{
+				PurchaseModeController.CostRow row = table.getItems().get(i + 1);
+				assertEquals(PURCHASE_MIN + i, row.getScore(),
+						"Existing rows keep their scores, shifted one position down");
+				assertEquals(nonLinearCosts[i], row.getCost(),
+						"Lowering the min must not renumber existing rows' costs");
+			}
+		});
+	}
+
 	/**
 	 * Builds a game mode with a point-buy cost table for scores {@value #PURCHASE_MIN}..
 	 * {@value #PURCHASE_MAX} (cost == score - min) and one named purchase method, with
@@ -286,6 +321,36 @@ class PurchaseModeControllerTest
 		method.setPointFormula(METHOD_FORMULA);
 
 		return mode;
+	}
+
+	/**
+	 * Replaces the active game mode with one whose point-buy costs for scores
+	 * {@value #PURCHASE_MIN}..{@value #PURCHASE_MAX} are the supplied values, so a test can assert
+	 * against a known non-linear curve. The array length must match the score range.
+	 */
+	private void rebuildGameModeWithCosts(int[] costs)
+	{
+		assertEquals((PURCHASE_MAX - PURCHASE_MIN) + 1, costs.length,
+				"Cost array must cover every score in the purchase range");
+
+		GameMode mode = new GameMode("PurchaseModeControllerTest");
+		mode.setStatMin(STAT_MIN);
+		mode.setStatMax(STAT_MAX);
+
+		for (int score = PURCHASE_MIN; score <= PURCHASE_MAX; score++)
+		{
+			PointBuyCost cost = new PointBuyCost();
+			cost.setName(Integer.toString(score));
+			cost.setBuyCost(costs[score - PURCHASE_MIN]);
+			mode.addPointBuyStatCost(cost);
+		}
+
+		PointBuyMethod method =
+				mode.getModeContext().getReferenceContext().constructCDOMObject(PointBuyMethod.class, METHOD_NAME);
+		method.setPointFormula(METHOD_FORMULA);
+
+		gameMode = mode;
+		SettingsHandler.getGameAsProperty().set(mode);
 	}
 
 	/**
