@@ -522,11 +522,17 @@ public final class PurchaseModeController
 		}
 	}
 
-	/** Port of {@code PurchaseModel.appendRows}. Only ever adds rows. */
+	/** Port of {@code PurchaseModel.appendRows}. Positive nrRows appends; negative removes from the end. */
 	private void appendRows(int nrRows)
 	{
-		if (nrRows <= 0)
+		if (nrRows < 0)
 		{
+			// range shrank from the top: drop the now-out-of-range high-score rows
+			// (old PurchaseModeFrame truncated via Arrays.copyOf on shrink)
+			for (int i = 0; i < -nrRows && !currentValues.isEmpty(); ++i)
+			{
+				currentValues.remove(currentValues.size() - 1);
+			}
 			return;
 		}
 

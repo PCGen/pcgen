@@ -168,17 +168,8 @@ class PurchaseModeControllerTest
 		});
 	}
 
-	/**
-	 * Documents a known divergence from the old Swing {@code PurchaseModeFrame}: lowering the max
-	 * spinner is accepted (the spinner value and the internal max both drop) but no row is removed.
-	 * The old frame truncated the backing array via {@code Arrays.copyOf(..., nrEntries)} when the
-	 * range shrank; the ported {@code appendRows} short-circuits on {@code nrRows <= 0}, so the
-	 * extra row is left behind. This test pins the controller's ACTUAL behaviour rather than the
-	 * ideal one, so it fails loudly if the row-removal path is later fixed (update it then). See the
-	 * agent report / commit message for the full analysis.
-	 */
 	@Test
-	void loweringMaxSpinner_should_acceptButLeaveRowCountUnchanged() throws Exception
+	void loweringMaxSpinner_should_removeTheTopRow() throws Exception
 	{
 		withController(form -> {
 			TableView<PurchaseModeController.CostRow> table = form.costTable();
@@ -190,9 +181,11 @@ class PurchaseModeControllerTest
 					"The max spinner must accept a one-step decrease (not reverted)");
 			assertTrue(form.statusLabel().getText().isEmpty(),
 					"A valid decrease must clear the status line (no reject message)");
-			// KNOWN DIVERGENCE: the row is not actually removed (see this method's Javadoc).
-			assertEquals(before, table.getItems().size(),
-					"Lowering the max does not remove a row in the current controller");
+			assertEquals(before - 1, table.getItems().size(),
+					"Lowering the max spinner by one must remove a row");
+			PurchaseModeController.CostRow last = table.getItems().get(table.getItems().size() - 1);
+			assertEquals(PURCHASE_MAX - 1, last.getScore(),
+					"The removed row is the former highest score; the new last row's score is max - 1");
 		});
 	}
 
