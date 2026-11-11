@@ -99,7 +99,12 @@ public final class PurchaseModeController
 	private int currentPurchaseScoreMin = 10;
 	private int currentPurchaseScoreMax = 10;
 
-	/** Guards spinner listeners while updating values programmatically. */
+	/**
+	 * Guards spinner listeners while updating values programmatically. Safe as a
+	 * plain (non-volatile) field because all spinner value changes and FXML
+	 * handlers run on the JavaFX application thread only, so there is no
+	 * cross-thread visibility concern.
+	 */
 	private boolean updatingSpinners;
 
 	private boolean okPressed;
@@ -201,6 +206,9 @@ public final class PurchaseModeController
 		statusLabel.setText(""); //$NON-NLS-1$
 		if (!updateOk)
 		{
+			// Reachable only on an increase (newMin > currentMax), matching the old
+			// frame's min-increase/value handlers; a decrease can never fail here,
+			// so for a decrease this is a defensive placeholder that never fires.
 			statusLabel.setText(LanguageBundle.getString("in_Prefs_minExceedMax")); //$NON-NLS-1$
 		}
 
