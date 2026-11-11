@@ -32,6 +32,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -302,7 +303,21 @@ public final class CharacterStatsController implements ResettableController
 			stage.initOwner(root.getScene().getWindow());
 			stage.initModality(Modality.WINDOW_MODAL);
 			stage.setScene(scene);
+			stage.setResizable(true);
 			stage.sizeToScene();
+			// Allow only vertical resizing: once shown, pin the width (min == max)
+			// and let the height grow from the FXML root's minHeight floor.
+			// Measured in onShown because the decoration extent is only known
+			// once the window is realized.
+			stage.setOnShown(e -> {
+				stage.setMinWidth(stage.getWidth());
+				stage.setMaxWidth(stage.getWidth());
+				if (scene.getRoot() instanceof Region sceneRoot)
+				{
+					double verticalDecoration = stage.getHeight() - scene.getHeight();
+					stage.setMinHeight(sceneRoot.minHeight(-1) + verticalDecoration);
+				}
+			});
 			stage.showAndWait();
 			refreshPurchaseMethodsAfterConfig();
 		}

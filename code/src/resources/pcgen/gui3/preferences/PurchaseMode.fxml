@@ -22,20 +22,22 @@
        fx:controller="pcgen.gui3.preferences.PurchaseModeController">
     <VBox fx:id="root"
           styleClass="character-stats"
-          spacing="10.0">
+          spacing="10.0"
+          minWidth="640.0"
+          minHeight="360.0">
         <padding>
             <Insets top="12.0" right="12.0" bottom="12.0" left="12.0"/>
         </padding>
 
-        <HBox spacing="12.0">
-            <TableView fx:id="costTable" prefHeight="300.0" HBox.hgrow="ALWAYS">
+        <HBox spacing="12.0" VBox.vgrow="ALWAYS">
+            <TableView fx:id="costTable" HBox.hgrow="ALWAYS">
                 <columns>
                     <TableColumn fx:id="scoreColumn" text="%in_Prefs_abScore"/>
                     <TableColumn fx:id="costColumn" text="%in_Prefs_cost"/>
                 </columns>
             </TableView>
 
-            <VBox spacing="10.0">
+            <VBox spacing="10.0" minWidth="240.0">
                 <VBox spacing="4.0">
                     <Label text="%in_Prefs_purchMin"/>
                     <Spinner fx:id="minSpinner" editable="false"/>
