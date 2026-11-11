@@ -1,0 +1,681 @@
+/*
+ * Copyright 2026 Vest <Vest@users.noreply.github.com>
+ * Distributed under the GNU Lesser General Public License, version 2.1 or later.
+ */
+
+package pcgen.gui3.preferences;
+
+import java.io.IOException;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+import pcgen.cdom.base.Constants;
+import pcgen.core.CustomData;
+import pcgen.core.GameMode;
+import pcgen.core.Globals;
+import pcgen.core.PointBuyCost;
+import pcgen.core.PointBuyMethod;
+import pcgen.core.RuleConstants;
+import pcgen.core.SettingsHandler;
+import pcgen.core.utils.MessageType;
+import pcgen.core.utils.ShowMessageDelegate;
+import pcgen.gui3.component.OKCloseButtonBar;
+import pcgen.gui3.dialog.NewPurchaseMethodDialogController;
+import pcgen.rules.context.AbstractReferenceContext;
+import pcgen.system.LanguageBundle;
+import pcgen.util.Logging;
+
+import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.Spinner;
+import javafx.scene.control.SpinnerValueFactory;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
+import javafx.scene.control.cell.TextFieldTableCell;
+import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.util.converter.IntegerStringConverter;
+
+/**
+ * Controller for the native JavaFX purchase mode (point buy) configuration
+ * dialog. Ports the logic of {@code pcgen.gui2.prefs.PurchaseModeFrame}.
+ */
+public final class PurchaseModeController
+{
+	private static final int STANDARD_MIN_PURCHASE_SCORE = 8;
+	private static final int STANDARD_MAX_PURCHASE_SCORE = 18;
+
+	@FXML
+	private VBox root;
+	@FXML
+	private TableView<CostRow> costTable;
+	@FXML
+	private TableColumn<CostRow, Integer> scoreColumn;
+	@FXML
+	private TableColumn<CostRow, Integer> costColumn;
+	@FXML
+	private Spinner<Integer> minSpinner;
+	@FXML
+	private Spinner<Integer> maxSpinner;
+	@FXML
+	private ComboBox<PointBuyMethod> methodCombo;
+	@FXML
+	private TextField pointsField;
+	@FXML
+	private Button newButton;
+	@FXML
+	private Button removeButton;
+	@FXML
+	private Label statusLabel;
+	@FXML
+	private VBox buttonBarContainer;
+
+	private int statMin = STANDARD_MIN_PURCHASE_SCORE;
+	private int statMax = STANDARD_MAX_PURCHASE_SCORE;
+
+	private final ObservableList<CostRow> currentValues = FXCollections.observableArrayList();
+
+	/** Saved snapshot used by Reset. */
+	private List<int[]> savedValues = new ArrayList<>();
+	private int savedPurchaseScoreMin;
+	private int savedPurchaseScoreMax;
+
+	private int currentPurchaseScoreMin = 10;
+	private int currentPurchaseScoreMax = 10;
+
+	/** Guards spinner listeners while updating values programmatically. */
+	private boolean updatingSpinners;
+
+	private boolean okPressed;
+
+	@FXML
+	void initialize()
+	{
+		URL css = PurchaseModeController.class.getResource("/pcgen/gui2/prefs/CharacterStatsPanel.css");
+		if (css != null)
+		{
+			root.getStylesheets().add(css.toExternalForm());
+		}
+
+		final GameMode gameMode = SettingsHandler.getGameAsProperty().get();
+		statMin = gameMode.getStatMin();
+		statMax = gameMode.getStatMax();
+
+		scoreColumn.setEditable(false);
+		scoreColumn.setCellValueFactory(cellData -> new ReadOnlyObjectWrapper<>(cellData.getValue().getScore()));
+
+		costColumn.setEditable(true);
+		costColumn.setCellValueFactory(cellData -> cellData.getValue().costProperty().asObject());
+		costColumn.setCellFactory(TextFieldTableCell.forTableColumn(new IntegerStringConverter()));
+		costColumn.setOnEditCommit(event ->
+		{
+			Integer newCost = event.getNewValue();
+			if (newCost != null)
+			{
+				event.getRowValue().setCost(newCost);
+			}
+		});
+
+		costTable.setEditable(true);
+		costTable.setItems(currentValues);
+
+		// Build the saved snapshot and copy it into the current values.
+		initValues();
+		copySavedToCurrent();
+
+		configureSpinners();
+
+		initializeCurrentPurchaseMethods();
+
+		Button resetButton = new Button(LanguageBundle.getString("in_Prefs_Reset")); //$NON-NLS-1$
+		resetButton.setTooltip(new Tooltip(LanguageBundle.getString("in_Prefs_ResetTip"))); //$NON-NLS-1$
+		resetButton.setOnAction(this::onReset);
+		ButtonBar.setButtonData(resetButton, ButtonBar.ButtonData.BACK_PREVIOUS);
+
+		OKCloseButtonBar buttonBar = new OKCloseButtonBar(this::onOk, this::onCancel);
+		buttonBar.getButtons().add(resetButton);
+		buttonBarContainer.getChildren().add(buttonBar);
+
+		statusLabel.setText(LanguageBundle.getString("in_Prefs_setCost")); //$NON-NLS-1$
+	}
+
+	/**
+	 * Configure the min/max spinners. Each unit step mirrors the old
+	 * increase/decrease button handlers of {@code PurchaseModeFrame}.
+	 */
+	private void configureSpinners()
+	{
+		// Wide static bounds; validation against statMin/statMax (honoring the
+		// ABILRANGE rule) is done in the value listeners below.
+		minSpinner.setValueFactory(
+			new SpinnerValueFactory.IntegerSpinnerValueFactory(-1000, 1000, currentPurchaseScoreMin, 1));
+		maxSpinner.setValueFactory(
+			new SpinnerValueFactory.IntegerSpinnerValueFactory(-1000, 1000, currentPurchaseScoreMax, 1));
+
+		minSpinner.valueProperty().addListener((obs, oldVal, newVal) ->
+		{
+			if (updatingSpinners || newVal == null)
+			{
+				return;
+			}
+			onMinSpinnerChanged(oldVal, newVal);
+		});
+
+		maxSpinner.valueProperty().addListener((obs, oldVal, newVal) ->
+		{
+			if (updatingSpinners || newVal == null)
+			{
+				return;
+			}
+			onMaxSpinnerChanged(oldVal, newVal);
+		});
+	}
+
+	private void onMinSpinnerChanged(int oldVal, int value)
+	{
+		int oldModelValue = currentPurchaseScoreMin;
+
+		if (!validateNewMinValue(value))
+		{
+			revertSpinner(minSpinner, oldModelValue);
+			return;
+		}
+
+		boolean updateOk = setPurchaseScoreMin(value);
+		statusLabel.setText(""); //$NON-NLS-1$
+		if (!updateOk)
+		{
+			statusLabel.setText(LanguageBundle.getString("in_Prefs_minExceedMax")); //$NON-NLS-1$
+		}
+
+		updatePurchaseScoreMin(oldModelValue);
+
+		// A decrease by one step predicts the next (lowest) cost, matching the
+		// decrease-button behavior of the old frame.
+		if (updateOk && value < oldVal)
+		{
+			setCostAt(0, predictNextPurchaseCostMin());
+		}
+	}
+
+	private void onMaxSpinnerChanged(int oldVal, int value)
+	{
+		int oldModelValue = currentPurchaseScoreMax;
+
+		if (!validateNewMaxValue(value))
+		{
+			revertSpinner(maxSpinner, oldModelValue);
+			return;
+		}
+
+		boolean updateOk = setPurchaseScoreMax(value);
+		statusLabel.setText(""); //$NON-NLS-1$
+		if (!updateOk)
+		{
+			statusLabel.setText(LanguageBundle.getString("in_Prefs_maxBelowMin")); //$NON-NLS-1$
+		}
+
+		updatePurchaseScoreMax(oldModelValue);
+
+		// An increase by one step predicts the next (highest) cost, matching the
+		// increase-button behavior of the old frame.
+		if (updateOk && value > oldVal)
+		{
+			setCostAt(currentValues.size() - 1, predictNextPurchaseCostMax());
+		}
+	}
+
+	private void revertSpinner(Spinner<Integer> spinner, int value)
+	{
+		updatingSpinners = true;
+		spinner.getValueFactory().setValue(value);
+		updatingSpinners = false;
+	}
+
+	private boolean validateNewMaxValue(int value)
+	{
+		if (!Globals.checkRule(RuleConstants.ABILRANGE) && (value > statMax))
+		{
+			statusLabel.setText(LanguageBundle.getFormattedString("in_Prefs_mayNotInc", statMax)); //$NON-NLS-1$
+			return false;
+		}
+		return true;
+	}
+
+	private boolean validateNewMinValue(int value)
+	{
+		int unconditionalMin = Math.min(0, statMin);
+
+		if (!Globals.checkRule(RuleConstants.ABILRANGE) && (value < statMin))
+		{
+			statusLabel.setText(LanguageBundle.getFormattedString("in_Prefs_mayNotDec", statMin)); //$NON-NLS-1$
+			return false;
+		}
+
+		if (value < unconditionalMin)
+		{
+			statusLabel.setText(LanguageBundle.getFormattedString("in_Prefs_mayNotDec", unconditionalMin)); //$NON-NLS-1$
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Populate the methods combo, port of
+	 * {@code PurchaseModeFrame.initializeCurrentPurchaseMethods}.
+	 */
+	private void initializeCurrentPurchaseMethods()
+	{
+		Collection<PointBuyMethod> methods = SettingsHandler.getGameAsProperty().get().getModeContext()
+			.getReferenceContext().getConstructedCDOMObjects(PointBuyMethod.class);
+
+		methodCombo.setItems(FXCollections.observableArrayList(new ArrayList<>(methods)));
+
+		methodCombo.getSelectionModel().selectedItemProperty().addListener(
+			(obs, oldVal, newVal) -> currentPurchaseMethodsActionPerformed(newVal));
+
+		currentPurchaseMethodsActionPerformed(methodCombo.getSelectionModel().getSelectedItem());
+	}
+
+	/**
+	 * Display info about the selected purchase method, port of
+	 * {@code PurchaseModeFrame.currentPurchaseMethodsActionPerformed}.
+	 */
+	private void currentPurchaseMethodsActionPerformed(PointBuyMethod method)
+	{
+		if (method == null)
+		{
+			removeMethodButton(false);
+			pointsField.setText(""); //$NON-NLS-1$
+		}
+		else
+		{
+			pointsField.setText(method.getPointFormula());
+			removeMethodButton(true);
+		}
+	}
+
+	private void removeMethodButton(boolean hasSelection)
+	{
+		// Open Question 2: PointBuyMethod carries no "bundled default" flag; its
+		// only source signal is getSourceURI(), which is shared by bundled and
+		// saved user methods and so cannot distinguish them. Falling back to the
+		// old frame's behavior: Remove is enabled whenever a method is selected.
+		removeButton.setDisable(!hasSelection);
+	}
+
+	@FXML
+	void onNew(ActionEvent event)
+	{
+		// We are on the FX thread (FXML onAction). Build the modal dialog directly
+		// rather than via PanelFromResource.showAndBlock, which asserts off-FX.
+		try
+		{
+			FXMLLoader loader = new FXMLLoader(
+				NewPurchaseMethodDialogController.class.getResource("NewPurchaseMethodDialog.fxml"),
+				LanguageBundle.getBundle());
+			Scene scene = loader.load();
+
+			Stage stage = new Stage();
+			stage.setTitle(LanguageBundle.getString("in_Prefs_newPurchaseMethodTitle")); //$NON-NLS-1$
+			stage.initOwner(root.getScene().getWindow());
+			stage.initModality(Modality.WINDOW_MODAL);
+			stage.setScene(scene);
+			stage.sizeToScene();
+			stage.showAndWait();
+
+			NewPurchaseMethodDialogController controller = loader.getController();
+			if (controller.isCancelled())
+			{
+				return;
+			}
+
+			final String methodName = controller.getEnteredName();
+
+			if (SettingsHandler.getGameAsProperty().get().getModeContext().getReferenceContext()
+				.silentlyGetConstructedCDOMObject(PointBuyMethod.class, methodName) == null)
+			{
+				PointBuyMethod pbm = new PointBuyMethod();
+				pbm.setName(methodName);
+				pbm.setPointFormula(Integer.toString(controller.getEnteredPoints()));
+				methodCombo.getItems().add(pbm);
+				methodCombo.getSelectionModel().select(pbm);
+			}
+			else
+			{
+				ShowMessageDelegate.showMessageDialog(LanguageBundle.getString("in_Prefs_cannotAdd"), //$NON-NLS-1$
+					Constants.APPLICATION_NAME, MessageType.ERROR);
+			}
+		}
+		catch (final IOException e)
+		{
+			Logging.errorPrint("Unable to load new purchase method dialog", e); //$NON-NLS-1$
+		}
+	}
+
+	@FXML
+	void onRemove(ActionEvent event)
+	{
+		final PointBuyMethod method = methodCombo.getSelectionModel().getSelectedItem();
+		if (method != null)
+		{
+			methodCombo.getItems().remove(method);
+		}
+	}
+
+	@FXML
+	void onReset(ActionEvent event)
+	{
+		copySavedToCurrent();
+
+		updatingSpinners = true;
+		minSpinner.getValueFactory().setValue(currentPurchaseScoreMin);
+		maxSpinner.getValueFactory().setValue(currentPurchaseScoreMax);
+		updatingSpinners = false;
+
+		initializeCurrentPurchaseMethods();
+	}
+
+	void onOk(ActionEvent event)
+	{
+		okPressed = true;
+		keepNewValues();
+		CustomData.writePurchaseModeConfiguration();
+		hideWindow();
+	}
+
+	void onCancel(ActionEvent event)
+	{
+		hideWindow();
+	}
+
+	public boolean isOkPressed()
+	{
+		return okPressed;
+	}
+
+	private void hideWindow()
+	{
+		root.getScene().getWindow().hide();
+	}
+
+	// ------------------------------------------------------------------
+	// Ported PurchaseModel logic
+	// ------------------------------------------------------------------
+
+	/** Port of {@code PurchaseModel.initValues}. */
+	private void initValues()
+	{
+		final GameMode gameMode = SettingsHandler.getGameAsProperty().get();
+		int[] scoreCosts = gameMode.getAbilityScoreCost();
+
+		savedValues = new ArrayList<>();
+
+		if (scoreCosts != null)
+		{
+			savedPurchaseScoreMin = gameMode.getPurchaseScoreMin();
+			savedPurchaseScoreMax = gameMode.getPurchaseScoreMax();
+
+			for (int i = savedPurchaseScoreMin; i <= savedPurchaseScoreMax; ++i)
+			{
+				int index = i - savedPurchaseScoreMin;
+				savedValues.add(new int[]{i, scoreCosts[index]});
+			}
+		}
+		else
+		{
+			savedPurchaseScoreMin = 10;
+			savedPurchaseScoreMax = 10;
+			savedValues.add(new int[]{10, 0});
+		}
+	}
+
+	/** Port of {@code PurchaseModel.copySavedToCurrent}. */
+	private void copySavedToCurrent()
+	{
+		currentPurchaseScoreMin = savedPurchaseScoreMin;
+		currentPurchaseScoreMax = savedPurchaseScoreMax;
+
+		currentValues.clear();
+		final int nrEntries = (currentPurchaseScoreMax - currentPurchaseScoreMin) + 1;
+		for (int i = 0; i < nrEntries; ++i)
+		{
+			int[] saved = savedValues.get(i);
+			currentValues.add(new CostRow(saved[0], saved[1]));
+		}
+	}
+
+	private int getPurchaseScoreMin()
+	{
+		return currentPurchaseScoreMin;
+	}
+
+	private int getPurchaseScoreMax()
+	{
+		return currentPurchaseScoreMax;
+	}
+
+	/** Port of {@code PurchaseModel.setPurchaseScoreMin}. */
+	private boolean setPurchaseScoreMin(int purchaseScoreMin)
+	{
+		if (purchaseScoreMin <= currentPurchaseScoreMax)
+		{
+			currentPurchaseScoreMin = purchaseScoreMin;
+			return true;
+		}
+		return false;
+	}
+
+	/** Port of {@code PurchaseModel.setPurchaseScoreMax}. */
+	private boolean setPurchaseScoreMax(int purchaseScoreMax)
+	{
+		if ((purchaseScoreMax >= 0) && (purchaseScoreMax >= currentPurchaseScoreMin))
+		{
+			currentPurchaseScoreMax = purchaseScoreMax;
+			return true;
+		}
+		return false;
+	}
+
+	/** Port of {@code PurchaseModeFrame.updatePurchaseScoreMin}. */
+	private void updatePurchaseScoreMin(int oldValue)
+	{
+		int score = getPurchaseScoreMin();
+		if (oldValue != score)
+		{
+			prependRows(score - oldValue);
+			resetAllCosts();
+		}
+	}
+
+	/** Port of {@code PurchaseModeFrame.updatePurchaseScoreMax}. */
+	private void updatePurchaseScoreMax(int oldValue)
+	{
+		int score = getPurchaseScoreMax();
+		if (oldValue != score)
+		{
+			appendRows(score - oldValue);
+		}
+	}
+
+	/** Port of {@code PurchaseModel.appendRows}. Only ever adds rows. */
+	private void appendRows(int nrRows)
+	{
+		if (nrRows <= 0)
+		{
+			return;
+		}
+
+		final int preLength = currentValues.size();
+		for (int i = 0; i < nrRows; ++i)
+		{
+			final int score = ((i + currentPurchaseScoreMax) - nrRows) + 1;
+
+			int preVal = -1;
+			if ((i + preLength) != 0)
+			{
+				preVal = currentValues.get((i + preLength) - 1).getCost();
+			}
+
+			currentValues.add(new CostRow(score, preVal + 1));
+		}
+	}
+
+	/** Port of {@code PurchaseModel.prependRows}. Positive nrRows removes rows, negative adds. */
+	private void prependRows(int nrRows)
+	{
+		if (nrRows > 0)
+		{
+			// removing rows from the front
+			for (int i = 0; i < nrRows; ++i)
+			{
+				currentValues.remove(0);
+			}
+		}
+		else if (nrRows < 0)
+		{
+			// adding rows to the front
+			int toAdd = Math.abs(nrRows);
+			for (int i = 0; i < toAdd; ++i)
+			{
+				final int score = i + currentPurchaseScoreMin;
+				currentValues.add(i, new CostRow(score, 0));
+			}
+		}
+	}
+
+	/** Port of {@code PurchaseModel.resetAllCosts}. */
+	private void resetAllCosts()
+	{
+		int cost = 0;
+		for (CostRow row : currentValues)
+		{
+			row.setCost(cost);
+			cost++;
+		}
+	}
+
+	/** Port of {@code PurchaseModel.predictNextPurchaseCostMax}. */
+	private int predictNextPurchaseCostMax()
+	{
+		int maxIndex = currentValues.size() - 2; // have already added the new row
+		int max = currentValues.get(maxIndex).getCost();
+
+		if (currentValues.size() == 2) // initial and one empty
+		{
+			return max + 1;
+		}
+
+		int penultimate = currentValues.get(maxIndex - 1).getCost();
+		return max + (max - penultimate);
+	}
+
+	/** Port of {@code PurchaseModel.predictNextPurchaseCostMin}. */
+	private int predictNextPurchaseCostMin()
+	{
+		int minIndex = 1; // Have already added the new row
+		int min = currentValues.get(minIndex).getCost();
+
+		if (currentValues.size() == 2) // initial and one empty
+		{
+			return min - 1;
+		}
+
+		int penultimate = currentValues.get(minIndex + 1).getCost();
+		return min - (penultimate - min);
+	}
+
+	private void setCostAt(int index, int cost)
+	{
+		if (index >= 0 && index < currentValues.size())
+		{
+			currentValues.get(index).setCost(cost);
+		}
+	}
+
+	/** Port of {@code PurchaseModel.keepNewValues}. */
+	private void keepNewValues()
+	{
+		final GameMode gameMode = SettingsHandler.getGameAsProperty().get();
+		gameMode.clearPointBuyStatCosts();
+
+		for (int i = currentPurchaseScoreMin; i <= currentPurchaseScoreMax; ++i)
+		{
+			PointBuyCost pbc = new PointBuyCost();
+			pbc.setName(Integer.toString(i));
+			pbc.setBuyCost(currentValues.get(i - currentPurchaseScoreMin).getCost());
+			gameMode.addPointBuyStatCost(pbc);
+		}
+
+		AbstractReferenceContext ref = gameMode.getModeContext().getReferenceContext();
+		Collection<PointBuyMethod> methods = new ArrayList<>(ref.getConstructedCDOMObjects(PointBuyMethod.class));
+		for (PointBuyMethod pbm : methodCombo.getItems())
+		{
+			PointBuyMethod masterPBM = ref.silentlyGetConstructedCDOMObject(PointBuyMethod.class, pbm.getKeyName());
+			if (masterPBM == null)
+			{
+				ref.importObject(pbm);
+			}
+			else
+			{
+				methods.remove(masterPBM);
+				masterPBM.setPointFormula(pbm.getPointFormula());
+			}
+		}
+		for (final PointBuyMethod pbm : methods)
+		{
+			ref.forget(pbm);
+		}
+	}
+
+	/**
+	 * A single ability-score row: an immutable score and an editable cost.
+	 */
+	public static final class CostRow
+	{
+		private final int score;
+		private final IntegerProperty cost;
+
+		private CostRow(int score, int cost)
+		{
+			this.score = score;
+			this.cost = new SimpleIntegerProperty(cost);
+		}
+
+		public int getScore()
+		{
+			return score;
+		}
+
+		public IntegerProperty costProperty()
+		{
+			return cost;
+		}
+
+		public int getCost()
+		{
+			return cost.get();
+		}
+
+		public void setCost(int value)
+		{
+			cost.set(value);
+		}
+	}
+}
