@@ -91,6 +91,13 @@ public final class PurchaseModeController
 
 	private final ObservableList<CostRow> currentValues = FXCollections.observableArrayList();
 
+	/**
+	 * Authoritative per-score cost (score -&gt; cost). A score's cost is a fixed,
+	 * authored property, so this survives rows being hidden or removed by range
+	 * changes: re-adding a score restores its real cost instead of guessing one.
+	 */
+	private final java.util.Map<Integer, Integer> knownCosts = new java.util.HashMap<>();
+
 	/** Saved snapshot used by Reset. */
 	private List<int[]> savedValues = new ArrayList<>();
 	private int savedPurchaseScoreMin;
@@ -134,6 +141,7 @@ public final class PurchaseModeController
 			if (newCost != null)
 			{
 				event.getRowValue().setCost(newCost);
+				knownCosts.put(event.getRowValue().getScore(), newCost);
 			}
 		});
 
@@ -180,7 +188,7 @@ public final class PurchaseModeController
 			{
 				return;
 			}
-			onMinSpinnerChanged(oldVal, newVal);
+			onMinSpinnerChanged(newVal);
 		});
 
 		maxSpinner.valueProperty().addListener((obs, oldVal, newVal) ->
@@ -189,11 +197,11 @@ public final class PurchaseModeController
 			{
 				return;
 			}
-			onMaxSpinnerChanged(oldVal, newVal);
+			onMaxSpinnerChanged(newVal);
 		});
 	}
 
-	private void onMinSpinnerChanged(int oldVal, int value)
+	private void onMinSpinnerChanged(int value)
 	{
 		int oldModelValue = currentPurchaseScoreMin;
 
@@ -214,16 +222,9 @@ public final class PurchaseModeController
 		}
 
 		updatePurchaseScoreMin(oldModelValue);
-
-		// A decrease by one step predicts the next (lowest) cost, matching the
-		// decrease-button behavior of the old frame.
-		if (updateOk && value < oldVal)
-		{
-			setCostAt(0, predictNextPurchaseCostMin());
-		}
 	}
 
-	private void onMaxSpinnerChanged(int oldVal, int value)
+	private void onMaxSpinnerChanged(int value)
 	{
 		int oldModelValue = currentPurchaseScoreMax;
 
@@ -241,13 +242,6 @@ public final class PurchaseModeController
 		}
 
 		updatePurchaseScoreMax(oldModelValue);
-
-		// An increase by one step predicts the next (highest) cost, matching the
-		// increase-button behavior of the old frame.
-		if (updateOk && value > oldVal)
-		{
-			setCostAt(currentValues.size() - 1, predictNextPurchaseCostMax());
-		}
 	}
 
 	private void revertSpinner(Spinner<Integer> spinner, int value)
@@ -392,6 +386,7 @@ public final class PurchaseModeController
 	void onReset(ActionEvent event)
 	{
 		copySavedToCurrent();
+		seedKnownCosts();
 
 		updatingSpinners = true;
 		minSpinner.getValueFactory().setValue(currentPurchaseScoreMin);
@@ -452,6 +447,22 @@ public final class PurchaseModeController
 			savedPurchaseScoreMin = 10;
 			savedPurchaseScoreMax = 10;
 			savedValues.add(new int[]{10, 0});
+		}
+
+		seedKnownCosts();
+	}
+
+	/**
+	 * (Re)seed {@link #knownCosts} from the saved curve so every authored score has
+	 * its real cost on record. Called on init and on reset, so a reset forgets any
+	 * unsaved cost edits, consistent with the rest of {@link #onReset}.
+	 */
+	private void seedKnownCosts()
+	{
+		knownCosts.clear();
+		for (int[] saved : savedValues)
+		{
+			knownCosts.put(saved[0], saved[1]);
 		}
 	}
 
@@ -522,6 +533,52 @@ public final class PurchaseModeController
 		}
 	}
 
+	/**
+	 * The authored cost for {@code score}. If the score's cost is on record it is
+	 * returned directly; otherwise the score inherits the cost of the nearest known
+	 * score below it (the previous-score carry-forward rule that
+	 * {@link GameMode#getAbilityScoreCost()} uses to fill holes). If nothing is known
+	 * at or below the score, the smallest known score above it is used; if nothing is
+	 * known at all, 0.
+	 */
+	private int costForScore(int score)
+	{
+		Integer exact = knownCosts.get(score);
+		if (exact != null)
+		{
+			return exact;
+		}
+
+		int bestBelow = Integer.MIN_VALUE;
+		int bestBelowCost = 0;
+		int bestAbove = Integer.MAX_VALUE;
+		int bestAboveCost = 0;
+		for (java.util.Map.Entry<Integer, Integer> entry : knownCosts.entrySet())
+		{
+			int knownScore = entry.getKey();
+			if (knownScore < score && knownScore > bestBelow)
+			{
+				bestBelow = knownScore;
+				bestBelowCost = entry.getValue();
+			}
+			else if (knownScore > score && knownScore < bestAbove)
+			{
+				bestAbove = knownScore;
+				bestAboveCost = entry.getValue();
+			}
+		}
+
+		if (bestBelow != Integer.MIN_VALUE)
+		{
+			return bestBelowCost;
+		}
+		if (bestAbove != Integer.MAX_VALUE)
+		{
+			return bestAboveCost;
+		}
+		return 0;
+	}
+
 	/** Port of {@code PurchaseModel.appendRows}. Positive nrRows appends; negative removes from the end. */
 	private void appendRows(int nrRows)
 	{
@@ -536,18 +593,10 @@ public final class PurchaseModeController
 			return;
 		}
 
-		final int preLength = currentValues.size();
 		for (int i = 0; i < nrRows; ++i)
 		{
 			final int score = ((i + currentPurchaseScoreMax) - nrRows) + 1;
-
-			int preVal = -1;
-			if ((i + preLength) != 0)
-			{
-				preVal = currentValues.get((i + preLength) - 1).getCost();
-			}
-
-			currentValues.add(new CostRow(score, preVal + 1));
+			currentValues.add(new CostRow(score, costForScore(score)));
 		}
 	}
 
@@ -569,46 +618,8 @@ public final class PurchaseModeController
 			for (int i = 0; i < toAdd; ++i)
 			{
 				final int score = i + currentPurchaseScoreMin;
-				currentValues.add(i, new CostRow(score, 0));
+				currentValues.add(i, new CostRow(score, costForScore(score)));
 			}
-		}
-	}
-
-	/** Port of {@code PurchaseModel.predictNextPurchaseCostMax}. */
-	private int predictNextPurchaseCostMax()
-	{
-		int maxIndex = currentValues.size() - 2; // have already added the new row
-		int max = currentValues.get(maxIndex).getCost();
-
-		if (currentValues.size() == 2) // initial and one empty
-		{
-			return max + 1;
-		}
-
-		int penultimate = currentValues.get(maxIndex - 1).getCost();
-		return max + (max - penultimate);
-	}
-
-	/** Port of {@code PurchaseModel.predictNextPurchaseCostMin}. */
-	private int predictNextPurchaseCostMin()
-	{
-		int minIndex = 1; // Have already added the new row
-		int min = currentValues.get(minIndex).getCost();
-
-		if (currentValues.size() == 2) // initial and one empty
-		{
-			return min - 1;
-		}
-
-		int penultimate = currentValues.get(minIndex + 1).getCost();
-		return min - (penultimate - min);
-	}
-
-	private void setCostAt(int index, int cost)
-	{
-		if (index >= 0 && index < currentValues.size())
-		{
-			currentValues.get(index).setCost(cost);
 		}
 	}
 

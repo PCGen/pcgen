@@ -67,6 +67,13 @@ class PurchaseModeControllerTest
 	private static final int STAT_MIN = 3;
 	private static final int STAT_MAX = 18;
 
+	/**
+	 * A non-linear curve for scores {@value #PURCHASE_MIN}..{@value #PURCHASE_MAX} whose top costs
+	 * (5, 8, 12) make a linear extrapolation mis-guess a removed top row: after dropping score 16
+	 * (cost 12), the old predictor computed 8 + (8 - 5) = 11, not the authored 12.
+	 */
+	private static final int[] NON_LINEAR_COSTS = {-4, -2, -1, 0, 1, 3, 5, 8, 12};
+
 	private Stage stage;
 	private GameMode previousGame;
 	private GameMode gameMode;
@@ -260,6 +267,77 @@ class PurchaseModeControllerTest
 		{
 			assertEquals(before[i], after[i], "Cancel must not change any stored cost");
 		}
+	}
+
+	@Test
+	void loweringThenRaisingMax_should_restoreOriginalCost() throws Exception
+	{
+		rebuildGameModeWithCosts(NON_LINEAR_COSTS);
+
+		withController(form -> {
+			TableView<PurchaseModeController.CostRow> table = form.costTable();
+			int before = table.getItems().size();
+			int originalTopCost = NON_LINEAR_COSTS[NON_LINEAR_COSTS.length - 1];
+
+			// Drop the top score (16), then add it back.
+			form.maxSpinner().getValueFactory().setValue(PURCHASE_MAX - 1);
+			form.maxSpinner().getValueFactory().setValue(PURCHASE_MAX);
+
+			assertEquals(before, table.getItems().size(),
+					"After lower-then-raise the row count is back to the original");
+			PurchaseModeController.CostRow top = table.getItems().get(table.getItems().size() - 1);
+			assertEquals(PURCHASE_MAX, top.getScore(), "The re-added row is the former top score");
+			assertEquals(originalTopCost, top.getCost(),
+					"Re-adding a removed score must restore its authored cost (12), not a predicted value (11)");
+		});
+	}
+
+	@Test
+	void editedCost_should_surviveMaxRoundTrip() throws Exception
+	{
+		rebuildGameModeWithCosts(NON_LINEAR_COSTS);
+
+		withController(form -> {
+			TableView<PurchaseModeController.CostRow> table = form.costTable();
+			TableColumn<PurchaseModeController.CostRow, Integer> costColumn = form.costColumn();
+			int topIndex = table.getItems().size() - 1;
+			int editedCost = 20;
+
+			// Commit an edit on the top row via the real onEditCommit handler (which updates
+			// knownCosts), then round-trip the max spinner down and back up.
+			TablePosition<PurchaseModeController.CostRow, Integer> pos =
+					new TablePosition<>(table, topIndex, costColumn);
+			costColumn.getOnEditCommit().handle(
+					new TableColumn.CellEditEvent<>(table, pos, TableColumn.editCommitEvent(), editedCost));
+
+			form.maxSpinner().getValueFactory().setValue(PURCHASE_MAX - 1);
+			form.maxSpinner().getValueFactory().setValue(PURCHASE_MAX);
+
+			PurchaseModeController.CostRow top = table.getItems().get(table.getItems().size() - 1);
+			assertEquals(PURCHASE_MAX, top.getScore(), "The re-added row is the former top score");
+			assertEquals(editedCost, top.getCost(),
+					"An edited cost must survive a lower-then-raise round trip of the max spinner");
+		});
+	}
+
+	@Test
+	void extendingMaxPastData_should_inheritPreviousScoreCost() throws Exception
+	{
+		rebuildGameModeWithCosts(NON_LINEAR_COSTS);
+
+		withController(form -> {
+			TableView<PurchaseModeController.CostRow> table = form.costTable();
+			int highestAuthoredCost = NON_LINEAR_COSTS[NON_LINEAR_COSTS.length - 1];
+
+			// Score PURCHASE_MAX + 1 was never authored: it inherits the previous score's cost,
+			// matching GameMode.getAbilityScoreCost()'s carry-forward hole-fill rule.
+			form.maxSpinner().getValueFactory().setValue(PURCHASE_MAX + 1);
+
+			PurchaseModeController.CostRow added = table.getItems().get(table.getItems().size() - 1);
+			assertEquals(PURCHASE_MAX + 1, added.getScore(), "The appended row's score is max + 1");
+			assertEquals(highestAuthoredCost, added.getCost(),
+					"A score beyond the authored data inherits the previous (highest authored) score's cost");
+		});
 	}
 
 	@Test
