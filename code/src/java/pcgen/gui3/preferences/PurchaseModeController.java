@@ -138,6 +138,7 @@ public final class PurchaseModeController
 		});
 
 		costTable.setEditable(true);
+		costTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
 		costTable.setItems(currentValues);
 
 		// Build the saved snapshot and copy it into the current values.
