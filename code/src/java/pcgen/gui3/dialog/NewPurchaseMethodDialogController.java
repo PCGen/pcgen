@@ -25,10 +25,11 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
-import javafx.scene.control.Label;
-import javafx.scene.control.Slider;
+import javafx.scene.control.Spinner;
 import javafx.scene.control.TextField;
 import javafx.stage.Window;
+
+import pcgen.system.LanguageBundle;
 
 // consider using Dialog rather than implementing this ourselves
 
@@ -44,17 +45,18 @@ public class NewPurchaseMethodDialogController
 	@FXML
 	private TextField nameEdit;
 
-	// should this be a slider or other numeric thing?
 	@FXML
-	private Slider pointsEdit;
-	@FXML
-	private Label shownCount;
+	private Spinner<Integer> pointsEdit;
 
 	@FXML
 	void initialize()
 	{
 		model.nameProperty().bind(nameEdit.textProperty());
-		model.pointsProperty().bind(pointsEdit.valueProperty());
+		// The spinner exposes an ObjectProperty<Integer>; mirror it onto the
+		// model's IntegerProperty via a listener rather than a direct bind.
+		model.pointsProperty().set(pointsEdit.getValue());
+		pointsEdit.valueProperty().addListener(
+				(obs, oldVal, newVal) -> model.pointsProperty().set(newVal));
 	}
 
 	@FXML
@@ -66,8 +68,7 @@ public class NewPurchaseMethodDialogController
 		{
 			Alert alert = new Alert(Alert.AlertType.ERROR);
 			alert.setTitle(Constants.APPLICATION_NAME);
-			// todo: i18n
-			alert.setContentText("Please enter a name for this method.");
+			alert.setContentText(LanguageBundle.getString("in_Prefs_purchaseMethodNameRequired")); //$NON-NLS-1$
 			alert.initOwner(newPurchaseDialog.getWindow());
 			alert.showAndWait();
 			return;
