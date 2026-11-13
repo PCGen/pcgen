@@ -375,6 +375,75 @@ class PurchaseModeControllerTest
 		});
 	}
 
+	@Test
+	void savedMethodsCombo_should_beSortedByPointsDescending() throws Exception
+	{
+		// Replace the shared single-method mode with one carrying several methods whose
+		// point formulas are DISTINCT and inserted OUT OF ORDER, so a passing assertion
+		// proves sorting happened rather than echoing insertion order. A non-numeric
+		// formula ("abc") must sort to the bottom (Integer.MIN_VALUE) without throwing.
+		GameMode mode = new GameMode("PurchaseModeControllerTest");
+		mode.setStatMin(STAT_MIN);
+		mode.setStatMax(STAT_MAX);
+		for (int score = PURCHASE_MIN; score <= PURCHASE_MAX; score++)
+		{
+			PointBuyCost cost = new PointBuyCost();
+			cost.setName(Integer.toString(score));
+			cost.setBuyCost(score - PURCHASE_MIN);
+			mode.addPointBuyStatCost(cost);
+		}
+
+		constructMethod(mode, "Low", "10");
+		constructMethod(mode, "Epic", "25");
+		constructMethod(mode, "Standard", "15");
+		constructMethod(mode, "Weird", "abc");
+
+		gameMode = mode;
+		SettingsHandler.getGameAsProperty().set(mode);
+
+		withController(form -> {
+			ComboBox<PointBuyMethod> combo = form.methodCombo();
+			assertEquals(4, combo.getItems().size(), "Every constructed method must be listed");
+
+			int[] points = combo.getItems().stream()
+					.mapToInt(method -> parsePoints(method.getPointFormula()))
+					.toArray();
+
+			for (int i = 1; i < points.length; i++)
+			{
+				assertTrue(points[i - 1] >= points[i],
+						"Methods must be ordered by point formula descending (non-increasing)");
+			}
+
+			assertEquals(25, points[0], "The highest-budget method (Epic, 25) must be first");
+			assertEquals("Epic", combo.getItems().get(0).getDisplayName());
+			assertEquals("Standard", combo.getItems().get(1).getDisplayName());
+			assertEquals("Low", combo.getItems().get(2).getDisplayName());
+			assertEquals("Weird", combo.getItems().get(3).getDisplayName(),
+					"A non-numeric formula sorts to the bottom instead of throwing");
+		});
+	}
+
+	private static void constructMethod(GameMode mode, String name, String formula)
+	{
+		PointBuyMethod method =
+				mode.getModeContext().getReferenceContext().constructCDOMObject(PointBuyMethod.class, name);
+		method.setPointFormula(formula);
+	}
+
+	/** Mirror of the controller's {@code pointsOf}: non-numeric formulas sort lowest. */
+	private static int parsePoints(String formula)
+	{
+		try
+		{
+			return Integer.parseInt(formula.trim());
+		}
+		catch (NumberFormatException e)
+		{
+			return Integer.MIN_VALUE;
+		}
+	}
+
 	/**
 	 * Builds a game mode with a point-buy cost table for scores {@value #PURCHASE_MIN}..
 	 * {@value #PURCHASE_MAX} (cost == score - min) and one named purchase method, with

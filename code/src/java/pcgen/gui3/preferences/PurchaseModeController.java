@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 
 import pcgen.cdom.base.Constants;
@@ -289,7 +290,13 @@ public final class PurchaseModeController
 		Collection<PointBuyMethod> methods = SettingsHandler.getGameAsProperty().get().getModeContext()
 			.getReferenceContext().getConstructedCDOMObjects(PointBuyMethod.class);
 
-		methodCombo.setItems(FXCollections.observableArrayList(new ArrayList<>(methods)));
+		// Show methods with the highest point budget first. Point formulas are
+		// normally plain integers; a non-numeric formula sorts to the bottom
+		// rather than failing.
+		List<PointBuyMethod> sortedMethods = new ArrayList<>(methods);
+		sortedMethods.sort(Comparator.comparingInt(this::pointsOf).reversed());
+
+		methodCombo.setItems(FXCollections.observableArrayList(sortedMethods));
 
 		// Show "name (points)" in both the dropdown and the selected value, while
 		// keeping the items as PointBuyMethod objects so selection logic is unchanged.
@@ -316,6 +323,22 @@ public final class PurchaseModeController
 			(obs, oldVal, newVal) -> currentPurchaseMethodsActionPerformed(newVal));
 
 		currentPurchaseMethodsActionPerformed(methodCombo.getSelectionModel().getSelectedItem());
+	}
+
+	/**
+	 * Parse a method's point formula to an int for sorting; a non-numeric
+	 * formula sorts lowest.
+	 */
+	private int pointsOf(PointBuyMethod method)
+	{
+		try
+		{
+			return Integer.parseInt(method.getPointFormula().trim());
+		}
+		catch (NumberFormatException e)
+		{
+			return Integer.MIN_VALUE;
+		}
 	}
 
 	/**
