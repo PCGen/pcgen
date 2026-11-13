@@ -5,7 +5,6 @@
   * Distributed under the GNU Lesser General Public License, version 2.1 or later.
   -->
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
@@ -21,15 +20,11 @@
        xmlns:fx="http://javafx.com/fxml/1"
        fx:controller="pcgen.gui3.preferences.PurchaseModeController">
     <VBox fx:id="root"
-          styleClass="character-stats"
-          spacing="10.0"
+          styleClass="character-stats purchase-mode"
           minWidth="640.0"
           minHeight="360.0">
-        <padding>
-            <Insets top="12.0" right="12.0" bottom="12.0" left="12.0"/>
-        </padding>
 
-        <HBox spacing="12.0" VBox.vgrow="ALWAYS">
+        <HBox styleClass="pm-content-row" VBox.vgrow="ALWAYS">
             <TableView fx:id="costTable" HBox.hgrow="ALWAYS">
                 <columns>
                     <TableColumn fx:id="scoreColumn" text="%in_Prefs_abScore"/>
@@ -37,20 +32,20 @@
                 </columns>
             </TableView>
 
-            <VBox spacing="10.0" minWidth="240.0">
-                <VBox spacing="4.0">
+            <VBox styleClass="pm-right-column" minWidth="240.0">
+                <VBox styleClass="pm-field-group">
                     <Label text="%in_Prefs_purchMin"/>
                     <Spinner fx:id="minSpinner" editable="false"/>
                     <Label text="%in_Prefs_purchMax"/>
                     <Spinner fx:id="maxSpinner" editable="false"/>
                 </VBox>
 
-                <VBox styleClass="method-card" spacing="4.0">
+                <VBox styleClass="method-card">
                     <Label text="%in_Prefs_savedMethods"/>
                     <ComboBox fx:id="methodCombo"/>
                     <Label text="%in_Prefs_points"/>
                     <TextField fx:id="pointsField" editable="false"/>
-                    <HBox spacing="6.0">
+                    <HBox styleClass="pm-button-row">
                         <Button fx:id="newButton" onAction="#onNew" text="%in_Prefs_new"/>
                         <Button fx:id="removeButton" onAction="#onRemove" text="%in_Prefs_remove"/>
                     </HBox>

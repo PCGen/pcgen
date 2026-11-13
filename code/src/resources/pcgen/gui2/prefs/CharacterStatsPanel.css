@@ -1,0 +1,73 @@
+/*
+ * Copyright 2026 Vest <Vest@users.noreply.github.com>
+ * Distributed under the GNU Lesser General Public License, version 2.1 or later.
+ */
+
+.character-stats {
+    -fx-padding: 12 16 12 16;
+    -fx-spacing: 8;
+    -fx-min-width: 400;
+}
+
+.character-stats .section-heading {
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 4 0;
+}
+
+.character-stats .method-card {
+    -fx-padding: 9 12 9 12;
+    -fx-spacing: 4;
+    -fx-background-color: white;
+    -fx-background-radius: 6;
+    -fx-border-color: #d3d8dc;
+    -fx-border-radius: 6;
+}
+
+/* Purchase Mode Configuration dialog: spacing/padding moved here from FXML. */
+.purchase-mode {
+    -fx-padding: 12 12 12 12;
+    -fx-spacing: 10;
+}
+
+.purchase-mode .pm-content-row {
+    -fx-spacing: 12;
+}
+
+.purchase-mode .pm-right-column {
+    -fx-spacing: 10;
+}
+
+.purchase-mode .pm-field-group {
+    -fx-spacing: 4;
+}
+
+.purchase-mode .pm-button-row {
+    -fx-spacing: 6;
+}
+
+.character-stats .method-card.selected {
+    -fx-background-color: #f3fbff;
+    -fx-border-color: #4b9bbc;
+}
+
+.character-stats .method-card.selected .option-choice {
+    -fx-font-weight: bold;
+}
+
+.character-stats .option-choice {
+    -fx-padding: 1 0 1 0;
+}
+
+.character-stats .option-detail {
+    -fx-padding: 3 0 0 26;
+}
+
+.character-stats .option-detail .combo-box,
+.character-stats .option-detail .button {
+    -fx-min-width: 260;
+    -fx-max-width: 420;
+}
+
+.character-stats .option-detail .button {
+    -fx-padding: 6 14 6 14;
+}
