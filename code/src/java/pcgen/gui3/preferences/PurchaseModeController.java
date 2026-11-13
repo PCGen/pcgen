@@ -50,6 +50,7 @@ import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.util.StringConverter;
 import javafx.util.converter.IntegerStringConverter;
 
 /**
@@ -289,6 +290,27 @@ public final class PurchaseModeController
 			.getReferenceContext().getConstructedCDOMObjects(PointBuyMethod.class);
 
 		methodCombo.setItems(FXCollections.observableArrayList(new ArrayList<>(methods)));
+
+		// Show "name (points)" in both the dropdown and the selected value, while
+		// keeping the items as PointBuyMethod objects so selection logic is unchanged.
+		methodCombo.setConverter(new StringConverter<>()
+		{
+			@Override
+			public String toString(PointBuyMethod method)
+			{
+				if (method == null)
+				{
+					return ""; //$NON-NLS-1$
+				}
+				return method.getDisplayName() + " (" + method.getPointFormula() + ")"; //$NON-NLS-1$ //$NON-NLS-2$
+			}
+
+			@Override
+			public PointBuyMethod fromString(String string)
+			{
+				return null;
+			}
+		});
 
 		methodCombo.getSelectionModel().selectedItemProperty().addListener(
 			(obs, oldVal, newVal) -> currentPurchaseMethodsActionPerformed(newVal));
