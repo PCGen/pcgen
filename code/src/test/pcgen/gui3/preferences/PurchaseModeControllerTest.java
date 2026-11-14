@@ -376,6 +376,27 @@ class PurchaseModeControllerTest
 	}
 
 	@Test
+	void removingAnOverriddenStandardRestoresTheStandardInDropdown() throws Exception
+	{
+		withController(form -> {
+			form.controller().setStandardFormulasForTest(java.util.Map.of("standard fantasy", "15"));
+			form.controller().setStandardMethodNamesForTest(java.util.Set.of("standard fantasy"));
+			PointBuyMethod override = new PointBuyMethod();
+			override.setName("Standard Fantasy");
+			override.setPointFormula("99");
+			form.controller().getMethodComboForTest().getItems().setAll(override);
+			form.controller().getMethodComboForTest().getSelectionModel().select(override);
+
+			form.controller().onRemove(null);
+
+			var items = form.controller().getMethodComboForTest().getItems();
+			String formula = items.isEmpty() ? null : items.get(0).getPointFormula();
+			assertEquals("15", formula,
+				"standard version (bundled formula) must replace the removed override");
+		});
+	}
+
+	@Test
 	void removeButtonDisabledForSelectedStandardMethod() throws Exception
 	{
 		withController(form -> {

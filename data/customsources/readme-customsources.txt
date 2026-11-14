@@ -44,3 +44,18 @@ that are made to the file will be lost when PGGen rewrites it on exit
 
 Hope this clears things up...
 Byngl
+
+
+--- Point-buy methods (customPointBuyMethods.lst) ---
+
+How the custom point-buy methods are handled: we first load the standard
+methods from the game mode's pointbuymethods_system.lst, then we apply the
+custom ones on top. If a custom method's name clashes with a standard one, the
+custom definition wins and its data is what gets written to the custom file.
+
+In the Purchase Mode Configuration dialog you may remove only custom items, or
+items that merely override a standard one. A pure standard item cannot be
+removed. After a custom item is removed and the user presses OK, the standard
+item of the same name reappears (it is reloaded from pointbuymethods_system.lst).
+
+Vest

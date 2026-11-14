@@ -12,6 +12,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import pcgen.cdom.base.Constants;
@@ -125,6 +126,9 @@ public final class PurchaseModeController
 	/** Lower-cased display names of bundled standard methods for the current game mode. */
 	private Set<String> standardMethodNames = Set.of();
 
+	/** Lower-cased name → bundled point formula for standard methods of the current game mode. */
+	private Map<String, String> standardFormulas = Map.of();
+
 	@FXML
 	void initialize()
 	{
@@ -138,9 +142,10 @@ public final class PurchaseModeController
 		statMin = gameMode.getStatMin();
 		statMax = gameMode.getStatMax();
 
-		standardMethodNames = PointBuyMethodReader.readMethodsByLowerName(
+		standardFormulas = PointBuyMethodReader.readMethodsByLowerName(
 			PointBuyMethodReader.bundledFile(
-				ConfigurationSettings.getSystemsDir(), gameMode.getName())).keySet();
+				ConfigurationSettings.getSystemsDir(), gameMode.getName()));
+		standardMethodNames = standardFormulas.keySet();
 
 		scoreColumn.setEditable(false);
 		scoreColumn.setCellValueFactory(cellData -> new ReadOnlyObjectWrapper<>(cellData.getValue().getScore()));
@@ -395,6 +400,12 @@ public final class PurchaseModeController
 		this.standardMethodNames = Set.copyOf(names);
 	}
 
+	/** Test seam: replaces the standard formulas map without touching the filesystem. */
+	void setStandardFormulasForTest(Map<String, String> byLowerName)
+	{
+		this.standardFormulas = Map.copyOf(byLowerName);
+	}
+
 	/** Test seam: exposes the method combo for direct manipulation in tests. */
 	ComboBox<PointBuyMethod> getMethodComboForTest()
 	{
@@ -459,11 +470,23 @@ public final class PurchaseModeController
 	@FXML
 	void onRemove(ActionEvent event)
 	{
-		final PointBuyMethod method = methodCombo.getSelectionModel().getSelectedItem();
-		if (method != null)
+		final PointBuyMethod selected = methodCombo.getSelectionModel().getSelectedItem();
+		if (selected == null)
 		{
-			methodCombo.getItems().remove(method);
+			return;
 		}
+		String lower = selected.getDisplayName().toLowerCase(Locale.ROOT);
+		methodCombo.getItems().remove(selected);
+		String standardFormula = standardFormulas.get(lower);
+		if (standardFormula != null)
+		{
+			PointBuyMethod standard = new PointBuyMethod();
+			standard.setName(selected.getDisplayName());
+			standard.setPointFormula(standardFormula);
+			methodCombo.getItems().add(standard);
+		}
+		methodCombo.getSelectionModel().clearSelection();
+		currentPurchaseMethodsActionPerformed(null);
 	}
 
 	@FXML
