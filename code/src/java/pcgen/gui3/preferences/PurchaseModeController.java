@@ -144,8 +144,8 @@ public final class PurchaseModeController
 
 		standardFormulas = PointBuyMethodReader.readMethodsByLowerName(
 			PointBuyMethodReader.bundledFile(
-				ConfigurationSettings.getSystemsDir(), gameMode.getName()));
-		standardMethodNames = standardFormulas.keySet();
+				ConfigurationSettings.getSystemsDir(), gameMode.getFolderName()));
+		standardMethodNames = Set.copyOf(standardFormulas.keySet());
 
 		scoreColumn.setEditable(false);
 		scoreColumn.setCellValueFactory(cellData -> new ReadOnlyObjectWrapper<>(cellData.getValue().getScore()));
@@ -486,6 +486,10 @@ public final class PurchaseModeController
 			methodCombo.getItems().add(standard);
 		}
 		methodCombo.getSelectionModel().clearSelection();
+		// Defensive: removing the selected item fires the selectedItemProperty listener,
+		// but clearSelection() on an already-null selection is a no-op.  Call explicitly
+		// to guarantee the points field and Remove state are reset even if the list-change
+		// event does not reliably fire (e.g. in headless test harnesses or future JFX changes).
 		currentPurchaseMethodsActionPerformed(null);
 	}
 
