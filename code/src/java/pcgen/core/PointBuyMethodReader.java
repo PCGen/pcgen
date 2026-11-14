@@ -4,6 +4,7 @@
  */
 package pcgen.core;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -24,6 +25,8 @@ public final class PointBuyMethodReader
 {
 	private static final String METHOD_PREFIX = "METHOD:";
 	private static final String POINTS_TOKEN = "POINTS:";
+	private static final String GAME_MODES_DIR = "gameModes";
+	private static final String SYSTEM_FILE_NAME = "pointbuymethods_system.lst";
 
 	private PointBuyMethodReader()
 	{
@@ -100,5 +103,18 @@ public final class PointBuyMethodReader
 			byName.put(entry.name().toLowerCase(Locale.ROOT), entry.pointFormula());
 		}
 		return byName;
+	}
+
+	/**
+	 * Resolve the bundled point-buy methods file for a game mode folder.
+	 *
+	 * @param systemsDir the systems directory (ConfigurationSettings.getSystemsDir())
+	 * @param gameModeFolder the game mode's folder name under gameModes/
+	 * @return the path to the bundled pointbuymethods_system.lst (may not exist)
+	 */
+	public static Path bundledFile(String systemsDir, String gameModeFolder)
+	{
+		return new File(new File(new File(systemsDir, GAME_MODES_DIR), gameModeFolder),
+			SYSTEM_FILE_NAME).toPath();
 	}
 }

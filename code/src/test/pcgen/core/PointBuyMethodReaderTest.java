@@ -56,4 +56,18 @@ class PointBuyMethodReaderTest
 		assertTrue(byName.containsKey("low fantasy"));
 		assertEquals("10", byName.get("low fantasy"));
 	}
+
+	@Test
+	void resolvesBundledPathUnderSystemsGameModes(@TempDir Path systemsDir) throws IOException
+	{
+		Path modeDir = systemsDir.resolve("gameModes").resolve("Pathfinder");
+		Files.createDirectories(modeDir);
+		Path expected = modeDir.resolve("pointbuymethods_system.lst");
+		Files.writeString(expected, "METHOD:Low Fantasy\t\tPOINTS:10\n");
+
+		Path resolved = PointBuyMethodReader.bundledFile(systemsDir.toString(), "Pathfinder");
+
+		assertEquals(expected, resolved);
+		assertEquals(1, PointBuyMethodReader.readMethods(resolved).size());
+	}
 }
