@@ -1,0 +1,59 @@
+/*
+ * Copyright 2026 Vest <Vest@users.noreply.github.com>
+ * Distributed under the GNU Lesser General Public License, version 2.1 or later.
+ */
+package pcgen.core;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class PointBuyMethodReaderTest
+{
+	@Test
+	void parsesMethodLinesIgnoringStatAndComments(@TempDir Path dir) throws IOException
+	{
+		Path file = dir.resolve("pointbuymethods_system.lst");
+		Files.writeString(file, """
+			# a comment
+			STAT:7\t\tCOST:-4
+			STAT:8\t\tCOST:-2
+			METHOD:Low Fantasy\t\tPOINTS:10
+			METHOD:Standard Fantasy\t\tPOINTS:15
+			""");
+
+		List<PointBuyMethodReader.Entry> entries = PointBuyMethodReader.readMethods(file);
+
+		assertEquals(2, entries.size());
+		assertEquals("Low Fantasy", entries.get(0).name());
+		assertEquals("10", entries.get(0).pointFormula());
+		assertEquals("Standard Fantasy", entries.get(1).name());
+		assertEquals("15", entries.get(1).pointFormula());
+	}
+
+	@Test
+	void missingFileYieldsEmptyList(@TempDir Path dir)
+	{
+		List<PointBuyMethodReader.Entry> entries =
+			PointBuyMethodReader.readMethods(dir.resolve("does-not-exist.lst"));
+		assertTrue(entries.isEmpty());
+	}
+
+	@Test
+	void namesSetIsCaseInsensitive(@TempDir Path dir) throws IOException
+	{
+		Path file = dir.resolve("pointbuymethods_system.lst");
+		Files.writeString(file, "METHOD:Low Fantasy\t\tPOINTS:10\n");
+		Map<String, String> byName = PointBuyMethodReader.readMethodsByLowerName(file);
+		assertTrue(byName.containsKey("low fantasy"));
+		assertEquals("10", byName.get("low fantasy"));
+	}
+}
