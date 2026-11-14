@@ -376,6 +376,25 @@ class PurchaseModeControllerTest
 	}
 
 	@Test
+	void standardMethodIsProtectedAndCustomIsNot() throws Exception
+	{
+		withController(form -> {
+			form.controller().setStandardMethodNamesForTest(
+				java.util.Set.of("low fantasy", "standard fantasy"));
+
+			PointBuyMethod standard = new PointBuyMethod();
+			standard.setName("Low Fantasy");
+			PointBuyMethod custom = new PointBuyMethod();
+			custom.setName("Vest");
+
+			assertTrue(form.controller().isProtected(standard),
+				"a standard name with no override is protected");
+			assertFalse(form.controller().isProtected(custom),
+				"a pure custom method is not protected");
+		});
+	}
+
+	@Test
 	void savedMethodsCombo_should_beSortedByPointsDescending() throws Exception
 	{
 		// Replace the shared single-method mode with one carrying several methods whose

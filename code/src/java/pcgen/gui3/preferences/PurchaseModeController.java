@@ -11,6 +11,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 import pcgen.cdom.base.Constants;
 import pcgen.core.CustomData;
@@ -18,6 +20,7 @@ import pcgen.core.GameMode;
 import pcgen.core.Globals;
 import pcgen.core.PointBuyCost;
 import pcgen.core.PointBuyMethod;
+import pcgen.core.PointBuyMethodReader;
 import pcgen.core.RuleConstants;
 import pcgen.core.SettingsHandler;
 import pcgen.core.utils.MessageType;
@@ -25,6 +28,7 @@ import pcgen.core.utils.ShowMessageDelegate;
 import pcgen.gui3.component.OKCloseButtonBar;
 import pcgen.gui3.dialog.NewPurchaseMethodDialogController;
 import pcgen.rules.context.AbstractReferenceContext;
+import pcgen.system.ConfigurationSettings;
 import pcgen.system.LanguageBundle;
 import pcgen.util.Logging;
 
@@ -118,6 +122,9 @@ public final class PurchaseModeController
 
 	private boolean okPressed;
 
+	/** Lower-cased display names of bundled standard methods for the current game mode. */
+	private Set<String> standardMethodNames = Set.of();
+
 	@FXML
 	void initialize()
 	{
@@ -130,6 +137,10 @@ public final class PurchaseModeController
 		final GameMode gameMode = SettingsHandler.getGameAsProperty().get();
 		statMin = gameMode.getStatMin();
 		statMax = gameMode.getStatMax();
+
+		standardMethodNames = PointBuyMethodReader.readMethodsByLowerName(
+			PointBuyMethodReader.bundledFile(
+				ConfigurationSettings.getSystemsDir(), gameMode.getName())).keySet();
 
 		scoreColumn.setEditable(false);
 		scoreColumn.setCellValueFactory(cellData -> new ReadOnlyObjectWrapper<>(cellData.getValue().getScore()));
@@ -366,6 +377,22 @@ public final class PurchaseModeController
 		// saved user methods and so cannot distinguish them. Falling back to the
 		// old frame's behavior: Remove is enabled whenever a method is selected.
 		removeButton.setDisable(!hasSelection);
+	}
+
+	/** Returns true if {@code method} is a protected standard name with no custom override. */
+	boolean isProtected(PointBuyMethod method)
+	{
+		if (method == null)
+		{
+			return false;
+		}
+		return standardMethodNames.contains(method.getDisplayName().toLowerCase(Locale.ROOT));
+	}
+
+	/** Test seam: replaces the standard method name set without touching the filesystem. */
+	void setStandardMethodNamesForTest(Set<String> names)
+	{
+		this.standardMethodNames = Set.copyOf(names);
 	}
 
 	@FXML
