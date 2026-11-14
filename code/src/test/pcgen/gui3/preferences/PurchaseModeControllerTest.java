@@ -376,6 +376,36 @@ class PurchaseModeControllerTest
 	}
 
 	@Test
+	void removeButtonDisabledForSelectedStandardMethod() throws Exception
+	{
+		withController(form -> {
+			form.controller().setStandardMethodNamesForTest(java.util.Set.of("low fantasy"));
+			PointBuyMethod standard = new PointBuyMethod();
+			standard.setName("Low Fantasy");
+			form.controller().getMethodComboForTest().getItems().setAll(standard);
+			form.controller().getMethodComboForTest().getSelectionModel().select(standard);
+
+			assertTrue(form.controller().getRemoveButtonForTest().isDisabled(),
+				"Remove must be disabled when a standard method is selected");
+		});
+	}
+
+	@Test
+	void removeButtonEnabledForSelectedCustomMethod() throws Exception
+	{
+		withController(form -> {
+			form.controller().setStandardMethodNamesForTest(java.util.Set.of("low fantasy"));
+			PointBuyMethod custom = new PointBuyMethod();
+			custom.setName("Vest");
+			form.controller().getMethodComboForTest().getItems().setAll(custom);
+			form.controller().getMethodComboForTest().getSelectionModel().select(custom);
+
+			assertFalse(form.controller().getRemoveButtonForTest().isDisabled(),
+				"Remove must be enabled when a custom method is selected");
+		});
+	}
+
+	@Test
 	void standardMethodIsProtectedAndCustomIsNot() throws Exception
 	{
 		withController(form -> {

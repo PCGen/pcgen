@@ -366,7 +366,7 @@ public final class PurchaseModeController
 		else
 		{
 			pointsField.setText(method.getPointFormula());
-			removeMethodButton(true);
+			removeMethodButton(!isProtected(method));
 		}
 	}
 
@@ -393,6 +393,18 @@ public final class PurchaseModeController
 	void setStandardMethodNamesForTest(Set<String> names)
 	{
 		this.standardMethodNames = Set.copyOf(names);
+	}
+
+	/** Test seam: exposes the method combo for direct manipulation in tests. */
+	ComboBox<PointBuyMethod> getMethodComboForTest()
+	{
+		return methodCombo;
+	}
+
+	/** Test seam: exposes the Remove button for state assertions in tests. */
+	Button getRemoveButtonForTest()
+	{
+		return removeButton;
 	}
 
 	@FXML
