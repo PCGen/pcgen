@@ -20,6 +20,8 @@ package pcgen.persistence;
 import java.io.File;
 import java.io.FilenameFilter;
 import java.net.URI;
+import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 import java.util.logging.Level;
 
@@ -30,6 +32,8 @@ import pcgen.core.CustomData;
 import pcgen.core.GameMode;
 import pcgen.core.PaperInfo;
 import pcgen.core.PointBuyCost;
+import pcgen.core.PointBuyMethod;
+import pcgen.core.PointBuyMethodReader;
 import pcgen.core.RuleCheck;
 import pcgen.core.SystemCollections;
 import pcgen.core.UnitSet;
@@ -372,27 +376,72 @@ public class GameModeFileLoader extends PCGenTask
 	private void loadPointBuyFile(LoadContext context, String gameFile, String gmName)
 	{
 		File pointBuyFile = new File(CustomData.customPurchaseModeFilePath(true, gmName));
-		boolean useGameModeFile = true;
 		if (pointBuyFile.exists())
 		{
 			try
 			{
 				pointBuyLoader.loadLstFile(context, pointBuyFile.toURI(), gmName);
-				useGameModeFile = false;
+				// A custom file replaces the bundled cost curve, but standard
+				// methods must still be available (and protected). Re-add any
+				// standard method the custom file does not already define.
+				Path bundled = PointBuyMethodReader.bundledFile(
+					ConfigurationSettings.getSystemsDir(), gameFile);
+				mergeStandardMethods(context, pointBuyLoader, bundled);
+				return;
 			}
 			catch (final PersistenceLayerException e)
 			{
 				// Ignore - its OK if the file cannot be loaded
 			}
 		}
-		if (useGameModeFile)
+		if (!GameModeFileLoader.loadGameModeLstFile(context, pointBuyLoader, gmName, gameFile,
+			"pointbuymethods.lst", false))
 		{
-			if (!GameModeFileLoader.loadGameModeLstFile(context, pointBuyLoader, gmName, gameFile,
-				"pointbuymethods.lst", false))
+			GameModeFileLoader.loadGameModeLstFile(context, pointBuyLoader, gmName, gameFile,
+				"pointbuymethods_system.lst", false);
+		}
+	}
+
+	/**
+	 * Import the bundled standard {@code METHOD:} lines that are not already
+	 * present in the context, so standard methods stay available even when a
+	 * custom override file is active. A present name is skipped (custom wins on
+	 * clash); STAT lines are ignored so the custom cost curve is preserved.
+	 *
+	 * @param context the load context whose reference context receives the methods
+	 * @param loader the point-buy loader used to parse METHOD lines
+	 * @param bundledFile the bundled pointbuymethods_system.lst path
+	 */
+	static void mergeStandardMethods(LoadContext context, LstLineFileLoader loader, Path bundledFile)
+	{
+		List<PointBuyMethodReader.Entry> standard = PointBuyMethodReader.readMethods(bundledFile);
+		if (standard.isEmpty())
+		{
+			return;
+		}
+		StringBuilder toImport = new StringBuilder();
+		for (PointBuyMethodReader.Entry entry : standard)
+		{
+			boolean alreadyPresent = context.getReferenceContext()
+				.silentlyGetConstructedCDOMObject(PointBuyMethod.class, entry.name()) != null;
+			if (!alreadyPresent)
 			{
-				GameModeFileLoader.loadGameModeLstFile(context, pointBuyLoader, gmName, gameFile,
-					"pointbuymethods_system.lst", false);
+				toImport.append("METHOD:").append(entry.name())
+					.append("\tPOINTS:").append(entry.pointFormula()).append('\n');
 			}
+		}
+		if (toImport.length() == 0)
+		{
+			return;
+		}
+		try
+		{
+			loader.loadLstString(context, bundledFile.toUri(), toImport.toString());
+		}
+		catch (final PersistenceLayerException e)
+		{
+			Logging.errorPrint("Could not merge standard point-buy methods from "
+				+ bundledFile, e); //$NON-NLS-1$
 		}
 	}
 
