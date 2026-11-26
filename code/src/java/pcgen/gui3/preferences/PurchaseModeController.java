@@ -15,7 +15,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-import pcgen.cdom.base.Constants;
 import pcgen.core.CustomData;
 import pcgen.core.GameMode;
 import pcgen.core.Globals;
@@ -24,8 +23,6 @@ import pcgen.core.PointBuyMethod;
 import pcgen.core.PointBuyMethodReader;
 import pcgen.core.RuleConstants;
 import pcgen.core.SettingsHandler;
-import pcgen.core.utils.MessageType;
-import pcgen.core.utils.ShowMessageDelegate;
 import pcgen.gui3.component.OKCloseButtonBar;
 import pcgen.gui3.dialog.NewPurchaseMethodDialogController;
 import pcgen.rules.context.AbstractReferenceContext;
@@ -444,26 +441,39 @@ public final class PurchaseModeController
 				return;
 			}
 
-			final String methodName = controller.getEnteredName();
-
-			if (SettingsHandler.getGameAsProperty().get().getModeContext().getReferenceContext()
-				.silentlyGetConstructedCDOMObject(PointBuyMethod.class, methodName) == null)
-			{
-				PointBuyMethod pbm = new PointBuyMethod();
-				pbm.setName(methodName);
-				pbm.setPointFormula(Integer.toString(controller.getEnteredPoints()));
-				methodCombo.getItems().add(pbm);
-				methodCombo.getSelectionModel().select(pbm);
-			}
-			else
-			{
-				ShowMessageDelegate.showMessageDialog(LanguageBundle.getString("in_Prefs_cannotAdd"), //$NON-NLS-1$
-					Constants.APPLICATION_NAME, MessageType.ERROR);
-			}
+			addOrOverrideMethod(controller.getEnteredName(), controller.getEnteredPoints());
 		}
 		catch (final IOException e)
 		{
 			Logging.errorPrint("Unable to load new purchase method dialog", e); //$NON-NLS-1$
+		}
+	}
+
+	/**
+	 * Adds a new purchase method to the combo, or overrides an existing same-named method
+	 * (compared case-insensitively). Called by {@link #onNew} after the user confirms the
+	 * new-method dialog, and exposed package-visible for unit testing.
+	 *
+	 * @param methodName the name entered by the user
+	 * @param points     the point budget entered by the user
+	 */
+	void addOrOverrideMethod(String methodName, int points)
+	{
+		PointBuyMethod existing = methodCombo.getItems().stream()
+			.filter(m -> m.getDisplayName().equalsIgnoreCase(methodName))
+			.findFirst().orElse(null);
+		if (existing != null)
+		{
+			existing.setPointFormula(Integer.toString(points));
+			methodCombo.getSelectionModel().select(existing);
+		}
+		else
+		{
+			PointBuyMethod pbm = new PointBuyMethod();
+			pbm.setName(methodName);
+			pbm.setPointFormula(Integer.toString(points));
+			methodCombo.getItems().add(pbm);
+			methodCombo.getSelectionModel().select(pbm);
 		}
 	}
 

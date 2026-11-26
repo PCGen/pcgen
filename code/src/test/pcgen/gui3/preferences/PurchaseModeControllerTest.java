@@ -494,6 +494,39 @@ class PurchaseModeControllerTest
 		});
 	}
 
+	@Test
+	void addOrOverrideMethod_addsWhenNameIsNew() throws Exception
+	{
+		withController(form -> {
+			var combo = form.controller().getMethodComboForTest();
+			combo.getItems().clear();
+			form.controller().addOrOverrideMethod("Vest", 10);
+
+			var items = combo.getItems();
+			assertEquals("1|Vest|10",
+				items.size() + "|" + items.get(0).getDisplayName() + "|" + items.get(0).getPointFormula(),
+				"a brand-new name must be added as a new item");
+		});
+	}
+
+	@Test
+	void addOrOverrideMethod_overridesExistingCaseInsensitively() throws Exception
+	{
+		withController(form -> {
+			var combo = form.controller().getMethodComboForTest();
+			combo.getItems().clear();
+			PointBuyMethod standard = new PointBuyMethod();
+			standard.setName("Standard Fantasy");
+			standard.setPointFormula("15");
+			combo.getItems().add(standard);
+			form.controller().addOrOverrideMethod("standard fantasy", 99); // different case
+
+			var items = combo.getItems();
+			assertEquals("1|99", items.size() + "|" + items.get(0).getPointFormula(),
+				"override must update in place, not add a second entry");
+		});
+	}
+
 	private static void constructMethod(GameMode mode, String name, String formula)
 	{
 		PointBuyMethod method =
