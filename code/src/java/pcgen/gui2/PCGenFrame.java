@@ -22,6 +22,7 @@ import java.awt.BorderLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.Rectangle;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.File;
@@ -1722,31 +1723,54 @@ public final class PCGenFrame extends JFrame implements UIDelegate, CharacterSel
 	@Override
 	public void showErrorMessage(String title, String message)
 	{
-		GuiAssertions.assertIsNotJavaFXThread();
-		Alert alert = GuiUtility.runOnJavaFXThreadNow(() -> new Alert(Alert.AlertType.ERROR));
-		alert.setTitle(title);
-		alert.setContentText(message);
-		GuiUtility.runOnJavaFXThreadNow(alert::showAndWait);
+		showMessage(Alert.AlertType.ERROR, title, message);
 	}
 
 	@Override
 	public void showInfoMessage(String title, String message)
 	{
-		GuiAssertions.assertIsNotJavaFXThread();
-		Alert alert = GuiUtility.runOnJavaFXThreadNow(() -> new Alert(Alert.AlertType.INFORMATION));
-		alert.setTitle(title);
-		alert.setContentText(message);
-		GuiUtility.runOnJavaFXThreadNow(alert::showAndWait);
+		showMessage(Alert.AlertType.INFORMATION, title, message);
 	}
 
 	@Override
 	public void showWarningMessage(String title, String message)
 	{
+		showMessage(Alert.AlertType.WARNING, title, message);
+	}
+
+	/** Shows a message popup over this window and waits until the user closes it. */
+	private void showMessage(Alert.AlertType type, String title, String message)
+	{
 		GuiAssertions.assertIsNotJavaFXThread();
-		Alert alert = GuiUtility.runOnJavaFXThreadNow(() -> new Alert(Alert.AlertType.WARNING));
+		Rectangle ownerBounds = getBounds();
+		GuiUtility.runOnJavaFXThreadNow(() -> messageAlert(type, title, message, ownerBounds).showAndWait());
+	}
+
+	/**
+	 * Builds a message popup on the JavaFX thread. The message is the only text: the
+	 * generic header ("Error", "Warning", ...) is dropped. A JavaFX alert cannot be owned
+	 * by this Swing frame, so it is centered over the frame's bounds instead.
+	 *
+	 * @param type the kind of message, which selects the icon
+	 * @param title the window title
+	 * @param message the message to show
+	 * @param ownerBounds the bounds to center on; an empty rectangle keeps the default position
+	 * @return the configured, not yet shown, alert
+	 */
+	static Alert messageAlert(Alert.AlertType type, String title, String message, Rectangle ownerBounds)
+	{
+		GuiAssertions.assertIsJavaFXThread();
+		Alert alert = new Alert(type, message);
 		alert.setTitle(title);
-		alert.setContentText(message);
-		GuiUtility.runOnJavaFXThreadNow(alert::showAndWait);
+		alert.setHeaderText(null);
+		if (!ownerBounds.isEmpty())
+		{
+			alert.setOnShown(_ -> {
+				alert.setX(ownerBounds.getCenterX() - alert.getWidth() / 2);
+				alert.setY(ownerBounds.getCenterY() - alert.getHeight() / 2);
+			});
+		}
+		return alert;
 	}
 
 	@Override
