@@ -29,6 +29,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
+import java.awt.Window;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseEvent;
 import java.text.NumberFormat;
@@ -86,6 +87,7 @@ import pcgen.facade.util.event.ReferenceListener;
 import pcgen.gui2.UIPropertyContext;
 import pcgen.gui2.dialog.CharacterHPDialog;
 import pcgen.gui2.dialog.KitSelectionDialog;
+import pcgen.gui2.dialog.SinglePrefDialog;
 import pcgen.gui3.namegen.RandomNameDialog;
 import pcgen.gui2.tabs.models.CharacterComboBoxModel;
 import pcgen.gui2.tabs.models.DeferredCharacterComboBoxModel;
@@ -103,9 +105,9 @@ import pcgen.gui2.util.SignIcon;
 import pcgen.gui2.util.SignIcon.Sign;
 import pcgen.gui2.util.SimpleTextIcon;
 import pcgen.gui3.JFXPanelFromResource;
-import pcgen.gui3.PanelFromResource;
 import pcgen.gui3.SimpleHtmlPanelController;
 import pcgen.gui3.preferences.CharacterStatsController;
+import pcgen.gui3.preferences.ConvertedJavaFXPanel;
 import pcgen.gui3.utilty.ColorUtilty;
 import pcgen.system.LanguageBundle;
 import pcgen.util.enumeration.Tab;
@@ -665,7 +667,7 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 
 		models.put(GenerateRollsAction.class, new GenerateRollsAction(character));
 		models.put(RollMethodAction.class,
-				new RollMethodAction(character)
+				new RollMethodAction(character, (JFrame) SwingUtilities.getWindowAncestor(this))
 		);
 		models.put(CreateMonsterAction.class,
                 new CreateMonsterAction(character, (JFrame) SwingUtilities.getWindowAncestor(this)));
@@ -1198,8 +1200,8 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 		@Override
 		public void actionPerformed(ActionEvent e)
 		{
-			java.awt.Window owner = (e.getSource() instanceof java.awt.Component c)
-					? javax.swing.SwingUtilities.getWindowAncestor(c) : null;
+			Window owner = (e.getSource() instanceof Component c)
+					? SwingUtilities.getWindowAncestor(c) : null;
 			String gender =
 					character.getGenderRef().get()
 					!= null ? character.getGenderRef().get().toString() : ""; //$NON-NLS-1$
@@ -1314,21 +1316,25 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 	{
 
 		private final CharacterFacade character;
+		private final JFrame frame;
 
-		private RollMethodAction(CharacterFacade character)
+		private RollMethodAction(CharacterFacade character, JFrame frame)
 		{
 			putValue(NAME, LanguageBundle.getString("in_sumRoll_Method")); //$NON-NLS-1$
 			putValue(SHORT_DESCRIPTION, LanguageBundle.getString("in_sumRoll_Method_Tip")); //$NON-NLS-1$
 			this.character = character;
+			this.frame = frame;
 		}
 
 		@Override
 		public void actionPerformed(ActionEvent e)
 		{
-			PanelFromResource<CharacterStatsController> stage =
-				new PanelFromResource<>(CharacterStatsController.class, "CharacterStats.fxml");
-			stage.showAndBlock(LanguageBundle.getString("in_Prefs_abilities"));
-			if (stage.getController().isOkPressed())
+			ConvertedJavaFXPanel<CharacterStatsController> statsPanel = new ConvertedJavaFXPanel<>(
+				CharacterStatsController.class, "CharacterStats.fxml", "in_Prefs_abilities");
+			SinglePrefDialog dialog = new SinglePrefDialog(frame, statsPanel);
+			dialog.setLocationRelativeTo(frame);
+			dialog.setVisible(true);
+			if (dialog.isOkPressed())
 			{
 				character.refreshRollMethod();
 			}

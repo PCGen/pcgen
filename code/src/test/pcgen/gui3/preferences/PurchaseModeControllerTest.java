@@ -11,8 +11,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.testfx.util.WaitForAsyncUtils.asyncFx;
 
-import java.io.File;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 import pcgen.core.GameMode;
@@ -23,6 +25,8 @@ import pcgen.system.LanguageBundle;
 import pcgen.system.PCGenSettings;
 
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Insets;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -116,6 +120,50 @@ class PurchaseModeControllerTest
 		{
 			PCGenSettings.getInstance().setProperty(PCGenSettings.CUSTOM_DATA_DIR, previousCustomDir);
 		}
+	}
+
+	@Test
+	void root_should_receiveTheDialogPaddingFromTheStylesheet() throws Exception
+	{
+		withController(form -> {
+			VBox root = form.root();
+			root.applyCss();
+			assertTrue(root.getStyleClass().containsAll(List.of("character-stats", "purchase-mode")),
+					"Root carries both style classes: " + root.getStyleClass());
+			assertEquals(new Insets(12), root.getPadding(), "purchase-mode padding applies to the root");
+		});
+	}
+
+	@Test
+	void rightColumn_should_alignItsControlsWithTheOkButton() throws Exception
+	{
+		withController(form -> {
+			stage.sizeToScene();
+			form.root().applyCss();
+			form.root().layout();
+			Node ok = form.root().lookup(".button-bar").lookupAll(".button").stream()
+					.filter(node -> ((Button) node).isDefaultButton())
+					.findFirst().orElseThrow();
+			double okRight = rightEdge(ok);
+			for (String selector : List.of("#minSpinner", "#maxSpinner", ".method-card"))
+			{
+				assertEquals(okRight, rightEdge(form.root().lookup(selector)), 0.5,
+						selector + " must end where the OK button ends");
+			}
+			Node minSpinner = form.root().lookup("#minSpinner");
+			Node minLabel = form.root().lookup(".pm-field-group > .label");
+			double okBottomGap = form.root().getHeight() - ok.localToScene(ok.getLayoutBounds()).getMaxY();
+			double columnTop = minLabel.localToScene(minLabel.getLayoutBounds()).getMinY();
+			double tableGap = minSpinner.localToScene(minSpinner.getLayoutBounds()).getMinX()
+					- rightEdge(form.costTable());
+			assertEquals(okBottomGap, columnTop, 0.5, "Top gap must match the gap below OK");
+			assertEquals(okBottomGap, tableGap, 0.5, "Gap after the table must match the gap below OK");
+		});
+	}
+
+	private static double rightEdge(Node node)
+	{
+		return node.localToScene(node.getLayoutBounds()).getMaxX();
 	}
 
 	@Test
@@ -379,15 +427,15 @@ class PurchaseModeControllerTest
 	void removingAnOverriddenStandardRestoresTheStandardInDropdown() throws Exception
 	{
 		withController(form -> {
-			form.controller().setStandardFormulasForTest(java.util.Map.of("standard fantasy", "15"));
-			form.controller().setStandardMethodNamesForTest(java.util.Set.of("standard fantasy"));
+			form.controller().setStandardFormulasForTest(Map.of("standard fantasy", "15"));
+			form.controller().setStandardMethodNamesForTest(Set.of("standard fantasy"));
 			PointBuyMethod override = new PointBuyMethod();
 			override.setName("Standard Fantasy");
 			override.setPointFormula("99");
 			form.controller().getMethodComboForTest().getItems().setAll(override);
 			form.controller().getMethodComboForTest().getSelectionModel().select(override);
 
-			form.controller().onRemove(null);
+			form.controller().onRemove();
 
 			var items = form.controller().getMethodComboForTest().getItems();
 			String formula = items.isEmpty() ? null : items.get(0).getPointFormula();
@@ -400,7 +448,7 @@ class PurchaseModeControllerTest
 	void removeButtonDisabledForSelectedStandardMethod() throws Exception
 	{
 		withController(form -> {
-			form.controller().setStandardMethodNamesForTest(java.util.Set.of("low fantasy"));
+			form.controller().setStandardMethodNamesForTest(Set.of("low fantasy"));
 			PointBuyMethod standard = new PointBuyMethod();
 			standard.setName("Low Fantasy");
 			form.controller().getMethodComboForTest().getItems().setAll(standard);
@@ -415,7 +463,7 @@ class PurchaseModeControllerTest
 	void removeButtonEnabledForSelectedCustomMethod() throws Exception
 	{
 		withController(form -> {
-			form.controller().setStandardMethodNamesForTest(java.util.Set.of("low fantasy"));
+			form.controller().setStandardMethodNamesForTest(Set.of("low fantasy"));
 			PointBuyMethod custom = new PointBuyMethod();
 			custom.setName("Vest");
 			form.controller().getMethodComboForTest().getItems().setAll(custom);
@@ -431,7 +479,7 @@ class PurchaseModeControllerTest
 	{
 		withController(form -> {
 			form.controller().setStandardMethodNamesForTest(
-				java.util.Set.of("low fantasy", "standard fantasy"));
+				Set.of("low fantasy", "standard fantasy"));
 
 			PointBuyMethod standard = new PointBuyMethod();
 			standard.setName("Low Fantasy");

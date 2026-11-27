@@ -18,9 +18,11 @@
 package pcgen.gui2.dialog;
 
 import java.awt.BorderLayout;
+import java.awt.Component;
 
 import javax.swing.JDialog;
 import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
 
 import pcgen.gui2.prefs.PCGenPrefsPanel;
 import pcgen.gui2.tools.Utility;
@@ -28,7 +30,12 @@ import pcgen.gui3.GuiUtility;
 import pcgen.gui3.component.OKCloseButtonBar;
 
 import javafx.event.ActionEvent;
-import javafx.scene.control.ButtonBar;
+import javafx.embed.swing.JFXPanel;
+import javafx.geometry.Insets;
+import javafx.scene.layout.Background;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
 
 /**
  * The Class {@code SinglePrefDialog} displays a single
@@ -39,6 +46,7 @@ import javafx.scene.control.ButtonBar;
 public final class SinglePrefDialog extends JDialog
 {
 	private final PCGenPrefsPanel prefsPanel;
+	private boolean okPressed;
 
 	/**
 	 * Create a new modal SinglePrefDialog to display a particular panel.
@@ -49,38 +57,79 @@ public final class SinglePrefDialog extends JDialog
 	public SinglePrefDialog(JFrame parent, PCGenPrefsPanel prefsPanel)
 	{
 		super(parent, prefsPanel.getTitle(), true);
+		setResizable(false);
 
 		this.prefsPanel = prefsPanel;
 
-		ButtonBar controlPanel = new OKCloseButtonBar(
+		OKCloseButtonBar controlPanel = new OKCloseButtonBar(
 				this::okButtonActionPerformed,
 				this::cancelButtonActionPerformed
 		);
+		Insets buttonPadding = new Insets(6, 14, 6, 14);
+		controlPanel.getOkButton().setPadding(buttonPadding);
+		controlPanel.getCancelButton().setPadding(buttonPadding);
+		// ButtonBar's preferred height ignores its own padding, so the footer would be sized
+		// to the buttons alone; pad a wrapper instead to keep the bar off the dialog edges.
+		StackPane footerContent = new StackPane(controlPanel);
+		footerContent.setPadding(new Insets(8, 12, 8, 12));
 
 		this.getContentPane().setLayout(new BorderLayout());
 		this.getContentPane().add(prefsPanel, BorderLayout.CENTER);
-		this.getContentPane().add(GuiUtility.wrapParentAsJFXPanel(controlPanel), BorderLayout.PAGE_END);
+		JFXPanel footer = GuiUtility.wrapParentAsJFXPanel(footerContent);
+		this.getContentPane().add(footer, BorderLayout.PAGE_END);
+		prefsPanel.setBackground(getContentPane().getBackground());
 		prefsPanel.applyOptionValuesToControls();
 		// The embedded JavaFX panels set their scenes on the FX thread "eventually", so
 		// their preferred size is not yet known; size them before packing or the dialog
 		// collapses the form to a near-zero height.
 		GuiUtility.sizeEmbeddedJFXPanels(this.getContentPane());
+		var swingBackground = prefsPanel.getBackground();
+		Color background = Color.rgb(swingBackground.getRed(), swingBackground.getGreen(), swingBackground.getBlue());
+		Background fill = Background.fill(background);
+		GuiUtility.runOnJavaFXThreadNow(() -> {
+			footerContent.setBackground(fill);
+			footer.getScene().setFill(background);
+			for (Component component : prefsPanel.getComponents())
+			{
+				if (component instanceof JFXPanel embedded)
+				{
+					embedded.getScene().setFill(background);
+					if (embedded.getScene().getRoot() instanceof Region root)
+					{
+						root.setBackground(fill);
+					}
+				}
+			}
+			return null;
+		});
 		pack();
 		Utility.installEscapeCloseOperation(this);
 	}
 
+	// The buttons fire on the FX thread, which on macOS is also the AppKit thread; calling Swing
+	// there deadlocks dispose(), so the dialog work runs on the EDT.
 	private void cancelButtonActionPerformed(final ActionEvent actionEvent)
 	{
-		setVisible(false);
-		this.dispose();
+		SwingUtilities.invokeLater(this::dispose);
 	}
 
 	private void okButtonActionPerformed(final ActionEvent actionEvent)
 	{
-		prefsPanel.setOptionsBasedOnControls();
-		setVisible(false);
+		SwingUtilities.invokeLater(() -> {
+			prefsPanel.setOptionsBasedOnControls();
+			okPressed = true;
+			dispose();
+		});
+	}
 
-		this.dispose();
+	/**
+	 * Reports whether the dialog was closed with OK, which applied the panel's controls.
+	 *
+	 * @return {@code true} after OK, {@code false} after Cancel or Escape
+	 */
+	public boolean isOkPressed()
+	{
+		return okPressed;
 	}
 
 }

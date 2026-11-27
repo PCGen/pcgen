@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.testfx.util.WaitForAsyncUtils.asyncFx;
 
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import pcgen.cdom.base.Constants;
@@ -102,6 +103,40 @@ class CharacterStatsControllerTest
 			assertTrue(form.abilitiesAllSameButton().isSelected(), "All-the-same radio must be selected");
 			assertEquals("15", form.abilityScoreCombo().getSelectionModel().getSelectedItem());
 		});
+	}
+
+	@Test
+	void purchaseCombo_should_listMethodsByPointsDescending() throws Exception
+	{
+		constructPurchaseMethod();
+		constructPurchaseMethod("Low", "10");
+		constructPurchaseMethod("Epic", "25");
+		constructPurchaseMethod("Odd", "level*2");
+		constructPurchaseMethod("Standard", "15");
+		gameMode.setPurchaseMethodName("Standard");
+		withController(form -> {
+			assertEquals(List.of("Epic", "Standard", "Low", PURCHASE_METHOD_NAME, "Odd"),
+					form.abilityPurchaseModeCombo().getItems().stream()
+							.map(item -> item.split(" ")[0])
+							.toList(),
+					"Highest points first; a non-numeric formula sorts last");
+			assertEquals("Standard (15)", form.abilityPurchaseModeCombo().getSelectionModel().getSelectedItem(),
+					"The stored method stays selected after sorting");
+		});
+		withController(form -> {
+			form.abilitiesPurchasedButton().setSelected(true);
+			form.abilityPurchaseModeCombo().getSelectionModel().select(0);
+			form.controller().apply();
+		});
+		assertEquals("Epic", gameMode.getPurchaseModeMethodName(),
+				"The first row must map to the highest-point method");
+	}
+
+	private void constructPurchaseMethod(String name, String points)
+	{
+		PointBuyMethod method = gameMode.getModeContext().getReferenceContext()
+				.constructCDOMObject(PointBuyMethod.class, name);
+		method.setPointFormula(points);
 	}
 
 	@Test
@@ -199,35 +234,25 @@ class CharacterStatsControllerTest
 	}
 
 	@Test
-	void onOk_should_markPressedAndMutateTheGameMode() throws Exception
+	void panel_should_notContainItsOwnDialogButtons() throws Exception
 	{
-		gameMode.setRollMethod(Constants.CHARACTER_STAT_METHOD_USER);
-		withController(form -> {
-			form.abilitiesAllSameButton().setSelected(true);
-			form.abilityScoreCombo().getSelectionModel().select("16");
-			form.controller().onOk(null);
-			assertTrue(form.controller().isOkPressed(), "OK must record that it was pressed");
-		});
-		assertEquals(Constants.CHARACTER_STAT_METHOD_ALL_THE_SAME, gameMode.getRollMethod(),
-				"OK must apply the selection to the game mode");
-		assertEquals(16, gameMode.getAllStatsValue());
+		withController(form -> assertTrue(form.root().lookupAll(".button-bar").isEmpty(),
+				"The hosting dialog supplies OK/Cancel"));
 	}
 
 	@Test
-	void onCancel_should_notMarkPressedAndLeaveTheGameModeUnchanged() throws Exception
+	void editingWithoutApply_should_leaveTheGameModeUnchanged() throws Exception
 	{
 		gameMode.setRollMethod(Constants.CHARACTER_STAT_METHOD_USER);
 		gameMode.setAllStatsValue(11);
 		withController(form -> {
-			// Choose a different method, then cancel: nothing must be written.
+			// A host Cancel never calls apply(): edits alone must not write through.
 			form.abilitiesAllSameButton().setSelected(true);
 			form.abilityScoreCombo().getSelectionModel().select("18");
-			form.controller().onCancel(null);
-			assertFalse(form.controller().isOkPressed(), "Cancel must not record a press");
 		});
 		assertEquals(Constants.CHARACTER_STAT_METHOD_USER, gameMode.getRollMethod(),
-				"Cancel must not change the stored method");
-		assertEquals(11, gameMode.getAllStatsValue(), "Cancel must not change the stored all-stats value");
+				"Edits must not change the stored method before apply()");
+		assertEquals(11, gameMode.getAllStatsValue(), "Edits must not change the stored all-stats value");
 	}
 
 	/** Builds a named roll method with an expression in the current mode's reference context. */

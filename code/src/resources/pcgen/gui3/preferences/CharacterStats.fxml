@@ -42,11 +42,9 @@
                 <ComboBox fx:id="abilityPurchaseModeCombo"/>
             </HBox>
             <HBox styleClass="option-detail">
-                <Button fx:id="purchaseModeButton" text="%in_Prefs_purchaseModeConfig"
+                <Button text="%in_Prefs_purchaseModeConfig"
                         onAction="#onPurchaseModeConfig"/>
             </HBox>
         </VBox>
-
-        <VBox fx:id="buttonBarContainer"/>
     </VBox>
 </Scene>

@@ -35,10 +35,13 @@
 
 .purchase-mode .pm-right-column {
     -fx-spacing: 10;
+    /* No right padding: the column's right edge lines up with the OK button. */
+    -fx-padding: 0 0 3 0;
 }
 
 .purchase-mode .pm-field-group {
     -fx-spacing: 4;
+    -fx-padding: 0 0 2 0;
 }
 
 .purchase-mode .pm-button-row {
@@ -70,4 +73,19 @@
 
 .character-stats .option-detail .button {
     -fx-padding: 6 14 6 14;
+}
+
+/* OK/Cancel(/Reset) bars: separate them from the content above (on the container,
+   because ButtonBar's preferred height ignores its own padding) and give their
+   buttons the same padding as the other dialog buttons. */
+.purchase-mode .pm-dialog-buttons {
+    -fx-padding: 8 0 0 0;
+}
+
+.character-stats .button-bar .button {
+    -fx-padding: 6 14 6 14;
+}
+
+.purchase-mode .pm-status {
+    -fx-padding: 2 2 0 2;
 }

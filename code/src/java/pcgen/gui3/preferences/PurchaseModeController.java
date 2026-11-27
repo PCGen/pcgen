@@ -10,6 +10,7 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -82,8 +83,6 @@ public final class PurchaseModeController
 	@FXML
 	private TextField pointsField;
 	@FXML
-	private Button newButton;
-	@FXML
 	private Button removeButton;
 	@FXML
 	private Label statusLabel;
@@ -100,7 +99,7 @@ public final class PurchaseModeController
 	 * authored property, so this survives rows being hidden or removed by range
 	 * changes: re-adding a score restores its real cost instead of guessing one.
 	 */
-	private final java.util.Map<Integer, Integer> knownCosts = new java.util.HashMap<>();
+	private final Map<Integer, Integer> knownCosts = new HashMap<>();
 
 	/** Saved snapshot used by Reset. */
 	private List<int[]> savedValues = new ArrayList<>();
@@ -197,7 +196,7 @@ public final class PurchaseModeController
 		maxSpinner.setValueFactory(
 			new SpinnerValueFactory.IntegerSpinnerValueFactory(-1000, 1000, currentPurchaseScoreMax, 1));
 
-		minSpinner.valueProperty().addListener((obs, oldVal, newVal) ->
+		minSpinner.valueProperty().addListener((_, _, newVal) ->
 		{
 			if (updatingSpinners || newVal == null)
 			{
@@ -206,7 +205,7 @@ public final class PurchaseModeController
 			onMinSpinnerChanged(newVal);
 		});
 
-		maxSpinner.valueProperty().addListener((obs, oldVal, newVal) ->
+		maxSpinner.valueProperty().addListener((_, _, newVal) ->
 		{
 			if (updatingSpinners || newVal == null)
 			{
@@ -303,13 +302,8 @@ public final class PurchaseModeController
 		Collection<PointBuyMethod> methods = SettingsHandler.getGameAsProperty().get().getModeContext()
 			.getReferenceContext().getConstructedCDOMObjects(PointBuyMethod.class);
 
-		// Show methods with the highest point budget first. Point formulas are
-		// normally plain integers; a non-numeric formula sorts to the bottom
-		// rather than failing.
-		List<PointBuyMethod> sortedMethods = new ArrayList<>(methods);
-		sortedMethods.sort(Comparator.comparingInt(this::pointsOf).reversed());
-
-		methodCombo.setItems(FXCollections.observableArrayList(sortedMethods));
+		// Show methods with the highest point budget first.
+		methodCombo.setItems(FXCollections.observableArrayList(sortedByPointsDescending(methods)));
 
 		// Show "name (points)" in both the dropdown and the selected value, while
 		// keeping the items as PointBuyMethod objects so selection logic is unchanged.
@@ -333,22 +327,34 @@ public final class PurchaseModeController
 		});
 
 		methodCombo.getSelectionModel().selectedItemProperty().addListener(
-			(obs, oldVal, newVal) -> currentPurchaseMethodsActionPerformed(newVal));
+			(_, _, newVal) -> currentPurchaseMethodsActionPerformed(newVal));
 
 		currentPurchaseMethodsActionPerformed(methodCombo.getSelectionModel().getSelectedItem());
 	}
 
 	/**
-	 * Parse a method's point formula to an int for sorting; a non-numeric
-	 * formula sorts lowest.
+	 * Orders purchase methods by points, highest first. Point formulas are normally plain
+	 * integers; a non-numeric formula sorts last rather than failing. The sort is stable,
+	 * so methods with equal points keep their original order.
+	 *
+	 * @param methods the methods to order
+	 * @return a new list in display order
 	 */
-	private int pointsOf(PointBuyMethod method)
+	static List<PointBuyMethod> sortedByPointsDescending(Collection<PointBuyMethod> methods)
+	{
+		List<PointBuyMethod> sorted = new ArrayList<>(methods);
+		sorted.sort(Comparator.comparingInt(PurchaseModeController::pointsOf).reversed());
+		return sorted;
+	}
+
+	/** Parses a method's point formula; a non-numeric formula sorts lowest. */
+	private static int pointsOf(PointBuyMethod method)
 	{
 		try
 		{
 			return Integer.parseInt(method.getPointFormula().trim());
 		}
-		catch (NumberFormatException e)
+		catch (NumberFormatException _)
 		{
 			return Integer.MIN_VALUE;
 		}
@@ -416,7 +422,7 @@ public final class PurchaseModeController
 	}
 
 	@FXML
-	void onNew(ActionEvent event)
+	void onNew()
 	{
 		// We are on the FX thread (FXML onAction). Build the modal dialog directly
 		// rather than via PanelFromResource.showAndBlock, which asserts off-FX.
@@ -478,7 +484,7 @@ public final class PurchaseModeController
 	}
 
 	@FXML
-	void onRemove(ActionEvent event)
+	void onRemove()
 	{
 		final PointBuyMethod selected = methodCombo.getSelectionModel().getSelectedItem();
 		if (selected == null)
@@ -674,7 +680,7 @@ public final class PurchaseModeController
 		int bestBelowCost = 0;
 		int bestAbove = Integer.MAX_VALUE;
 		int bestAboveCost = 0;
-		for (java.util.Map.Entry<Integer, Integer> entry : knownCosts.entrySet())
+		for (Map.Entry<Integer, Integer> entry : knownCosts.entrySet())
 		{
 			int knownScore = entry.getKey();
 			if (knownScore < score && knownScore > bestBelow)
@@ -709,7 +715,7 @@ public final class PurchaseModeController
 			// (old PurchaseModeFrame truncated via Arrays.copyOf on shrink)
 			for (int i = 0; i < -nrRows && !currentValues.isEmpty(); ++i)
 			{
-				currentValues.remove(currentValues.size() - 1);
+				currentValues.removeLast();
 			}
 			return;
 		}
@@ -727,10 +733,7 @@ public final class PurchaseModeController
 		if (nrRows > 0)
 		{
 			// removing rows from the front
-			for (int i = 0; i < nrRows; ++i)
-			{
-				currentValues.remove(0);
-			}
+			currentValues.subList(0, nrRows).clear();
 		}
 		else if (nrRows < 0)
 		{

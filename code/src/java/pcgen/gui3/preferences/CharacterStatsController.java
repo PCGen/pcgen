@@ -16,7 +16,6 @@ import pcgen.core.GameMode;
 import pcgen.core.PointBuyMethod;
 import pcgen.core.SettingsHandler;
 import pcgen.gui3.ResettableController;
-import pcgen.gui3.component.OKCloseButtonBar;
 import pcgen.system.LanguageBundle;
 import pcgen.util.Logging;
 
@@ -38,9 +37,8 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 /**
- * Controller for the native JavaFX character stats method dialog. Ports the
- * stat-generation preference logic formerly in the Swing-embedded
- * {@code pcgen.gui2.prefs.CharacterStatsPanel}.
+ * Controller for the character stat-generation preference panel. The panel has no
+ * buttons of its own: its host dialog calls {@link #apply()} on OK.
  */
 public final class CharacterStatsController implements ResettableController
 {
@@ -69,8 +67,6 @@ public final class CharacterStatsController implements ResettableController
 	private HBox purchaseModeRow;
 	@FXML
 	private VBox rolledCardContainer;
-	@FXML
-	private VBox buttonBarContainer;
 
 	private RadioButton abilitiesRolledButton;
 	private ComboBox<String> abilityRolledModeCombo;
@@ -81,8 +77,6 @@ public final class CharacterStatsController implements ResettableController
 	private EventHandler<ActionEvent> rolledModeListener;
 	private EventHandler<ActionEvent> purchaseModeListener;
 	private EventHandler<ActionEvent> scoreListener;
-
-	private boolean okPressed;
 
 	@FXML
 	void initialize()
@@ -131,9 +125,9 @@ public final class CharacterStatsController implements ResettableController
 			rolledCardContainer.getChildren().add(rolledCard);
 		}
 
-		Collection<PointBuyMethod> methods =
+		Collection<PointBuyMethod> methods = PurchaseModeController.sortedByPointsDescending(
 				SettingsHandler.getGameAsProperty().get().getModeContext().getReferenceContext()
-			.getConstructedCDOMObjects(PointBuyMethod.class);
+			.getConstructedCDOMObjects(PointBuyMethod.class));
 		final int purchaseMethodCount = methods.size();
 
 		pMode = new String[purchaseMethodCount];
@@ -158,8 +152,6 @@ public final class CharacterStatsController implements ResettableController
 			abilitiesPurchasedButton.setVisible(false);
 			abilitiesPurchasedButton.setManaged(false);
 		}
-
-		buttonBarContainer.getChildren().add(new OKCloseButtonBar(this::onOk, this::onCancel));
 
 		scoreListener = evt -> abilitiesAllSameButton.setSelected(true);
 		purchaseModeListener = evt -> abilitiesPurchasedButton.setSelected(true);
@@ -334,8 +326,9 @@ public final class CharacterStatsController implements ResettableController
 	 */
 	private void refreshPurchaseMethodsAfterConfig()
 	{
-		Collection<PointBuyMethod> methods = SettingsHandler.getGameAsProperty().get().getModeContext()
-			.getReferenceContext().getConstructedCDOMObjects(PointBuyMethod.class);
+		Collection<PointBuyMethod> methods = PurchaseModeController.sortedByPointsDescending(
+			SettingsHandler.getGameAsProperty().get().getModeContext()
+			.getReferenceContext().getConstructedCDOMObjects(PointBuyMethod.class));
 		final int purchaseMethodCount = methods.size();
 		pMode = new String[purchaseMethodCount];
 		pModeMethodName = new String[purchaseMethodCount];
@@ -374,28 +367,6 @@ public final class CharacterStatsController implements ResettableController
 		{
 			abilitiesUserRolledButton.setSelected(true);
 		}
-	}
-
-	void onOk(ActionEvent actionEvent)
-	{
-		okPressed = true;
-		apply();
-		hideWindow();
-	}
-
-	void onCancel(ActionEvent actionEvent)
-	{
-		hideWindow();
-	}
-
-	public boolean isOkPressed()
-	{
-		return okPressed;
-	}
-
-	private void hideWindow()
-	{
-		root.getScene().getWindow().hide();
 	}
 
 	/**
