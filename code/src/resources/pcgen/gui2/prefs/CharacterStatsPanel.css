@@ -89,3 +89,9 @@
 .purchase-mode .pm-status {
     -fx-padding: 2 2 0 2;
 }
+
+/* New Purchase Method dialog: the DialogPane supplies the padding and buttons. */
+.new-purchase-method .npm-form {
+    -fx-hgap: 12;
+    -fx-vgap: 8;
+}

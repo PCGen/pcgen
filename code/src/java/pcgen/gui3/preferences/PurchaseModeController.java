@@ -5,7 +5,6 @@
 
 package pcgen.gui3.preferences;
 
-import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -25,11 +24,10 @@ import pcgen.core.PointBuyMethodReader;
 import pcgen.core.RuleConstants;
 import pcgen.core.SettingsHandler;
 import pcgen.gui3.component.OKCloseButtonBar;
-import pcgen.gui3.dialog.NewPurchaseMethodDialogController;
+import pcgen.gui3.dialog.NewPurchaseMethodDialog;
 import pcgen.rules.context.AbstractReferenceContext;
 import pcgen.system.ConfigurationSettings;
 import pcgen.system.LanguageBundle;
-import pcgen.util.Logging;
 
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -38,8 +36,6 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ComboBox;
@@ -52,8 +48,6 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.layout.VBox;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
 import javafx.util.StringConverter;
 import javafx.util.converter.IntegerStringConverter;
 
@@ -424,35 +418,8 @@ public final class PurchaseModeController
 	@FXML
 	void onNew()
 	{
-		// We are on the FX thread (FXML onAction). Build the modal dialog directly
-		// rather than via PanelFromResource.showAndBlock, which asserts off-FX.
-		try
-		{
-			FXMLLoader loader = new FXMLLoader(
-				NewPurchaseMethodDialogController.class.getResource("NewPurchaseMethodDialog.fxml"),
-				LanguageBundle.getBundle());
-			Scene scene = loader.load();
-
-			Stage stage = new Stage();
-			stage.setTitle(LanguageBundle.getString("in_Prefs_newPurchaseMethodTitle")); //$NON-NLS-1$
-			stage.initOwner(root.getScene().getWindow());
-			stage.initModality(Modality.WINDOW_MODAL);
-			stage.setScene(scene);
-			stage.sizeToScene();
-			stage.showAndWait();
-
-			NewPurchaseMethodDialogController controller = loader.getController();
-			if (controller.isCancelled())
-			{
-				return;
-			}
-
-			addOrOverrideMethod(controller.getEnteredName(), controller.getEnteredPoints());
-		}
-		catch (final IOException e)
-		{
-			Logging.errorPrint("Unable to load new purchase method dialog", e); //$NON-NLS-1$
-		}
+		new NewPurchaseMethodDialog(root.getScene().getWindow()).showAndWait()
+				.ifPresent(method -> addOrOverrideMethod(method.name(), method.points()));
 	}
 
 	/**

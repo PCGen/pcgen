@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.testfx.util.WaitForAsyncUtils.asyncFx;
+import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -24,12 +25,15 @@ import pcgen.core.SettingsHandler;
 import pcgen.system.LanguageBundle;
 import pcgen.system.PCGenSettings;
 
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.TableColumn;
@@ -38,6 +42,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -132,6 +137,30 @@ class PurchaseModeControllerTest
 					"Root carries both style classes: " + root.getStyleClass());
 			assertEquals(new Insets(12), root.getPadding(), "purchase-mode padding applies to the root");
 		});
+	}
+
+	@Test
+	void onNew_should_addTheMethodEnteredInTheDialog() throws Exception
+	{
+		Form[] loaded = new Form[1];
+		withController(form -> loaded[0] = form);
+		// onNew blocks in showAndWait, so start it without waiting and drive the dialog separately.
+		Platform.runLater(() -> loaded[0].controller().onNew());
+		waitForFxEvents();
+		asyncFx(() -> {
+			DialogPane pane = Window.getWindows().stream()
+					.map(window -> window.getScene().getRoot())
+					.filter(DialogPane.class::isInstance)
+					.map(DialogPane.class::cast)
+					.findFirst().orElseThrow();
+			((TextField) pane.lookup("#nameEdit")).setText("Heroic");
+			((Button) pane.lookupButton(ButtonType.OK)).fire();
+		}).get(15, TimeUnit.SECONDS);
+		waitForFxEvents();
+
+		boolean added = asyncFx(() -> loaded[0].controller().getMethodComboForTest().getItems().stream()
+				.anyMatch(method -> "Heroic".equals(method.getDisplayName()))).get(15, TimeUnit.SECONDS);
+		assertTrue(added, "OK in the New Purchase Method dialog must add the method");
 	}
 
 	@Test
