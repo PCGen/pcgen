@@ -40,6 +40,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import pcgen.cdom.formula.Formula;
 import pcgen.base.lang.StringUtil;
@@ -547,17 +548,13 @@ public final class Equipment extends PObject
 	@Override
 	public List<BonusObj> getActiveBonuses(final PlayerCharacter aPC)
 	{
-		final List<BonusObj> aList = getRawBonusList(aPC).stream().filter(aPC::isApplied).collect(Collectors.toList());
-
-		List<EquipmentModifier> eqModList = getEqModifierList(true);
-
-		eqModList.stream().map(eqMod -> eqMod.getActiveBonuses(this, aPC)).forEach(aList::addAll);
-
-		eqModList = getEqModifierList(false);
-
-		eqModList.stream().map(eqMod -> eqMod.getActiveBonuses(this, aPC)).forEach(aList::addAll);
-
-		return aList;
+		Stream<BonusObj> own = getRawBonusList(aPC).stream()
+				.filter(aPC::isApplied);
+		Stream<BonusObj> fromModifiers = Stream.concat(
+						getEqModifierList(true).stream(),
+						getEqModifierList(false).stream())
+				.flatMap(eqMod -> eqMod.getActiveBonuses(this, aPC).stream());
+		return Stream.concat(own, fromModifiers).toList();
 	}
 
 	/**

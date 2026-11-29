@@ -1164,17 +1164,9 @@ public abstract class CDOMObject extends ConcretePrereqObject
 	@Override
 	public List<BonusObj> getActiveBonuses(final PlayerCharacter pc)
 	{
-		final List<BonusObj> aList = new ArrayList<>();
-
-		for (BonusObj bonus : getRawBonusList(pc))
-		{
-			if (pc.isApplied(bonus))
-			{
-				aList.add(bonus);
-			}
-		}
-
-		return aList;
+		return getRawBonusList(pc).stream()
+				.filter(pc::isApplied)
+				.toList();
 	}
 
 	public List<BonusObj> getBonusList(PlayerCharacter assocStore)

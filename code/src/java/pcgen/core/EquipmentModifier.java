@@ -63,18 +63,11 @@ public final class EquipmentModifier extends PObject
 	 */
 	public List<BonusObj> getActiveBonuses(final Equipment caller, final PlayerCharacter aPC)
 	{
-		final List<BonusObj> aList = new ArrayList<>();
-
-		for (BonusObj bonus : getBonusList(caller))
-		{
-			if (PrereqHandler.passesAll(bonus, caller, aPC))
-			{
-				aPC.setApplied(bonus, true);
-				aList.add(bonus);
-			}
-		}
-
-		return aList;
+		List<BonusObj> active = getBonusList(caller).stream()
+				.filter(bonus -> PrereqHandler.passesAll(bonus, caller, aPC))
+				.toList();
+		active.forEach(bonus -> aPC.setApplied(bonus, true));
+		return active;
 	}
 
 	/**

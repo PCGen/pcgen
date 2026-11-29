@@ -104,15 +104,9 @@ public final class PointBuyMethod implements BonusContainer, Loadable
 	@Override
 	public List<BonusObj> getActiveBonuses(PlayerCharacter pc)
 	{
-		final List<BonusObj> aList = new ArrayList<>();
-		for (BonusObj bonus : getBonuses())
-		{
-			if (pc.isApplied(bonus))
-			{
-				aList.add(bonus);
-			}
-		}
-		return aList;
+		return getBonuses().stream()
+				.filter(pc::isApplied)
+				.toList();
 	}
 
 	/**
