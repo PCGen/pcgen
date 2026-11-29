@@ -604,6 +604,40 @@ class PurchaseModeControllerTest
 		});
 	}
 
+	@Test
+	void addOrOverrideMethod_should_keepTheListSortedAndShowTheMethod() throws Exception
+	{
+		withController(form -> {
+			var combo = form.controller().getMethodComboForTest();
+			combo.getItems().setAll(method("High", "20"), method("Low", "10"));
+
+			form.controller().addOrOverrideMethod("Epic", 25);
+			assertEquals(List.of("Epic", "High", "Low"), names(combo.getItems()),
+					"A new method takes its place by points");
+			assertEquals("Epic", combo.getSelectionModel().getSelectedItem().getDisplayName());
+			assertEquals("25", form.pointsField().getText(), "Points shows the new method");
+
+			form.controller().addOrOverrideMethod("low", 30);
+			assertEquals(List.of("Low", "Epic", "High"), names(combo.getItems()),
+					"A changed method moves to its new place");
+			assertEquals("Low", combo.getSelectionModel().getSelectedItem().getDisplayName());
+			assertEquals("30", form.pointsField().getText(), "Points shows the changed value");
+		});
+	}
+
+	private static PointBuyMethod method(String name, String points)
+	{
+		PointBuyMethod method = new PointBuyMethod();
+		method.setName(name);
+		method.setPointFormula(points);
+		return method;
+	}
+
+	private static List<String> names(List<PointBuyMethod> methods)
+	{
+		return methods.stream().map(PointBuyMethod::getDisplayName).toList();
+	}
+
 	private static void constructMethod(GameMode mode, String name, String formula)
 	{
 		PointBuyMethod method =

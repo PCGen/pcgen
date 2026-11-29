@@ -424,30 +424,30 @@ public final class PurchaseModeController
 
 	/**
 	 * Adds a new purchase method to the combo, or overrides an existing same-named method
-	 * (compared case-insensitively). Called by {@link #onNew} after the user confirms the
-	 * new-method dialog, and exposed package-visible for unit testing.
+	 * (compared case-insensitively), then re-sorts the list by points and selects the
+	 * method. Called by {@link #onNew} after the user confirms the new-method dialog, and
+	 * exposed package-visible for unit testing.
 	 *
 	 * @param methodName the name entered by the user
 	 * @param points     the point budget entered by the user
 	 */
 	void addOrOverrideMethod(String methodName, int points)
 	{
-		PointBuyMethod existing = methodCombo.getItems().stream()
+		PointBuyMethod method = methodCombo.getItems().stream()
 			.filter(m -> m.getDisplayName().equalsIgnoreCase(methodName))
 			.findFirst().orElse(null);
-		if (existing != null)
+		List<PointBuyMethod> methods = new ArrayList<>(methodCombo.getItems());
+		if (method == null)
 		{
-			existing.setPointFormula(Integer.toString(points));
-			methodCombo.getSelectionModel().select(existing);
+			method = new PointBuyMethod();
+			method.setName(methodName);
+			methods.add(method);
 		}
-		else
-		{
-			PointBuyMethod pbm = new PointBuyMethod();
-			pbm.setName(methodName);
-			pbm.setPointFormula(Integer.toString(points));
-			methodCombo.getItems().add(pbm);
-			methodCombo.getSelectionModel().select(pbm);
-		}
+		method.setPointFormula(Integer.toString(points));
+		// Replacing the items clears the selection, so selecting again refreshes the
+		// Points field and Remove button even when this method was already selected.
+		methodCombo.getItems().setAll(sortedByPointsDescending(methods));
+		methodCombo.getSelectionModel().select(method);
 	}
 
 	@FXML
