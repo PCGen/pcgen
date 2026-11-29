@@ -24,6 +24,7 @@ import pcgen.core.SettingsHandler;
 import pcgen.system.LanguageBundle;
 
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.RadioButton;
@@ -238,6 +239,16 @@ class CharacterStatsControllerTest
 	{
 		withController(form -> assertTrue(form.root().lookupAll(".button-bar").isEmpty(),
 				"The hosting dialog supplies OK/Cancel"));
+	}
+
+	@Test
+	void root_should_receiveThePaddingFromItsStylesheet() throws Exception
+	{
+		withController(form -> {
+			form.root().applyCss();
+			assertEquals(new Insets(12, 16, 12, 16), form.root().getPadding(),
+					"CharacterStats.css must be found and applied");
+		});
 	}
 
 	@Test

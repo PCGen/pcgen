@@ -122,7 +122,7 @@ public final class PurchaseModeController
 	@FXML
 	void initialize()
 	{
-		URL css = PurchaseModeController.class.getResource("/pcgen/gui2/prefs/CharacterStatsPanel.css");
+		URL css = PurchaseModeController.class.getResource("CharacterStats.css");
 		if (css != null)
 		{
 			root.getStylesheets().add(css.toExternalForm());

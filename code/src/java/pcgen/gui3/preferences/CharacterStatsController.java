@@ -81,7 +81,7 @@ public final class CharacterStatsController implements ResettableController
 	@FXML
 	void initialize()
 	{
-		URL css = CharacterStatsController.class.getResource("/pcgen/gui2/prefs/CharacterStatsPanel.css");
+		URL css = CharacterStatsController.class.getResource("CharacterStats.css");
 		if (css != null)
 		{
 			root.getStylesheets().add(css.toExternalForm());
