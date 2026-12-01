@@ -378,6 +378,22 @@ class PurchaseModeControllerTest
 	}
 
 	@Test
+	void crossingMinAndMax_should_restoreTheSpinnerToTheKeptValue() throws Exception
+	{
+		withController(form -> {
+			form.minSpinner().getValueFactory().setValue(PURCHASE_MAX + 1);
+			assertEquals(PURCHASE_MIN, form.minSpinner().getValue().intValue(),
+					"A minimum above the maximum is refused, so the spinner shows the kept minimum");
+			assertEquals(LanguageBundle.getString("in_Prefs_minExceedMax"), form.statusLabel().getText());
+
+			form.maxSpinner().getValueFactory().setValue(PURCHASE_MIN - 1);
+			assertEquals(PURCHASE_MAX, form.maxSpinner().getValue().intValue(),
+					"A maximum below the minimum is refused, so the spinner shows the kept maximum");
+			assertEquals(LanguageBundle.getString("in_Prefs_maxBelowMin"), form.statusLabel().getText());
+		});
+	}
+
+	@Test
 	void onCancel_should_notMarkPressedAndLeaveTheGameModeUnchanged() throws Exception
 	{
 		int[] before = gameMode.getAbilityScoreCost().clone();

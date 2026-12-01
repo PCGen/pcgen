@@ -13,7 +13,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 import pcgen.core.CustomData;
 import pcgen.core.GameMode;
@@ -223,10 +222,11 @@ public final class PurchaseModeController
 		statusLabel.setText(""); //$NON-NLS-1$
 		if (!updateOk)
 		{
-			// Reachable only on an increase (newMin > currentMax), matching the old
-			// frame's min-increase/value handlers; a decrease can never fail here,
-			// so for a decrease this is a defensive placeholder that never fires.
+			// Reachable only on an increase (newMin > currentMax). The minimum is kept,
+			// so the spinner must show it again.
 			statusLabel.setText(LanguageBundle.getString("in_Prefs_minExceedMax")); //$NON-NLS-1$
+			revertSpinner(minSpinner, oldModelValue);
+			return;
 		}
 
 		updatePurchaseScoreMin(oldModelValue);
@@ -246,7 +246,10 @@ public final class PurchaseModeController
 		statusLabel.setText(""); //$NON-NLS-1$
 		if (!updateOk)
 		{
+			// The maximum is kept, so the spinner must show it again.
 			statusLabel.setText(LanguageBundle.getString("in_Prefs_maxBelowMin")); //$NON-NLS-1$
+			revertSpinner(maxSpinner, oldModelValue);
+			return;
 		}
 
 		updatePurchaseScoreMax(oldModelValue);
@@ -411,7 +414,6 @@ public final class PurchaseModeController
 		String standardFormula = standardFormulas.get(method.getDisplayName().toLowerCase(Locale.ROOT));
 		return standardFormula != null && standardFormula.equals(method.getPointFormula().trim());
 	}
-
 
 	/** Test seam: replaces the standard formulas map without touching the filesystem. */
 	void setStandardFormulasForTest(Map<String, String> byLowerName)
