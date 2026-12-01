@@ -18,9 +18,10 @@
 package pcgen.gui2.dialog;
 
 import java.awt.BorderLayout;
-import java.awt.Component;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.Arrays;
+import java.util.List;
 
 import javax.swing.JDialog;
 import javax.swing.JFrame;
@@ -65,17 +66,21 @@ public final class SinglePrefDialog extends JDialog
 
 		this.prefsPanel = prefsPanel;
 
-		OKCloseButtonBar controlPanel = new OKCloseButtonBar(
-				this::okButtonActionPerformed,
-				this::cancelButtonActionPerformed
-		);
-		Insets buttonPadding = new Insets(6, 14, 6, 14);
-		controlPanel.getOkButton().setPadding(buttonPadding);
-		controlPanel.getCancelButton().setPadding(buttonPadding);
-		// ButtonBar's preferred height ignores its own padding, so the footer would be sized
-		// to the buttons alone; pad a wrapper instead to keep the bar off the dialog edges.
-		StackPane footerContent = new StackPane(controlPanel);
-		footerContent.setPadding(new Insets(8, 12, 8, 12));
+		// JavaFX UI is built on the FX thread.
+		StackPane footerContent = GuiUtility.runOnJavaFXThreadNow(() -> {
+			OKCloseButtonBar controlPanel = new OKCloseButtonBar(
+					this::okButtonActionPerformed,
+					this::cancelButtonActionPerformed
+			);
+			Insets buttonPadding = new Insets(6, 14, 6, 14);
+			controlPanel.getOkButton().setPadding(buttonPadding);
+			controlPanel.getCancelButton().setPadding(buttonPadding);
+			// ButtonBar's preferred height ignores its own padding, so the footer would be sized
+			// to the buttons alone; pad a wrapper instead to keep the bar off the dialog edges.
+			StackPane content = new StackPane(controlPanel);
+			content.setPadding(new Insets(8, 12, 8, 12));
+			return content;
+		});
 
 		this.getContentPane().setLayout(new BorderLayout());
 		this.getContentPane().add(prefsPanel, BorderLayout.CENTER);
@@ -90,18 +95,20 @@ public final class SinglePrefDialog extends JDialog
 		var swingBackground = prefsPanel.getBackground();
 		Color background = Color.rgb(swingBackground.getRed(), swingBackground.getGreen(), swingBackground.getBlue());
 		Background fill = Background.fill(background);
+		// Read the Swing component tree here on the EDT; only the FX scenes change on FX.
+		List<JFXPanel> embeddedForms = Arrays.stream(prefsPanel.getComponents())
+				.filter(JFXPanel.class::isInstance)
+				.map(JFXPanel.class::cast)
+				.toList();
 		GuiUtility.runOnJavaFXThreadNow(() -> {
 			footerContent.setBackground(fill);
 			footer.getScene().setFill(background);
-			for (Component component : prefsPanel.getComponents())
+			for (JFXPanel embedded : embeddedForms)
 			{
-				if (component instanceof JFXPanel embedded)
+				embedded.getScene().setFill(background);
+				if (embedded.getScene().getRoot() instanceof Region root)
 				{
-					embedded.getScene().setFill(background);
-					if (embedded.getScene().getRoot() instanceof Region root)
-					{
-						root.setBackground(fill);
-					}
+					root.setBackground(fill);
 				}
 			}
 			return null;
