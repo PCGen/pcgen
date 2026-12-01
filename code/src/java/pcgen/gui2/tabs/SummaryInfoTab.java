@@ -60,6 +60,7 @@ import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.ToolTipManager;
+import javax.swing.UIManager;
 import javax.swing.border.Border;
 import javax.swing.border.TitledBorder;
 import javax.swing.event.HyperlinkEvent;
@@ -751,6 +752,7 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 		private final LabelHandler statTotalHandler;
 		private final LabelHandler modTotalLabelHandler;
 		private final LabelHandler modTotalHandler;
+		private final OverBudgetHandler overBudgetHandler;
 		
 		/**
 		 * Field for Character Name
@@ -777,6 +779,8 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 			statTotalHandler = new LabelHandler(statTotal, character.getStatTotalTextRef());
 			modTotalLabelHandler = new LabelHandler(modTotalLabel, character.getModTotalLabelTextRef());
 			modTotalHandler = new LabelHandler(modTotal, character.getModTotalTextRef());
+			overBudgetHandler = new OverBudgetHandler(character.getStatPurchaseOverBudgetRef(),
+				statTotalLabel, statTotal);
 
 			//Manages the character name text field
 			charNameHandler = new TextFieldHandler(characterNameField, character.getNameRef())
@@ -872,6 +876,7 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 			statTotalHandler.install();
 			modTotalLabelHandler.install();
 			modTotalHandler.install();
+			overBudgetHandler.install();
 		}
 
 		void uninstall()
@@ -886,6 +891,7 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 			statTotalHandler.uninstall();
 			modTotalLabelHandler.uninstall();
 			modTotalHandler.uninstall();
+			overBudgetHandler.uninstall();
 		}
 	}
 
@@ -1550,6 +1556,54 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 			label.setText(e.getNewReference());
 		}
 
+	}
+
+	/**
+	 * Shows the purchase-mode stat total in the "not qualified" color, with the warning as
+	 * its tooltip, while the purchased scores cost more than the purchase method allows.
+	 */
+	private static final class OverBudgetHandler implements ReferenceListener<Boolean>
+	{
+		private final ReferenceFacade<Boolean> reference;
+		private final JLabel[] labels;
+
+		OverBudgetHandler(ReferenceFacade<Boolean> reference, JLabel... labels)
+		{
+			this.reference = reference;
+			this.labels = labels;
+		}
+
+		void install()
+		{
+			reference.addReferenceListener(this);
+			show(Boolean.TRUE.equals(reference.get()));
+		}
+
+		void uninstall()
+		{
+			reference.removeReferenceListener(this);
+			show(false);
+		}
+
+		@Override
+		public void referenceChanged(ReferenceEvent<Boolean> e)
+		{
+			show(Boolean.TRUE.equals(e.getNewReference()));
+		}
+
+		private void show(boolean overBudget)
+		{
+			// The labels are shared by all characters, so always restore the look-and-feel color.
+			Color color = overBudget
+				? ColorUtilty.colorToAWTColor(UIPropertyContext.getNotQualifiedColor())
+				: UIManager.getColor("Label.foreground"); //$NON-NLS-1$
+			String tip = overBudget ? LanguageBundle.getString("in_sumTodoStatsOverBudget") : null; //$NON-NLS-1$
+			for (JLabel label : labels)
+			{
+				label.setForeground(color);
+				label.setToolTipText(tip);
+			}
+		}
 	}
 
 	/**

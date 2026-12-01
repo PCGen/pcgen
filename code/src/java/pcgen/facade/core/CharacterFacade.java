@@ -566,6 +566,12 @@ public interface CharacterFacade extends CompanionFacade
     ReferenceFacade<String> getStatTotalTextRef();
 
 	/**
+	 * @return A reference to whether the purchased ability scores cost more points than
+	 *         the purchase method allows, while they can still be changed
+	 */
+    ReferenceFacade<Boolean> getStatPurchaseOverBudgetRef();
+
+	/**
 	 * @return A reference to the label text for the character's modifier total
 	 */
     ReferenceFacade<String> getModTotalLabelTextRef();

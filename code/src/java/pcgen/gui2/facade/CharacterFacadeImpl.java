@@ -222,6 +222,7 @@ public class CharacterFacadeImpl
 	private DefaultReferenceFacade<String> poolPointText;
 	private DefaultReferenceFacade<String> statTotalLabelText;
 	private DefaultReferenceFacade<String> statTotalText;
+	private DefaultReferenceFacade<Boolean> statPurchaseOverBudget;
 	private DefaultReferenceFacade<String> modTotalLabelText;
 	private DefaultReferenceFacade<String> modTotalText;
 	private DefaultReferenceFacade<Integer> numBonusLang;
@@ -436,9 +437,10 @@ public class CharacterFacadeImpl
 		poolPointText = new DefaultReferenceFacade<>();
 		statTotalLabelText = new DefaultReferenceFacade<>();
 		statTotalText = new DefaultReferenceFacade<>();
+		statPurchaseOverBudget = new DefaultReferenceFacade<>(false);
 		modTotalLabelText = new DefaultReferenceFacade<>();
 		modTotalText = new DefaultReferenceFacade<>();
-		updateScorePurchasePool(false);
+		updateScorePurchasePool();
 
 		languages = new DefaultListFacade<>();
 		numBonusLang = new DefaultReferenceFacade<>(0);
@@ -770,7 +772,7 @@ public class CharacterFacadeImpl
 		updateLevelTodo();
 		buildAvailableDomainsList();
 		spellSupportFacade.refreshAvailableKnownSpells();
-		updateScorePurchasePool(false);
+		updateScorePurchasePool();
 		refreshLanguageList();
 	}
 
@@ -1513,7 +1515,7 @@ public class CharacterFacadeImpl
 		hpRef.set(theCharacter.hitPoints());
 		refreshLanguageList();
 
-		updateScorePurchasePool(true);
+		updateScorePurchasePool();
 		if (charLevelsFacade != null)
 		{
 			charLevelsFacade.fireSkillBonusEvent(this, 0, true);
@@ -1588,7 +1590,7 @@ public class CharacterFacadeImpl
 		//XXX This is here to stop the stat mod from being stale. Can be removed once we merge with CDOM
 		theCharacter.calcActiveBonuses();
 		refreshStatScores();
-		updateScorePurchasePool(true);
+		updateScorePurchasePool();
 	}
 
 	private void refreshStatScores()
@@ -1708,7 +1710,7 @@ public class CharacterFacadeImpl
 		updateLevelTodo();
 		buildAvailableDomainsList();
 		spellSupportFacade.refreshAvailableKnownSpells();
-		updateScorePurchasePool(false);
+		updateScorePurchasePool();
 		refreshEquipment();
 
 		if (charDisplay.getRace() == null || charDisplay.getRace().isUnselected())
@@ -2667,13 +2669,13 @@ public class CharacterFacadeImpl
 	/**
 	 * This method updates the purchase point pool and the stat total text. The
 	 * stat total text will be updated whether we are in purchase mode or not.
-	 * displayed
-	 * @param checkPurchasePoints boolean true if the pool should be checked
-	 * for available points before doing the update.
+	 * Spending more points than the purchase method allows is reported through
+	 * {@link #getStatPurchaseOverBudgetRef()} and a todo item, not a popup.
 	 */
-	private void updateScorePurchasePool(boolean checkPurchasePoints)
+	private void updateScorePurchasePool()
 	{
 		int usedStatPool = getUsedStatPool();
+		boolean overBudget = false;
 
 		// Handle purchase mode for stats
 		if (SettingsHandler.getGameAsProperty().get().isPurchaseStatMode())
@@ -2705,20 +2707,10 @@ public class CharacterFacadeImpl
 				modTotalText.set("");
 			}
 
-			if (checkPurchasePoints && (availablePool != 0))
-			{
-				//
-				// Let the user know that they've exceeded their goal, but allow them to keep going if they want...
-				// Only do this at 1st level or lower
-				//
-				if (canChangePurchasePool() && (availablePool > 0) && (usedStatPool > availablePool))
-				{
-					delegate.showInfoMessage(Constants.APPLICATION_NAME,
-						LanguageBundle.getFormattedString("in_sumYouHaveExcededTheMaximumPointsOf", //$NON-NLS-1$
-							String.valueOf(availablePool), SettingsHandler.getGameAsProperty().get().getPurchaseModeMethodName()));
-				}
-			}
+			// Overspending is allowed, so it is shown rather than prevented.
+			overBudget = StatPurchaseBudget.isOver(usedStatPool, availablePool, canChangePurchasePool());
 		}
+		statPurchaseOverBudget.set(overBudget);
 
 		// Non-purchase mode for stats
 		if (!SettingsHandler.getGameAsProperty().get().isPurchaseStatMode() || (theCharacter.getPointBuyPoints() == 0))
@@ -2746,14 +2738,24 @@ public class CharacterFacadeImpl
 			modTotalText.set(LanguageBundle.getFormattedString("in_sumModTotal", Integer.toString(modTotal)));
 		}
 
-		if (charLevelsFacade.getSize() == 0 && (allAbilitiesAreZero() || (SettingsHandler.getGameAsProperty().get().isPurchaseStatMode()
-			&& (theCharacter.getPointBuyPoints() != getUsedStatPool()))))
+		if (overBudget)
 		{
-			todoManager.addTodo(new TodoFacadeImpl(Tab.SUMMARY, "Ability Scores", "in_sumTodoStats", 50));
+			// The specific warning replaces the generic "Select ability scores." item.
+			todoManager.removeTodo("in_sumTodoStats");
+			todoManager.addTodo(new TodoFacadeImpl(Tab.SUMMARY, "Ability Scores", "in_sumTodoStatsOverBudget", 50));
 		}
 		else
 		{
-			todoManager.removeTodo("in_sumTodoStats");
+			todoManager.removeTodo("in_sumTodoStatsOverBudget");
+			if (charLevelsFacade.getSize() == 0 && (allAbilitiesAreZero() || (SettingsHandler.getGameAsProperty().get().isPurchaseStatMode()
+				&& (theCharacter.getPointBuyPoints() != getUsedStatPool()))))
+			{
+				todoManager.addTodo(new TodoFacadeImpl(Tab.SUMMARY, "Ability Scores", "in_sumTodoStats", 50));
+			}
+			else
+			{
+				todoManager.removeTodo("in_sumTodoStats");
+			}
 		}
 	}
 
@@ -2791,6 +2793,12 @@ public class CharacterFacadeImpl
 	public ReferenceFacade<String> getStatTotalTextRef()
 	{
 		return statTotalText;
+	}
+
+	@Override
+	public ReferenceFacade<Boolean> getStatPurchaseOverBudgetRef()
+	{
+		return statPurchaseOverBudget;
 	}
 
 	/**
@@ -2862,7 +2870,7 @@ public class CharacterFacadeImpl
 		}
 
 		hpRef.set(theCharacter.hitPoints());
-		updateScorePurchasePool(false);
+		updateScorePurchasePool();
 	}
 
 	/**
