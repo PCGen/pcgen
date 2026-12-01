@@ -110,6 +110,7 @@ import pcgen.gui3.SimpleHtmlPanelController;
 import pcgen.gui3.preferences.CharacterStatsController;
 import pcgen.gui3.preferences.ConvertedJavaFXPanel;
 import pcgen.gui3.utilty.ColorUtilty;
+import pcgen.system.CharacterManager;
 import pcgen.system.LanguageBundle;
 import pcgen.util.enumeration.Tab;
 
@@ -1229,8 +1230,8 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 	 * Handler for actions from the generate rolls button. Also defines the
 	 * appearance of the button.
 	 */
-	private static final class GenerateRollsAction extends AbstractAction
-			implements ListListener<CharacterLevelFacade>, ReferenceListener<Integer>
+	static final class GenerateRollsAction extends AbstractAction
+			implements ListListener<CharacterLevelFacade>, ReferenceListener<StatGenerationAction>
 	{
 
 		private final CharacterFacade character;
@@ -1247,11 +1248,15 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 		 */
 		void install()
 		{
+			// The stat method is shared by all characters and may have changed while
+			// this one was not displayed.
+			update();
+
 			// Listen to the total levels
 			character.getCharacterLevelsFacade().addListListener(this);
 
-			// Listen to the roll method
-			character.getRollMethodRef().addReferenceListener(this);
+			// Listen to what the shared stat settings allow for this character
+			character.getStatGenerationActionRef().addReferenceListener(this);
 		}
 
 		/**
@@ -1261,7 +1266,7 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 		void uninstall()
 		{
 			character.getCharacterLevelsFacade().removeListListener(this);
-			character.getRollMethodRef().removeReferenceListener(this);
+			character.getStatGenerationActionRef().removeReferenceListener(this);
 		}
 
 		@Override
@@ -1301,7 +1306,7 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 		}
 
 		@Override
-		public void referenceChanged(ReferenceEvent<Integer> e)
+		public void referenceChanged(ReferenceEvent<StatGenerationAction> e)
 		{
 			update();
 		}
@@ -1342,7 +1347,10 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 			dialog.setVisible(true);
 			if (dialog.isOkPressed())
 			{
+				// Apply the new method to this character only: the others keep their
+				// budgets, but their buttons follow the shared setting.
 				character.refreshRollMethod();
+				CharacterManager.refreshStatGenerationActions();
 			}
 		}
 

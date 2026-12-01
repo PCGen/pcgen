@@ -610,6 +610,19 @@ public interface CharacterFacade extends CompanionFacade
     ReferenceFacade<Integer> getRollMethodRef();
 
 	/**
+	 * @return A reference to what the stat generation button offers for this character;
+	 *         see {@link #refreshStatGenerationAction()}
+	 */
+    ReferenceFacade<StatGenerationAction> getStatGenerationActionRef();
+
+	/**
+	 * Recompute {@link #getStatGenerationActionRef()} from the current stat generation
+	 * settings, without changing the character: unlike {@link #refreshRollMethod()}, this
+	 * keeps the character's purchase budget and scores.
+	 */
+    void refreshStatGenerationAction();
+
+	/**
 	 * Notify that the roll method may have changed.
 	 */
     void refreshRollMethod();

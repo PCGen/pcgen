@@ -229,6 +229,7 @@ public class CharacterFacadeImpl
 	private DefaultReferenceFacade<Integer> numSkillLang;
 	private DefaultReferenceFacade<Integer> hpRef;
 	private DefaultReferenceFacade<Integer> rollMethodRef;
+	private DefaultReferenceFacade<StatGenerationAction> statGenerationActionRef;
 	private DefaultReferenceFacade<String> carriedWeightRef;
 	private DefaultReferenceFacade<String> loadRef;
 	private DefaultReferenceFacade<String> weightLimitRef;
@@ -412,6 +413,7 @@ public class CharacterFacadeImpl
 		rollMethodRef = new DefaultReferenceFacade<>(game.getRollMethod());
 
 		charLevelsFacade = new CharacterLevelsFacadeImpl(theCharacter, delegate, todoManager, dataSet, this);
+		statGenerationActionRef = new DefaultReferenceFacade<>(getStatGenerationAction());
 		pcClasses = new ArrayList<>();
 		pcClassLevels = new DefaultListFacade<>();
 		refreshClassLevelModel();
@@ -2846,8 +2848,21 @@ public class CharacterFacadeImpl
 	}
 
 	@Override
+	public ReferenceFacade<StatGenerationAction> getStatGenerationActionRef()
+	{
+		return statGenerationActionRef;
+	}
+
+	@Override
+	public void refreshStatGenerationAction()
+	{
+		statGenerationActionRef.set(getStatGenerationAction());
+	}
+
+	@Override
 	public void refreshRollMethod()
 	{
+		refreshStatGenerationAction();
 		if (!canChangePurchasePool())
 		{
 			return;

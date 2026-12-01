@@ -26,9 +26,12 @@ import pcgen.cdom.content.RollMethod;
 import pcgen.core.GameMode;
 import pcgen.core.PCClass;
 import pcgen.core.PlayerCharacter;
+import pcgen.core.PointBuyCost;
+import pcgen.core.PointBuyMethod;
 import pcgen.core.SettingsHandler;
 import pcgen.core.character.EquipSet;
 import pcgen.facade.core.StatGenerationAction;
+import pcgen.system.CharacterManager;
 import plugin.lsttokens.testsupport.BuildUtilities;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -132,6 +135,55 @@ class CharacterFacadeImplTest extends AbstractCharacterTestCase
 		game.setRollMethod(Constants.CHARACTER_STAT_METHOD_ALL_THE_SAME);
 		assertEquals(StatGenerationAction.DISABLED, charFacade.getStatGenerationAction(),
 				"A character with class levels must disable the button regardless of method");
+	}
+
+	@Test
+	void refreshingStatGenerationActions_should_keepEachCharactersBudget()
+	{
+		GameMode game = dataset.getGameMode();
+		PointBuyCost cost = new PointBuyCost();
+		cost.setName("10");
+		cost.setBuyCost(0);
+		game.addPointBuyStatCost(cost);
+		PointBuyMethod method = game.getModeContext().getReferenceContext()
+				.constructCDOMObject(PointBuyMethod.class, "Budget25");
+		method.setPointFormula("25");
+		game.setPurchaseMethodName("Budget25");
+
+		PlayerCharacter pc = new PlayerCharacter();
+		CharacterFacadeImpl charFacade = new CharacterFacadeImpl(pc, uiDelegate, dataset);
+		pc.setPointBuyPoints(17);
+		PartyFacadeImpl party = (PartyFacadeImpl) CharacterManager.getCharacters();
+		party.addElement(charFacade);
+		try
+		{
+			CharacterManager.refreshStatGenerationActions();
+		}
+		finally
+		{
+			party.removeElement(charFacade);
+		}
+		assertEquals(17, pc.getPointBuyPoints(),
+				"Refreshing what the Summary tab shows must not replace a character's saved budget");
+	}
+
+	@Test
+	void statGenerationActionRef_should_followARollingMethodChosenForRolled()
+	{
+		PlayerCharacter pc = new PlayerCharacter();
+		CharacterFacadeImpl charFacade = new CharacterFacadeImpl(pc, uiDelegate, dataset);
+		GameMode game = dataset.getGameMode();
+		game.setRollMethod(Constants.CHARACTER_STAT_METHOD_ROLLED);
+		charFacade.refreshStatGenerationAction();
+		assertEquals(StatGenerationAction.DISABLED, charFacade.getStatGenerationActionRef().get(),
+				"Rolled without a rolling method cannot roll");
+
+		// The method stays ROLLED, so only the action, not the method number, changes.
+		game.getModeContext().getReferenceContext().constructCDOMObject(RollMethod.class, "TestRoll");
+		game.setRollMethodExpressionByName("TestRoll");
+		charFacade.refreshStatGenerationAction();
+		assertEquals(StatGenerationAction.ROLL, charFacade.getStatGenerationActionRef().get(),
+				"Choosing a rolling method must publish Roll");
 	}
 
 	@BeforeEach

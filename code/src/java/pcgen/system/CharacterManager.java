@@ -486,6 +486,19 @@ public final class CharacterManager
 	}
 
 	/**
+	 * Updates what every open character shows for the shared stat-generation settings,
+	 * without changing the characters' budgets or scores. Call after changing the settings.
+	 * Must be called on the EDT, because Swing models observe the characters.
+	 */
+	public static void refreshStatGenerationActions()
+	{
+		for (final CharacterFacade character : getCharacters())
+		{
+			character.refreshStatGenerationAction();
+		}
+	}
+
+	/**
 	 * Retrieve the loaded character matching the character stub. The character
 	 * may not have been saved yet, so may not have a file name, in which case
 	 * the match is made on character name. This is often used for retrieval of

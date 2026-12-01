@@ -34,6 +34,7 @@ import pcgen.core.SettingsHandler;
 import pcgen.gui2.prefs.PCGenPrefsPanel;
 import pcgen.gui3.GuiAssertions;
 import pcgen.gui3.GuiUtility;
+import pcgen.system.CharacterManager;
 import pcgen.system.LanguageBundle;
 import pcgen.util.Logging;
 
@@ -159,6 +160,9 @@ public final class PreferencesDialog extends AbstractDialog
 	public void applyButtonActionPerformed()
 	{
 		setOptionsBasedOnControls();
+		// Stat-generation settings are shared by all characters; the buttons run on FX,
+		// while the characters are observed by Swing models.
+		SwingUtilities.invokeLater(CharacterManager::refreshStatGenerationActions);
 	}
 
 	@Override
