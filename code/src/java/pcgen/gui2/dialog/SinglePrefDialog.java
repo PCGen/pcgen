@@ -19,6 +19,8 @@ package pcgen.gui2.dialog;
 
 import java.awt.BorderLayout;
 import java.awt.Component;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 import javax.swing.JDialog;
 import javax.swing.JFrame;
@@ -47,6 +49,8 @@ public final class SinglePrefDialog extends JDialog
 {
 	private final PCGenPrefsPanel prefsPanel;
 	private boolean okPressed;
+	// Set on the EDT by the first close; later OK, Cancel or close requests are ignored.
+	private boolean closed;
 
 	/**
 	 * Create a new modal SinglePrefDialog to display a particular panel.
@@ -103,6 +107,16 @@ public final class SinglePrefDialog extends JDialog
 			return null;
 		});
 		pack();
+		// Escape and the window's close button cancel through the same single close.
+		setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+		addWindowListener(new WindowAdapter()
+		{
+			@Override
+			public void windowClosing(WindowEvent e)
+			{
+				close(false);
+			}
+		});
 		Utility.installEscapeCloseOperation(this);
 	}
 
@@ -110,16 +124,33 @@ public final class SinglePrefDialog extends JDialog
 	// there deadlocks dispose(), so the dialog work runs on the EDT.
 	private void cancelButtonActionPerformed(final ActionEvent actionEvent)
 	{
-		SwingUtilities.invokeLater(this::dispose);
+		SwingUtilities.invokeLater(() -> close(false));
 	}
 
 	private void okButtonActionPerformed(final ActionEvent actionEvent)
 	{
-		SwingUtilities.invokeLater(() -> {
+		SwingUtilities.invokeLater(() -> close(true));
+	}
+
+	/**
+	 * Closes the dialog once, applying the panel only for OK. OK, Cancel, Escape and the window's
+	 * close button all end here on the EDT, so a click queued behind another one is ignored.
+	 *
+	 * @param apply whether to apply the panel's controls
+	 */
+	private void close(boolean apply)
+	{
+		if (closed)
+		{
+			return;
+		}
+		closed = true;
+		if (apply)
+		{
 			prefsPanel.setOptionsBasedOnControls();
 			okPressed = true;
-			dispose();
-		});
+		}
+		dispose();
 	}
 
 	/**

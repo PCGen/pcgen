@@ -13,6 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.testfx.util.WaitForAsyncUtils.asyncFx;
 
+import java.awt.event.WindowEvent;
+
 import javax.swing.SwingUtilities;
 
 import pcgen.gui2.prefs.PCGenPrefsPanel;
@@ -41,7 +43,7 @@ class SinglePrefDialogTest
 {
 	private SinglePrefDialog dialog;
 	private JFXPanel form;
-	private boolean applied;
+	private int applyCount;
 
 	@AfterEach
 	void tearDown() throws Exception
@@ -72,7 +74,7 @@ class SinglePrefDialogTest
 			@Override
 			public void setOptionsBasedOnControls()
 			{
-				applied = true;
+				applyCount++;
 			}
 		};
 		SwingUtilities.invokeAndWait(() -> {
@@ -96,7 +98,7 @@ class SinglePrefDialogTest
 		// The handler hands the Swing work to the EDT; wait for it.
 		SwingUtilities.invokeAndWait(() -> { });
 		assertTrue(dialog.isOkPressed(), "OK must be reported to the caller");
-		assertTrue(applied, "OK must apply the panel's controls");
+		assertEquals(1, applyCount, "OK must apply the panel's controls");
 	}
 
 	@Test
@@ -105,8 +107,42 @@ class SinglePrefDialogTest
 		asyncFx(() -> footerButtons().getCancelButton().fire()).get();
 		SwingUtilities.invokeAndWait(() -> { });
 		assertFalse(dialog.isOkPressed(), "Cancel is not OK");
-		assertFalse(applied, "Cancel must not apply the panel's controls");
+		assertEquals(0, applyCount, "Cancel must not apply the panel's controls");
 		assertFalse(dialog.isDisplayable(), "Cancel must dispose the dialog");
+	}
+
+	@Test
+	void okAfterCancel_shouldNotApply() throws Exception
+	{
+		// Both clicks are handled on FX before the EDT runs the first one.
+		asyncFx(() -> {
+			footerButtons().getCancelButton().fire();
+			footerButtons().getOkButton().fire();
+		}).get();
+		SwingUtilities.invokeAndWait(() -> { });
+		assertEquals(0, applyCount, "Once cancelled, a later OK must not apply");
+		assertFalse(dialog.isOkPressed());
+	}
+
+	@Test
+	void doubleOk_shouldApplyOnce() throws Exception
+	{
+		asyncFx(() -> {
+			footerButtons().getOkButton().fire();
+			footerButtons().getOkButton().fire();
+		}).get();
+		SwingUtilities.invokeAndWait(() -> { });
+		assertEquals(1, applyCount, "A second OK must not apply again");
+	}
+
+	@Test
+	void okAfterEscape_shouldNotApply() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() -> dialog.dispatchEvent(new WindowEvent(dialog, WindowEvent.WINDOW_CLOSING)));
+		asyncFx(() -> footerButtons().getOkButton().fire()).get();
+		SwingUtilities.invokeAndWait(() -> { });
+		assertEquals(0, applyCount, "Closing the window cancels; a later OK must not apply");
+		assertFalse(dialog.isOkPressed());
 	}
 
 	private OKCloseButtonBar footerButtons()
