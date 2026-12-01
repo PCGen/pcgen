@@ -7,12 +7,15 @@ package pcgen.gui2;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.testfx.util.WaitForAsyncUtils.asyncFx;
+import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 
 import java.awt.Rectangle;
 import java.util.concurrent.TimeUnit;
 
+import javafx.application.Platform;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -46,10 +49,15 @@ class PCGenFrameMessageAlertTest
 	void messageAlert_should_centerOverThePcgenWindow() throws Exception
 	{
 		Rectangle owner = new Rectangle(100, 200, 800, 600);
+		Alert alert = asyncFx(() -> PCGenFrame.messageAlert(Alert.AlertType.WARNING, "PCGen", "Message", owner))
+				.get(15, TimeUnit.SECONDS);
+		// Like PCGenFrame.showMessage: showAndWait blocks, so start it without waiting for it.
+		Platform.runLater(alert::showAndWait);
+		waitForFxEvents();
+
 		double[] center = asyncFx(() -> {
-			Alert alert = PCGenFrame.messageAlert(Alert.AlertType.WARNING, "PCGen", "Message", owner);
-			alert.show();
-			double[] result = {alert.getX() + alert.getWidth() / 2, alert.getY() + alert.getHeight() / 2};
+			Window window = alert.getDialogPane().getScene().getWindow();
+			double[] result = {window.getX() + window.getWidth() / 2, window.getY() + window.getHeight() / 2};
 			alert.close();
 			return result;
 		}).get(15, TimeUnit.SECONDS);

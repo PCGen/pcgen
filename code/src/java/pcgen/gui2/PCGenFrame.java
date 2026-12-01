@@ -1765,9 +1765,13 @@ public final class PCGenFrame extends JFrame implements UIDelegate, CharacterSel
 		alert.setHeaderText(null);
 		if (!ownerBounds.isEmpty())
 		{
-			alert.setOnShown(_ -> {
-				alert.setX(ownerBounds.getCenterX() - alert.getWidth() / 2);
-				alert.setY(ownerBounds.getCenterY() - alert.getHeight() / 2);
+			// The dialog's own "shown" event fires before it has a size under showAndWait,
+			// so center it when its window is shown and sized. The dialog never sets this
+			// handler on its window itself.
+			Window window = alert.getDialogPane().getScene().getWindow();
+			window.setOnShown(_ -> {
+				window.setX(ownerBounds.getCenterX() - window.getWidth() / 2);
+				window.setY(ownerBounds.getCenterY() - window.getHeight() / 2);
 			});
 		}
 		return alert;
