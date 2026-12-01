@@ -478,7 +478,9 @@ public final class PurchaseModeController
 			PointBuyMethod standard = new PointBuyMethod();
 			standard.setName(selected.getDisplayName());
 			standard.setPointFormula(standardFormula);
-			methodCombo.getItems().add(standard);
+			List<PointBuyMethod> methods = new ArrayList<>(methodCombo.getItems());
+			methods.add(standard);
+			methodCombo.getItems().setAll(sortedByPointsDescending(methods));
 		}
 		methodCombo.getSelectionModel().clearSelection();
 		// Defensive: removing the selected item fires the selectedItemProperty listener,

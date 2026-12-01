@@ -700,6 +700,23 @@ class PurchaseModeControllerTest
 		});
 	}
 
+	@Test
+	void removingAnOverride_should_putTheRestoredStandardInPointsOrder() throws Exception
+	{
+		withController(form -> {
+			form.controller().setStandardFormulasForTest(Map.of("standard fantasy", "15"));
+			var combo = form.controller().getMethodComboForTest();
+			PointBuyMethod override = method("Standard Fantasy", "99");
+			combo.getItems().setAll(override, method("High", "20"), method("Low", "10"));
+			combo.getSelectionModel().select(override);
+
+			form.controller().getRemoveButtonForTest().fire();
+
+			assertEquals(List.of("High", "Standard Fantasy", "Low"), names(combo.getItems()),
+					"The restored 15-point standard belongs between 20 and 10");
+		});
+	}
+
 	private static PointBuyMethod method(String name, String points)
 	{
 		PointBuyMethod method = new PointBuyMethod();
