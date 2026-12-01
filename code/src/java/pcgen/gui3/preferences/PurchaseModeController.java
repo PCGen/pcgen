@@ -153,6 +153,10 @@ public final class PurchaseModeController
 			}
 		});
 
+		// Saving and range changes rely on the rows staying in ascending score order.
+		scoreColumn.setSortable(false);
+		costColumn.setSortable(false);
+
 		costTable.setEditable(true);
 		costTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
 		costTable.setItems(currentValues);

@@ -5,6 +5,7 @@
 
 package pcgen.gui3.preferences;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -323,6 +324,26 @@ class PurchaseModeControllerTest
 		assertNotNull(costs, "keepNewValues must repopulate the point-buy cost table");
 		assertEquals((PURCHASE_MAX - PURCHASE_MIN) + 1, costs.length);
 		assertEquals(99, costs[0], "OK must persist the edited cost for the lowest score");
+	}
+
+	@Test
+	void sortingTheCostTable_should_notChangeTheSavedCosts() throws Exception
+	{
+		int[][] authored = new int[1][];
+		withController(form -> {
+			TableView<PurchaseModeController.CostRow> table = form.costTable();
+			authored[0] = table.getItems().stream().mapToInt(PurchaseModeController.CostRow::getCost).toArray();
+			TableColumn<PurchaseModeController.CostRow, ?> scoreColumn = table.getColumns().getFirst();
+			scoreColumn.setSortType(TableColumn.SortType.DESCENDING);
+			table.getSortOrder().setAll(List.of(scoreColumn));
+			table.sort();
+			assertEquals(PURCHASE_MIN, table.getItems().getFirst().getScore(),
+					"The cost table must stay in ascending score order");
+			form.controller().onOk(null);
+		});
+
+		assertArrayEquals(authored[0], gameMode.getAbilityScoreCost(),
+				"Each score must keep its own cost after a sort attempt");
 	}
 
 	@Test
