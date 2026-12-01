@@ -21,10 +21,12 @@ package pcgen.gui3;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.Window;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 import javax.swing.SwingUtilities;
@@ -115,6 +117,43 @@ public final class GuiUtility
 			}
 		}
 		return panels;
+	}
+
+	/**
+	 * Disables the Swing window containing {@code host}, so an FX window opened from an embedded
+	 * view is effectively modal: JavaFX modality does not disable Swing windows. Does nothing
+	 * when {@code host} is null or not in a window.
+	 *
+	 * <p>Call on the JavaFX thread. The Swing work runs later on the EDT, because on macOS the
+	 * FX thread is the AppKit thread and must not wait for the EDT. The returned action
+	 * re-enables the window; run it once the FX window has closed, for example in
+	 * {@code finally}.
+	 *
+	 * @param host the Swing component embedding the view, or null
+	 * @return an action that re-enables the disabled window
+	 */
+	public static Runnable disableWindowOf(Component host)
+	{
+		if (host == null)
+		{
+			return () -> { };
+		}
+		AtomicReference<Window> disabled = new AtomicReference<>();
+		SwingUtilities.invokeLater(() -> {
+			Window window = SwingUtilities.getWindowAncestor(host);
+			if (window != null && window.isEnabled())
+			{
+				window.setEnabled(false);
+				disabled.set(window);
+			}
+		});
+		return () -> SwingUtilities.invokeLater(() -> {
+			Window window = disabled.getAndSet(null);
+			if (window != null)
+			{
+				window.setEnabled(true);
+			}
+		});
 	}
 
 	private static void runOnEdtNow(Runnable runnable)

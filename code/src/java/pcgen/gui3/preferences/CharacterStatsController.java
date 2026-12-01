@@ -5,6 +5,7 @@
 
 package pcgen.gui3.preferences;
 
+import java.awt.Component;
 import java.io.IOException;
 import java.net.URL;
 import java.util.Collection;
@@ -15,7 +16,9 @@ import pcgen.cdom.content.RollMethod;
 import pcgen.core.GameMode;
 import pcgen.core.PointBuyMethod;
 import pcgen.core.SettingsHandler;
+import pcgen.gui3.GuiUtility;
 import pcgen.gui3.ResettableController;
+import pcgen.gui3.SwingHostAware;
 import pcgen.system.LanguageBundle;
 import pcgen.util.Logging;
 
@@ -40,7 +43,7 @@ import javafx.stage.Stage;
  * Controller for the character stat-generation preference panel. The panel has no
  * buttons of its own: its host dialog calls {@link #apply()} on OK.
  */
-public final class CharacterStatsController implements ResettableController
+public final class CharacterStatsController implements ResettableController, SwingHostAware
 {
 
 	@FXML
@@ -67,6 +70,9 @@ public final class CharacterStatsController implements ResettableController
 	private HBox purchaseModeRow;
 	@FXML
 	private VBox rolledCardContainer;
+
+	// The Swing component embedding this form; null when shown in a plain FX stage.
+	private Component swingHost;
 
 	private RadioButton abilitiesRolledButton;
 	private ComboBox<String> abilityRolledModeCombo;
@@ -158,6 +164,12 @@ public final class CharacterStatsController implements ResettableController
 		rolledModeListener = evt -> abilitiesRolledButton.setSelected(true);
 
 		reset();
+	}
+
+	@Override
+	public void setSwingHost(Component host)
+	{
+		swingHost = host;
 	}
 
 	@Override
@@ -284,6 +296,8 @@ public final class CharacterStatsController implements ResettableController
 	@FXML
 	void onPurchaseModeConfig(ActionEvent actionEvent)
 	{
+		// Both hosts embed this form in a Swing dialog, which FX modality cannot block.
+		Runnable restoreHost = GuiUtility.disableWindowOf(swingHost);
 		try
 		{
 			FXMLLoader loader = new FXMLLoader(
@@ -316,6 +330,10 @@ public final class CharacterStatsController implements ResettableController
 		catch (IOException e)
 		{
 			Logging.errorPrint("Failed to load PurchaseMode.fxml", e); //$NON-NLS-1$
+		}
+		finally
+		{
+			restoreHost.run();
 		}
 	}
 
