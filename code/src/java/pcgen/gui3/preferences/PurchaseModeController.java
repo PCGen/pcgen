@@ -300,8 +300,14 @@ public final class PurchaseModeController
 		Collection<PointBuyMethod> methods = SettingsHandler.getGameAsProperty().get().getModeContext()
 			.getReferenceContext().getConstructedCDOMObjects(PointBuyMethod.class);
 
+		// Edit copies: the game mode's methods may only change on OK (keepNewValues
+		// writes back by name), so Cancel and Reset discard the edits.
+		List<PointBuyMethod> copies = methods.stream()
+			.map(PurchaseModeController::detachedCopy)
+			.toList();
+
 		// Show methods with the highest point budget first.
-		methodCombo.setItems(FXCollections.observableArrayList(sortedByPointsDescending(methods)));
+		methodCombo.setItems(FXCollections.observableArrayList(sortedByPointsDescending(copies)));
 
 		// Show "name (points)" in both the dropdown and the selected value, while
 		// keeping the items as PointBuyMethod objects so selection logic is unchanged.
@@ -383,6 +389,16 @@ public final class PurchaseModeController
 		// saved user methods and so cannot distinguish them. Falling back to the
 		// old frame's behavior: Remove is enabled whenever a method is selected.
 		removeButton.setDisable(!hasSelection);
+	}
+
+	/** Copies the fields this dialog edits, so editing never changes the game mode's method. */
+	private static PointBuyMethod detachedCopy(PointBuyMethod method)
+	{
+		PointBuyMethod copy = new PointBuyMethod();
+		copy.setName(method.getDisplayName());
+		copy.setPointFormula(method.getPointFormula());
+		copy.setSourceURI(method.getSourceURI());
+		return copy;
 	}
 
 	/** Returns true if {@code method} is a protected standard name with no custom override. */

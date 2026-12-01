@@ -347,6 +347,38 @@ class PurchaseModeControllerTest
 	}
 
 	@Test
+	void overridingAMethod_should_notChangeTheGameModeUntilOk() throws Exception
+	{
+		withController(form -> {
+			form.controller().addOrOverrideMethod(METHOD_NAME, 99);
+			assertEquals(METHOD_FORMULA, sharedMethod().getPointFormula(),
+					"Editing must not touch the game mode's method before OK");
+
+			form.controller().onReset(null);
+			assertEquals(METHOD_FORMULA, form.controller().getMethodComboForTest().getItems().stream()
+					.filter(method -> METHOD_NAME.equals(method.getDisplayName()))
+					.findFirst().orElseThrow().getPointFormula(),
+					"Reset reloads the saved points");
+
+			form.controller().addOrOverrideMethod(METHOD_NAME, 99);
+			form.controller().onCancel(null);
+		});
+		assertEquals(METHOD_FORMULA, sharedMethod().getPointFormula(), "Cancel must discard the override");
+
+		withController(form -> {
+			form.controller().addOrOverrideMethod(METHOD_NAME, 99);
+			form.controller().onOk(null);
+		});
+		assertEquals("99", sharedMethod().getPointFormula(), "OK must save the override");
+	}
+
+	private PointBuyMethod sharedMethod()
+	{
+		return gameMode.getModeContext().getReferenceContext()
+				.silentlyGetConstructedCDOMObject(PointBuyMethod.class, METHOD_NAME);
+	}
+
+	@Test
 	void onCancel_should_notMarkPressedAndLeaveTheGameModeUnchanged() throws Exception
 	{
 		int[] before = gameMode.getAbilityScoreCost().clone();
