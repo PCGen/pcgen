@@ -113,9 +113,6 @@ public final class PurchaseModeController
 
 	private boolean okPressed;
 
-	/** Lower-cased display names of bundled standard methods for the current game mode. */
-	private Set<String> standardMethodNames = Set.of();
-
 	/** Lower-cased name → bundled point formula for standard methods of the current game mode. */
 	private Map<String, String> standardFormulas = Map.of();
 
@@ -135,7 +132,6 @@ public final class PurchaseModeController
 		standardFormulas = PointBuyMethodReader.readMethodsByLowerName(
 			PointBuyMethodReader.bundledFile(
 				ConfigurationSettings.getSystemsDir(), gameMode.getFolderName()));
-		standardMethodNames = Set.copyOf(standardFormulas.keySet());
 
 		scoreColumn.setEditable(false);
 		scoreColumn.setCellValueFactory(cellData -> new ReadOnlyObjectWrapper<>(cellData.getValue().getScore()));
@@ -401,21 +397,21 @@ public final class PurchaseModeController
 		return copy;
 	}
 
-	/** Returns true if {@code method} is a protected standard name with no custom override. */
+	/**
+	 * Returns true if {@code method} is a standard (bundled) method with its bundled points.
+	 * A custom override of a standard method has different points and can be removed, which
+	 * restores the standard one.
+	 */
 	boolean isProtected(PointBuyMethod method)
 	{
 		if (method == null)
 		{
 			return false;
 		}
-		return standardMethodNames.contains(method.getDisplayName().toLowerCase(Locale.ROOT));
+		String standardFormula = standardFormulas.get(method.getDisplayName().toLowerCase(Locale.ROOT));
+		return standardFormula != null && standardFormula.equals(method.getPointFormula().trim());
 	}
 
-	/** Test seam: replaces the standard method name set without touching the filesystem. */
-	void setStandardMethodNamesForTest(Set<String> names)
-	{
-		this.standardMethodNames = Set.copyOf(names);
-	}
 
 	/** Test seam: replaces the standard formulas map without touching the filesystem. */
 	void setStandardFormulasForTest(Map<String, String> byLowerName)

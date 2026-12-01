@@ -16,7 +16,6 @@ import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 import pcgen.core.GameMode;
@@ -510,14 +509,16 @@ class PurchaseModeControllerTest
 	{
 		withController(form -> {
 			form.controller().setStandardFormulasForTest(Map.of("standard fantasy", "15"));
-			form.controller().setStandardMethodNamesForTest(Set.of("standard fantasy"));
 			PointBuyMethod override = new PointBuyMethod();
 			override.setName("Standard Fantasy");
 			override.setPointFormula("99");
 			form.controller().getMethodComboForTest().getItems().setAll(override);
 			form.controller().getMethodComboForTest().getSelectionModel().select(override);
 
-			form.controller().onRemove();
+			// Use the button, as the user does: a disabled button would not remove anything.
+			Button remove = form.controller().getRemoveButtonForTest();
+			assertFalse(remove.isDisabled(), "An override of a standard method can be removed");
+			remove.fire();
 
 			var items = form.controller().getMethodComboForTest().getItems();
 			String formula = items.isEmpty() ? null : items.get(0).getPointFormula();
@@ -530,9 +531,10 @@ class PurchaseModeControllerTest
 	void removeButtonDisabledForSelectedStandardMethod() throws Exception
 	{
 		withController(form -> {
-			form.controller().setStandardMethodNamesForTest(Set.of("low fantasy"));
+			form.controller().setStandardFormulasForTest(Map.of("low fantasy", "10"));
 			PointBuyMethod standard = new PointBuyMethod();
 			standard.setName("Low Fantasy");
+			standard.setPointFormula("10");
 			form.controller().getMethodComboForTest().getItems().setAll(standard);
 			form.controller().getMethodComboForTest().getSelectionModel().select(standard);
 
@@ -545,7 +547,7 @@ class PurchaseModeControllerTest
 	void removeButtonEnabledForSelectedCustomMethod() throws Exception
 	{
 		withController(form -> {
-			form.controller().setStandardMethodNamesForTest(Set.of("low fantasy"));
+			form.controller().setStandardFormulasForTest(Map.of("low fantasy", "10"));
 			PointBuyMethod custom = new PointBuyMethod();
 			custom.setName("Vest");
 			form.controller().getMethodComboForTest().getItems().setAll(custom);
@@ -560,16 +562,22 @@ class PurchaseModeControllerTest
 	void standardMethodIsProtectedAndCustomIsNot() throws Exception
 	{
 		withController(form -> {
-			form.controller().setStandardMethodNamesForTest(
-				Set.of("low fantasy", "standard fantasy"));
+			form.controller().setStandardFormulasForTest(
+				Map.of("low fantasy", "10", "standard fantasy", "15"));
 
 			PointBuyMethod standard = new PointBuyMethod();
 			standard.setName("Low Fantasy");
+			standard.setPointFormula("10");
+			PointBuyMethod override = new PointBuyMethod();
+			override.setName("Standard Fantasy");
+			override.setPointFormula("99");
 			PointBuyMethod custom = new PointBuyMethod();
 			custom.setName("Vest");
 
 			assertTrue(form.controller().isProtected(standard),
 				"a standard name with no override is protected");
+			assertFalse(form.controller().isProtected(override),
+				"a custom override of a standard method is not protected");
 			assertFalse(form.controller().isProtected(custom),
 				"a pure custom method is not protected");
 		});
