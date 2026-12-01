@@ -309,14 +309,13 @@ class PurchaseModeControllerTest
 	}
 
 	@Test
-	void onOk_should_markPressedAndWriteCostsBackToTheGameMode() throws Exception
+	void onOk_should_writeCostsBackToTheGameMode() throws Exception
 	{
 		withController(form -> {
 			TableView<PurchaseModeController.CostRow> table = form.costTable();
 			// Change the cost of the lowest score (index 0) via the model.
 			table.getItems().get(0).setCost(99);
 			form.controller().onOk(null);
-			assertTrue(form.controller().isOkPressed(), "OK must record that it was pressed");
 		});
 
 		int[] costs = gameMode.getAbilityScoreCost();
@@ -394,7 +393,7 @@ class PurchaseModeControllerTest
 	}
 
 	@Test
-	void onCancel_should_notMarkPressedAndLeaveTheGameModeUnchanged() throws Exception
+	void onCancel_should_leaveTheGameModeUnchanged() throws Exception
 	{
 		int[] before = gameMode.getAbilityScoreCost().clone();
 		withController(form -> {
@@ -402,7 +401,6 @@ class PurchaseModeControllerTest
 			// Edit the model, then cancel: nothing must be written.
 			table.getItems().get(0).setCost(123);
 			form.controller().onCancel(null);
-			assertFalse(form.controller().isOkPressed(), "Cancel must not record a press");
 		});
 
 		int[] after = gameMode.getAbilityScoreCost();

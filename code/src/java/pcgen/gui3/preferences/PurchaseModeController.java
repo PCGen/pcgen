@@ -110,8 +110,6 @@ public final class PurchaseModeController
 	 */
 	private boolean updatingSpinners;
 
-	private boolean okPressed;
-
 	/** Lower-cased name → bundled point formula for standard methods of the current game mode. */
 	private Map<String, String> standardFormulas = Map.of();
 
@@ -381,13 +379,9 @@ public final class PurchaseModeController
 		}
 	}
 
-	private void removeMethodButton(boolean hasSelection)
+	private void removeMethodButton(boolean removable)
 	{
-		// Open Question 2: PointBuyMethod carries no "bundled default" flag; its
-		// only source signal is getSourceURI(), which is shared by bundled and
-		// saved user methods and so cannot distinguish them. Falling back to the
-		// old frame's behavior: Remove is enabled whenever a method is selected.
-		removeButton.setDisable(!hasSelection);
+		removeButton.setDisable(!removable);
 	}
 
 	/** Copies the fields this dialog edits, so editing never changes the game mode's method. */
@@ -510,7 +504,6 @@ public final class PurchaseModeController
 
 	void onOk(ActionEvent event)
 	{
-		okPressed = true;
 		keepNewValues();
 		CustomData.writePurchaseModeConfiguration();
 		hideWindow();
@@ -519,11 +512,6 @@ public final class PurchaseModeController
 	void onCancel(ActionEvent event)
 	{
 		hideWindow();
-	}
-
-	public boolean isOkPressed()
-	{
-		return okPressed;
 	}
 
 	private void hideWindow()
