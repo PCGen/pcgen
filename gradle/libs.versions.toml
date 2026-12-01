@@ -1,7 +1,7 @@
 [versions]
 # Quality tools (consumed via libs.versions.<x>.get())
 checkstyle = "13.2.0"
-pmd = "7.28.0"            # PMD analysis engine, driven via reporting.gradle's toolVersion
+pmd = "7.30.0"            # PMD analysis engine, driven via reporting.gradle's toolVersion
 spotbugs-tool = "4.9.8"   # analysis engine toolVersion (distinct from the plugin and the annotations artifact)
 jacoco = "0.8.14"
 
