@@ -410,7 +410,7 @@ public class GameModeFileLoader extends PCGenTask
 	 *
 	 * @param context the load context whose reference context receives the methods
 	 * @param loader the point-buy loader used to parse METHOD lines
-	 * @param bundledFile the bundled pointbuymethods_system.lst path
+	 * @param bundledFile the bundled point-buy methods file, see {@link PointBuyMethodReader#bundledFile}
 	 */
 	static void mergeStandardMethods(LoadContext context, LstLineFileLoader loader, Path bundledFile)
 	{

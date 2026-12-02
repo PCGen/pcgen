@@ -4,7 +4,6 @@
  */
 package pcgen.core;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,15 +17,16 @@ import java.util.stream.Collectors;
 import pcgen.util.Logging;
 
 /**
- * Reads the {@code METHOD:} entries from a bundled
- * {@code pointbuymethods_system.lst}. Used to recognize the standard point-buy
- * methods independently of what a per-user custom override file contains.
+ * Reads the {@code METHOD:} entries from a game mode's bundled point-buy methods
+ * file. Used to recognize the standard point-buy methods independently of what a
+ * per-user custom override file contains.
  */
 public final class PointBuyMethodReader
 {
 	private static final String METHOD_PREFIX = "METHOD:";
 	private static final String POINTS_TOKEN = "POINTS:";
 	private static final String GAME_MODES_DIR = "gameModes";
+	private static final String POINT_BUY_FILE_NAME = "pointbuymethods.lst";
 	private static final String SYSTEM_FILE_NAME = "pointbuymethods_system.lst";
 
 	private PointBuyMethodReader()
@@ -40,10 +40,10 @@ public final class PointBuyMethodReader
 
 	/**
 	 * Parse the {@code METHOD:} lines of the given file, in file order. A missing
-	 * file yields an empty list, because not every game mode ships one (Fantasy_Craft
-	 * uses pointbuymethods.lst). An unreadable file is logged and yields an empty list.
+	 * file yields an empty list, because a game mode need not ship point-buy
+	 * methods. An unreadable file is logged and yields an empty list.
 	 *
-	 * @param file the bundled pointbuymethods_system.lst path
+	 * @param file the bundled point-buy methods file, see {@link #bundledFile}
 	 * @return the standard method entries, in file order
 	 */
 	public static List<Entry> readMethods(Path file)
@@ -88,7 +88,7 @@ public final class PointBuyMethodReader
 	 * The standard methods keyed by lower-cased name, for case-insensitive
 	 * membership and formula lookup.
 	 *
-	 * @param file the bundled pointbuymethods_system.lst path
+	 * @param file the bundled point-buy methods file, see {@link #bundledFile}
 	 * @return map of lower-cased name to point formula, in file order
 	 */
 	public static Map<String, String> readMethodsByLowerName(Path file)
@@ -102,15 +102,18 @@ public final class PointBuyMethodReader
 	}
 
 	/**
-	 * Resolve the bundled point-buy methods file for a game mode folder.
+	 * Resolve the bundled point-buy methods file for a game mode folder, in the
+	 * order the game mode loader uses: {@code pointbuymethods.lst} (for example
+	 * Fantasy_Craft), otherwise {@code pointbuymethods_system.lst}.
 	 *
 	 * @param systemsDir the systems directory (ConfigurationSettings.getSystemsDir())
 	 * @param gameModeFolder the game mode's folder name under gameModes/
-	 * @return the path to the bundled pointbuymethods_system.lst (may not exist)
+	 * @return the path to the bundled point-buy methods file (may not exist)
 	 */
 	public static Path bundledFile(String systemsDir, String gameModeFolder)
 	{
-		return new File(new File(new File(systemsDir, GAME_MODES_DIR), gameModeFolder),
-			SYSTEM_FILE_NAME).toPath();
+		Path gameModeDir = Path.of(systemsDir, GAME_MODES_DIR, gameModeFolder);
+		Path pointBuyFile = gameModeDir.resolve(POINT_BUY_FILE_NAME);
+		return Files.isRegularFile(pointBuyFile) ? pointBuyFile : gameModeDir.resolve(SYSTEM_FILE_NAME);
 	}
 }

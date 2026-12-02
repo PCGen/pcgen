@@ -86,4 +86,21 @@ class PointBuyMethodReaderTest
 		assertEquals(expected, resolved);
 		assertEquals(1, PointBuyMethodReader.readMethods(resolved).size());
 	}
+
+	@Test
+	void prefersPointBuyMethodsLstLikeTheGameModeLoader(@TempDir Path systemsDir) throws IOException
+	{
+		// Fantasy_Craft ships only pointbuymethods.lst, which the loader reads before
+		// pointbuymethods_system.lst.
+		Path modeDir = systemsDir.resolve("gameModes").resolve("Fantasy_Craft");
+		Files.createDirectories(modeDir);
+		Path expected = modeDir.resolve("pointbuymethods.lst");
+		Files.writeString(expected, "METHOD:Fantasy Craft Standard\t\tPOINTS:36\n");
+
+		Path resolved = PointBuyMethodReader.bundledFile(systemsDir.toString(), "Fantasy_Craft");
+
+		assertEquals(expected, resolved);
+		assertEquals(List.of(new PointBuyMethodReader.Entry("Fantasy Craft Standard", "36")),
+			PointBuyMethodReader.readMethods(resolved));
+	}
 }
