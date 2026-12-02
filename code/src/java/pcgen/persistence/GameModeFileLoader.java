@@ -21,9 +21,9 @@ import java.io.File;
 import java.io.FilenameFilter;
 import java.net.URI;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Optional;
 import java.util.logging.Level;
+import java.util.stream.Collectors;
 
 import pcgen.cdom.base.Constants;
 import pcgen.cdom.content.TabInfo;
@@ -414,29 +414,15 @@ public class GameModeFileLoader extends PCGenTask
 	 */
 	static void mergeStandardMethods(LoadContext context, LstLineFileLoader loader, Path bundledFile)
 	{
-		List<PointBuyMethodReader.Entry> standard = PointBuyMethodReader.readMethods(bundledFile);
-		if (standard.isEmpty())
-		{
-			return;
-		}
-		StringBuilder toImport = new StringBuilder();
-		for (PointBuyMethodReader.Entry entry : standard)
-		{
-			boolean alreadyPresent = context.getReferenceContext()
-				.silentlyGetConstructedCDOMObject(PointBuyMethod.class, entry.name()) != null;
-			if (!alreadyPresent)
-			{
-				toImport.append("METHOD:").append(entry.name())
-					.append("\tPOINTS:").append(entry.pointFormula()).append('\n');
-			}
-		}
-		if (toImport.length() == 0)
-		{
-			return;
-		}
+		String toImport = PointBuyMethodReader.readMethods(bundledFile).stream()
+			.filter(entry -> context.getReferenceContext()
+				.silentlyGetConstructedCDOMObject(PointBuyMethod.class, entry.name()) == null)
+			.map(entry -> "METHOD:" + entry.name() + "\tPOINTS:" + entry.pointFormula())
+			.collect(Collectors.joining("\n"));
 		try
 		{
-			loader.loadLstString(context, bundledFile.toUri(), toImport.toString());
+			// An empty string loads nothing.
+			loader.loadLstString(context, bundledFile.toUri(), toImport);
 		}
 		catch (final PersistenceLayerException e)
 		{

@@ -8,11 +8,12 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import pcgen.util.Logging;
 
@@ -39,53 +40,48 @@ public final class PointBuyMethodReader
 
 	/**
 	 * Parse the {@code METHOD:} lines of the given file, in file order. A missing
-	 * or unreadable file yields an empty list (not an error).
+	 * file yields an empty list, because not every game mode ships one (Fantasy_Craft
+	 * uses pointbuymethods.lst). An unreadable file is logged and yields an empty list.
 	 *
 	 * @param file the bundled pointbuymethods_system.lst path
 	 * @return the standard method entries, in file order
 	 */
 	public static List<Entry> readMethods(Path file)
 	{
-		List<Entry> entries = new ArrayList<>();
-		if (file == null || !Files.isRegularFile(file))
+		if (!Files.isRegularFile(file))
 		{
-			return entries;
+			return List.of();
 		}
-		List<String> lines;
 		try
 		{
-			lines = Files.readAllLines(file);
+			return Files.readAllLines(file).stream()
+				.map(String::trim)
+				.filter(line -> line.startsWith(METHOD_PREFIX))
+				.map(PointBuyMethodReader::parseMethodLine)
+				.toList();
 		}
 		catch (IOException e)
 		{
 			Logging.errorPrint("Could not read point-buy methods file " + file, e); //$NON-NLS-1$
-			return entries;
+			return List.of();
 		}
-		for (String raw : lines)
-		{
-			String line = raw.trim();
-			if (!line.startsWith(METHOD_PREFIX))
-			{
-				continue;
-			}
-			// METHOD:<name>\tPOINTS:<formula>  (tabs separate tokens)
-			String[] tokens = line.split("\t");
-			String name = tokens[0].substring(METHOD_PREFIX.length()).trim();
-			String formula = "0"; //$NON-NLS-1$
-			for (int i = 1; i < tokens.length; i++)
-			{
-				String token = tokens[i].trim();
-				if (token.startsWith(POINTS_TOKEN))
-				{
-					formula = token.substring(POINTS_TOKEN.length()).trim();
-				}
-			}
-			if (!name.isEmpty())
-			{
-				entries.add(new Entry(name, formula));
-			}
-		}
-		return entries;
+	}
+
+	/**
+	 * Parse one trimmed {@code METHOD:<name>\tPOINTS:<formula>} line (tabs
+	 * separate tokens). The last POINTS token wins; without one the formula is "0".
+	 */
+	private static Entry parseMethodLine(String line)
+	{
+		String[] tokens = line.split("\t");
+		String name = tokens[0].substring(METHOD_PREFIX.length()).trim();
+		String formula = Arrays.stream(tokens, 1, tokens.length)
+			.map(String::trim)
+			.filter(token -> token.startsWith(POINTS_TOKEN))
+			.map(token -> token.substring(POINTS_TOKEN.length()).trim())
+			.reduce((_, last) -> last)
+			.orElse("0"); //$NON-NLS-1$
+		return new Entry(name, formula);
 	}
 
 	/**
@@ -97,12 +93,12 @@ public final class PointBuyMethodReader
 	 */
 	public static Map<String, String> readMethodsByLowerName(Path file)
 	{
-		Map<String, String> byName = new LinkedHashMap<>();
-		for (Entry entry : readMethods(file))
-		{
-			byName.put(entry.name().toLowerCase(Locale.ROOT), entry.pointFormula());
-		}
-		return byName;
+		return readMethods(file).stream()
+			.collect(Collectors.toMap(
+				entry -> entry.name().toLowerCase(Locale.ROOT),
+				Entry::pointFormula,
+				(_, later) -> later,
+				LinkedHashMap::new));
 	}
 
 	/**

@@ -1754,7 +1754,7 @@ public final class PCGenFrame extends JFrame implements UIDelegate, CharacterSel
 	 * @param type the kind of message, which selects the icon
 	 * @param title the window title
 	 * @param message the message to show
-	 * @param ownerBounds the bounds to center on; an empty rectangle keeps the default position
+	 * @param ownerBounds the bounds to center on
 	 * @return the configured, not yet shown, alert
 	 */
 	static Alert messageAlert(Alert.AlertType type, String title, String message, Rectangle ownerBounds)
@@ -1763,17 +1763,14 @@ public final class PCGenFrame extends JFrame implements UIDelegate, CharacterSel
 		Alert alert = new Alert(type, message);
 		alert.setTitle(title);
 		alert.setHeaderText(null);
-		if (!ownerBounds.isEmpty())
-		{
-			// The dialog's own "shown" event fires before it has a size under showAndWait,
-			// so center it when its window is shown and sized. The dialog never sets this
-			// handler on its window itself.
-			Window window = alert.getDialogPane().getScene().getWindow();
-			window.setOnShown(_ -> {
-				window.setX(ownerBounds.getCenterX() - window.getWidth() / 2);
-				window.setY(ownerBounds.getCenterY() - window.getHeight() / 2);
-			});
-		}
+		// The dialog's own "shown" event fires before it has a size under showAndWait,
+		// so center it when its window is shown and sized. The dialog never sets this
+		// handler on its window itself.
+		Window window = alert.getDialogPane().getScene().getWindow();
+		window.setOnShown(_ -> {
+			window.setX(ownerBounds.getCenterX() - window.getWidth() / 2);
+			window.setY(ownerBounds.getCenterY() - window.getHeight() / 2);
+		});
 		return alert;
 	}
 

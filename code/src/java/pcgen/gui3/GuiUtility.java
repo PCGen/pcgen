@@ -84,21 +84,14 @@ public final class GuiUtility
 		GuiAssertions.assertIsNotJavaFXThread();
 		for (JFXPanel panel : findJFXPanels(container))
 		{
+			// Each panel's scene is set by an earlier Platform.runLater, so it is in place here.
 			Dimension size = runOnJavaFXThreadNow(() -> {
-				Scene scene = panel.getScene();
-				if (scene == null)
-				{
-					return null;
-				}
-				Parent root = scene.getRoot();
+				Parent root = panel.getScene().getRoot();
 				root.applyCss();
 				root.layout();
 				return new Dimension((int) Math.ceil(root.prefWidth(-1)), (int) Math.ceil(root.prefHeight(-1)));
 			});
-			if (size != null)
-			{
-				runOnEdtNow(() -> panel.setPreferredSize(size));
-			}
+			runOnEdtNow(() -> panel.setPreferredSize(size));
 		}
 	}
 
@@ -121,27 +114,23 @@ public final class GuiUtility
 
 	/**
 	 * Disables the Swing window containing {@code host}, so an FX window opened from an embedded
-	 * view is effectively modal: JavaFX modality does not disable Swing windows. Does nothing
-	 * when {@code host} is null or not in a window.
+	 * view is effectively modal: JavaFX modality does not disable Swing windows. A window that
+	 * is already disabled is left alone, and stays disabled after the returned action runs.
 	 *
 	 * <p>Call on the JavaFX thread. The Swing work runs later on the EDT, because on macOS the
 	 * FX thread is the AppKit thread and must not wait for the EDT. The returned action
 	 * re-enables the window; run it once the FX window has closed, for example in
 	 * {@code finally}.
 	 *
-	 * @param host the Swing component embedding the view, or null
+	 * @param host the Swing component embedding the view, shown in a window
 	 * @return an action that re-enables the disabled window
 	 */
 	public static Runnable disableWindowOf(Component host)
 	{
-		if (host == null)
-		{
-			return () -> { };
-		}
 		AtomicReference<Window> disabled = new AtomicReference<>();
 		SwingUtilities.invokeLater(() -> {
 			Window window = SwingUtilities.getWindowAncestor(host);
-			if (window != null && window.isEnabled())
+			if (window.isEnabled())
 			{
 				window.setEnabled(false);
 				disabled.set(window);

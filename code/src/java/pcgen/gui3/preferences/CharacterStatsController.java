@@ -7,7 +7,6 @@ package pcgen.gui3.preferences;
 
 import java.awt.Component;
 import java.io.IOException;
-import java.net.URL;
 import java.util.Collection;
 import java.util.List;
 
@@ -71,7 +70,7 @@ public final class CharacterStatsController implements ResettableController, Swi
 	@FXML
 	private VBox rolledCardContainer;
 
-	// The Swing component embedding this form; null when shown in a plain FX stage.
+	// The Swing component embedding this form, set by ConvertedJavaFXPanel (its only host).
 	private Component swingHost;
 
 	private RadioButton abilitiesRolledButton;
@@ -87,11 +86,8 @@ public final class CharacterStatsController implements ResettableController, Swi
 	@FXML
 	void initialize()
 	{
-		URL css = CharacterStatsController.class.getResource("CharacterStats.css");
-		if (css != null)
-		{
-			root.getStylesheets().add(css.toExternalForm());
-		}
+		root.getStylesheets().add(
+			CharacterStatsController.class.getResource("CharacterStats.css").toExternalForm());
 
 		final GameMode gameMode = SettingsHandler.getGameAsProperty().get();
 
@@ -194,7 +190,7 @@ public final class CharacterStatsController implements ResettableController, Swi
 				break;
 
 			case Constants.CHARACTER_STAT_METHOD_PURCHASE:
-				if (!abilitiesPurchasedButton.isVisible() || (pMode.length == 0))
+				if (pMode.length == 0)
 				{
 					bValid = false;
 				}
@@ -235,16 +231,12 @@ public final class CharacterStatsController implements ResettableController, Swi
 		gameMode.setAllStatsValue(allStatsValue);
 		abilityScoreCombo.getSelectionModel().select(allStatsValue - gameMode.getStatMin());
 
-		if ((pMode != null) && (pModeMethodName != null))
+		final String methodName = gameMode.getPurchaseModeMethodName();
+		for (int i = 0; i < pMode.length; ++i)
 		{
-			final String methodName = gameMode.getPurchaseModeMethodName();
-
-			for (int i = 0; i < pMode.length; ++i)
+			if (pModeMethodName[i].equals(methodName))
 			{
-				if (pModeMethodName[i].equals(methodName))
-				{
-					abilityPurchaseModeCombo.getSelectionModel().select(i);
-				}
+				abilityPurchaseModeCombo.getSelectionModel().select(i);
 			}
 		}
 

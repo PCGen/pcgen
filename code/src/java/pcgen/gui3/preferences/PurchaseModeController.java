@@ -5,7 +5,6 @@
 
 package pcgen.gui3.preferences;
 
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -116,11 +115,8 @@ public final class PurchaseModeController
 	@FXML
 	void initialize()
 	{
-		URL css = PurchaseModeController.class.getResource("CharacterStats.css");
-		if (css != null)
-		{
-			root.getStylesheets().add(css.toExternalForm());
-		}
+		root.getStylesheets().add(
+			PurchaseModeController.class.getResource("CharacterStats.css").toExternalForm());
 
 		final GameMode gameMode = SettingsHandler.getGameAsProperty().get();
 		statMin = gameMode.getStatMin();
@@ -189,20 +185,18 @@ public final class PurchaseModeController
 
 		minSpinner.valueProperty().addListener((_, _, newVal) ->
 		{
-			if (updatingSpinners || newVal == null)
+			if (!updatingSpinners)
 			{
-				return;
+				onMinSpinnerChanged(newVal);
 			}
-			onMinSpinnerChanged(newVal);
 		});
 
 		maxSpinner.valueProperty().addListener((_, _, newVal) ->
 		{
-			if (updatingSpinners || newVal == null)
+			if (!updatingSpinners)
 			{
-				return;
+				onMaxSpinnerChanged(newVal);
 			}
-			onMaxSpinnerChanged(newVal);
 		});
 	}
 
@@ -401,10 +395,6 @@ public final class PurchaseModeController
 	 */
 	boolean isProtected(PointBuyMethod method)
 	{
-		if (method == null)
-		{
-			return false;
-		}
 		String standardFormula = standardFormulas.get(method.getDisplayName().toLowerCase(Locale.ROOT));
 		return standardFormula != null && standardFormula.equals(method.getPointFormula().trim());
 	}
@@ -465,11 +455,8 @@ public final class PurchaseModeController
 	@FXML
 	void onRemove()
 	{
+		// Remove is disabled while nothing is selected, so there is always a selection here.
 		final PointBuyMethod selected = methodCombo.getSelectionModel().getSelectedItem();
-		if (selected == null)
-		{
-			return;
-		}
 		String lower = selected.getDisplayName().toLowerCase(Locale.ROOT);
 		methodCombo.getItems().remove(selected);
 		String standardFormula = standardFormulas.get(lower);
@@ -482,12 +469,9 @@ public final class PurchaseModeController
 			methods.add(standard);
 			methodCombo.getItems().setAll(sortedByPointsDescending(methods));
 		}
+		// Clearing the selection notifies the selection listener, which resets the
+		// Points field and disables Remove.
 		methodCombo.getSelectionModel().clearSelection();
-		// Defensive: removing the selected item fires the selectedItemProperty listener,
-		// but clearSelection() on an already-null selection is a no-op.  Call explicitly
-		// to guarantee the points field and Remove state are reset even if the list-change
-		// event does not reliably fire (e.g. in headless test harnesses or future JFX changes).
-		currentPurchaseMethodsActionPerformed(null);
 	}
 
 	@FXML
@@ -687,8 +671,9 @@ public final class PurchaseModeController
 		if (nrRows < 0)
 		{
 			// range shrank from the top: drop the now-out-of-range high-score rows
-			// (old PurchaseModeFrame truncated via Arrays.copyOf on shrink)
-			for (int i = 0; i < -nrRows && !currentValues.isEmpty(); ++i)
+			// (old PurchaseModeFrame truncated via Arrays.copyOf on shrink). The new
+			// maximum is never below the minimum, so at least one row remains.
+			for (int i = 0; i < -nrRows; ++i)
 			{
 				currentValues.removeLast();
 			}

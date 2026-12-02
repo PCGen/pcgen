@@ -40,6 +40,22 @@ class PointBuyMethodReaderTest
 	}
 
 	@Test
+	void lastPointsTokenWinsAndMissingPointsIsZero(@TempDir Path dir) throws IOException
+	{
+		Path file = dir.resolve("pointbuymethods_system.lst");
+		Files.writeString(file, """
+			  METHOD:Indented\tPOINTS:5\tPOINTS:7
+			METHOD:No Points
+			""");
+
+		List<PointBuyMethodReader.Entry> entries = PointBuyMethodReader.readMethods(file);
+
+		assertEquals(List.of(
+			new PointBuyMethodReader.Entry("Indented", "7"),
+			new PointBuyMethodReader.Entry("No Points", "0")), entries);
+	}
+
+	@Test
 	void missingFileYieldsEmptyList(@TempDir Path dir)
 	{
 		List<PointBuyMethodReader.Entry> entries =
