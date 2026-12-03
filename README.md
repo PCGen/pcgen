@@ -208,7 +208,7 @@ The output is placed in `build/jpackage/`.
 Both versions live in `gradle.properties`:
 
 - `javaVersion` — JDK major (drives the Gradle toolchain).
-- `javafxVersion` — full JavaFX patch triple (e.g. `25.0.3`). The major **must** match `javaVersion`.
+- `javafxVersion` — full JavaFX patch version (e.g. `25.0.3`, or a four-part follow-up patch such as `25.0.5.1`). The major **must** match `javaVersion`.
 
 ### Patch bump (e.g. 25.0.3 → 25.0.4)
 
