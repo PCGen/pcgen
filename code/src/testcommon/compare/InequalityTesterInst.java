@@ -56,10 +56,8 @@ public final class InequalityTesterInst implements InequalityTester
 		INEQ_MAP.put(SpellSupportForPCClass.class, new IgnoreInequality());
 		INEQ_MAP.put(ScopeInstanceFactory.class, new IgnoreInequality());
 		INEQ_MAP.put(SimpleSolverManager.class, new IgnoreInequality());
-		//TODO SimpleVariableStore should not be ignored - but needs (hard?) custom comparator due to scopes...
-		INEQ_MAP.put(SimpleVariableStore.class, new IgnoreInequality());
-		//TODO MonitorableVariableStore should not be ignored - but needs (hard?) custom comparator due to scopes...
-		INEQ_MAP.put(MonitorableVariableStore.class, new IgnoreInequality());
+		INEQ_MAP.put(SimpleVariableStore.class, new VariableStoreInequality());
+		INEQ_MAP.put(MonitorableVariableStore.class, new VariableStoreInequality());
 	}
 
 	@Override

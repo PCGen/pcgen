@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.math.BigDecimal;
 import java.util.Collections;
 
 import pcgen.ControlTestSupport;
@@ -173,6 +174,7 @@ public abstract class AbstractSaveRestoreTest
 		pc = new PlayerCharacter();
 		setBoilerplate();
 		reloadedPC = new PlayerCharacter(Collections.emptyList());
+		initializePersistedChannels(reloadedPC);
 		id = pc.getCharID();
 	}
 
@@ -182,24 +184,24 @@ public abstract class AbstractSaveRestoreTest
 	protected PCStat wis;
 	protected PCStat con;
 	protected PCStat intel;
-	private PCAlignment lg;
-	private PCAlignment ln;
+	protected PCAlignment lg;
+	protected PCAlignment ln;
 	protected PCAlignment le;
-	private PCAlignment ng;
-	private PCAlignment tn;
-	private PCAlignment ne;
-	private PCAlignment cg;
-	private PCAlignment cn;
-	private PCAlignment ce;
-	private SizeAdjustment colossal;
-	private SizeAdjustment gargantuan;
-	private SizeAdjustment huge;
-	private SizeAdjustment large;
-	private SizeAdjustment medium;
-	private SizeAdjustment small;
-	private SizeAdjustment tiny;
-	private SizeAdjustment diminutive;
-	private SizeAdjustment fine;
+	protected PCAlignment ng;
+	protected PCAlignment tn;
+	protected PCAlignment ne;
+	protected PCAlignment cg;
+	protected PCAlignment cn;
+	protected PCAlignment ce;
+	protected SizeAdjustment colossal;
+	protected SizeAdjustment gargantuan;
+	protected SizeAdjustment huge;
+	protected SizeAdjustment large;
+	protected SizeAdjustment medium;
+	protected SizeAdjustment small;
+	protected SizeAdjustment tiny;
+	protected SizeAdjustment diminutive;
+	protected SizeAdjustment fine;
 
 	private DirectAbilityFacet directAbilityFacet;
 	private ActiveEqModFacet activeEqModFacet;
@@ -212,8 +214,8 @@ public abstract class AbstractSaveRestoreTest
 	private ExpandedCampaignFacet expandedCampaignFacet;
 	private LanguageFacet languageFacet;
 	protected RaceSelectionFacet raceFacet;
-	private SizeFacet sizeFacet;
-	private SkillFacet skillFacet;
+	protected SizeFacet sizeFacet;
+	protected SkillFacet skillFacet;
 	private StatFacet statFacet;
 	private TemplateFacet templateConsolidationFacet;
 	private TemplateSelectionFacet templateFacet;
@@ -407,6 +409,7 @@ public abstract class AbstractSaveRestoreTest
 	private void setBoilerplate()
 	{
 		pc.setRace(human);
+		initializePersistedChannels(pc);
 		HeightCompat.setCurrentHeight(pc.getCharID(), 0);
 		pc.setWeight(0);
 		pc.setAllowDebt(false);
@@ -438,5 +441,20 @@ public abstract class AbstractSaveRestoreTest
 		pc.setStringFor(PCStringKey.SPEECHTENDENCY, "");
 		pc.setStringFor(PCStringKey.PERSONALITY2, "");
 		pc.setStringFor(PCStringKey.TABNAME, "");
+	}
+
+	/** Gives both characters the same explicit defaults before selection changes and loading. */
+	private void initializePersistedChannels(PlayerCharacter character)
+	{
+		// The writer emits these defaults and the reader stores them explicitly.
+		// Materialize them here so strict variable-store comparison is meaningful.
+		ChannelUtilities.setControlledChannel(character.getCharID(), CControl.GOLDINPUT, BigDecimal.ZERO);
+		ChannelUtilities.setControlledChannel(character.getCharID(), CControl.HAIRCOLORINPUT, "");
+		ChannelUtilities.setControlledChannel(character.getCharID(), CControl.HAIRSTYLEINPUT, "");
+		ChannelUtilities.setControlledChannel(character.getCharID(), CControl.SKINCOLORINPUT, "");
+		ChannelUtilities.setControlledChannel(character.getCharID(), CControl.ALIGNMENTINPUT,
+			context.getReferenceContext().silentlyGetConstructedCDOMObject(PCAlignment.class, "NONE"));
+		ChannelUtilities.setControlledChannel(character.getCharID(), CControl.DEITYINPUT,
+			context.getReferenceContext().silentlyGetConstructedCDOMObject(Deity.class, "None"));
 	}
 }
