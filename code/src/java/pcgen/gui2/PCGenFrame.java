@@ -97,6 +97,7 @@ import pcgen.gui3.GuiUtility;
 import pcgen.gui3.PanelFromResource;
 import pcgen.gui3.component.PCGenToolBar;
 import pcgen.gui3.dialog.AboutDialog;
+import pcgen.gui3.dialog.MessageAlerts;
 import pcgen.gui3.dialog.RememberingChoiceDialog;
 import pcgen.gui3.dialog.TipOfTheDayController;
 import pcgen.gui3.install.DataInstallerDialog;
@@ -1610,12 +1611,10 @@ public final class PCGenFrame extends JFrame implements UIDelegate, CharacterSel
 	{
 		if (!FacadeFactory.passesPrereqs(bundle.campaigns()))
 		{
-			var alert = new Alert(Alert.AlertType.INFORMATION,
-					LanguageBundle.getString("in_src_cannotLoadMessage"));
-			alert.setTitle(LanguageBundle.getString("in_src_cannotLoadTitle"));
-			alert.setHeaderText(null);
-			alert.initOwner(owner);
-			alert.showAndWait();
+			MessageAlerts.create(Alert.AlertType.INFORMATION,
+					LanguageBundle.getString("in_src_cannotLoadTitle"),
+					LanguageBundle.getString("in_src_cannotLoadMessage"),
+					owner).showAndWait();
 			return false;
 		}
 		return true;
@@ -1738,40 +1737,16 @@ public final class PCGenFrame extends JFrame implements UIDelegate, CharacterSel
 		showMessage(Alert.AlertType.WARNING, title, message);
 	}
 
-	/** Shows a message popup over this window and waits until the user closes it. */
+	/**
+	 * Shows a message popup over this window and waits until the user closes it. A JavaFX
+	 * alert cannot be owned by this Swing frame, so it is centered over the frame instead.
+	 */
 	private void showMessage(Alert.AlertType type, String title, String message)
 	{
 		GuiAssertions.assertIsNotJavaFXThread();
 		Rectangle ownerBounds = getBounds();
-		GuiUtility.runOnJavaFXThreadNow(() -> messageAlert(type, title, message, ownerBounds).showAndWait());
-	}
-
-	/**
-	 * Builds a message popup on the JavaFX thread. The message is the only text: the
-	 * generic header ("Error", "Warning", ...) is dropped. A JavaFX alert cannot be owned
-	 * by this Swing frame, so it is centered over the frame's bounds instead.
-	 *
-	 * @param type the kind of message, which selects the icon
-	 * @param title the window title
-	 * @param message the message to show
-	 * @param ownerBounds the bounds to center on
-	 * @return the configured, not yet shown, alert
-	 */
-	static Alert messageAlert(Alert.AlertType type, String title, String message, Rectangle ownerBounds)
-	{
-		GuiAssertions.assertIsJavaFXThread();
-		Alert alert = new Alert(type, message);
-		alert.setTitle(title);
-		alert.setHeaderText(null);
-		// The dialog's own "shown" event fires before it has a size under showAndWait,
-		// so center it when its window is shown and sized. The dialog never sets this
-		// handler on its window itself.
-		Window window = alert.getDialogPane().getScene().getWindow();
-		window.setOnShown(_ -> {
-			window.setX(ownerBounds.getCenterX() - window.getWidth() / 2);
-			window.setY(ownerBounds.getCenterY() - window.getHeight() / 2);
-		});
-		return alert;
+		GuiUtility.runOnJavaFXThreadNow(
+			() -> MessageAlerts.centeredOver(type, title, message, ownerBounds).showAndWait());
 	}
 
 	@Override

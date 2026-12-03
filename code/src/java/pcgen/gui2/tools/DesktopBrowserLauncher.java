@@ -5,12 +5,12 @@
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
- * 
+ *
  * This library is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU Lesser General Public
  * License along with this library; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
@@ -24,12 +24,11 @@ import java.io.IOException;
 import java.net.URI;
 
 import pcgen.gui3.GuiUtility;
+import pcgen.gui3.dialog.MessageAlerts;
 import pcgen.system.LanguageBundle;
 import pcgen.util.Logging;
 
 import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.Dialog;
 
 /**
  * Provide a utility method to open files with {@link Desktop}.
@@ -70,11 +69,10 @@ public final class DesktopBrowserLauncher
 		}
 		else
 		{
-			Dialog<ButtonType> alert = GuiUtility.runOnJavaFXThreadNow(() ->  new Alert(Alert.AlertType.WARNING));
 			Logging.debugPrint("Unable to browse to " + uri);
-			alert.setTitle(LanguageBundle.getString("in_err_browser_err"));
-			alert.setContentText(LanguageBundle.getFormattedString("in_err_browser_uri", uri));
-			GuiUtility.runOnJavaFXThreadNow(alert::showAndWait);
+			GuiUtility.runOnJavaFXThreadNow(() -> MessageAlerts.create(Alert.AlertType.WARNING,
+				LanguageBundle.getString("in_err_browser_err"),
+				LanguageBundle.getFormattedString("in_err_browser_uri", uri)).showAndWait());
 		}
 	}
 }

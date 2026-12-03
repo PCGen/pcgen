@@ -212,10 +212,7 @@ public class ExportDialogController
 			{
 				String message = "Failed to open " + file.getName();
 				GuiUtility.runOnJavaFXThreadNow(() -> {
-					Alert error = new Alert(Alert.AlertType.ERROR);
-					error.setTitle("Cannot Open " + file.getName());
-					error.setContentText(message);
-					error.show();
+					MessageAlerts.create(Alert.AlertType.ERROR, "Cannot Open " + file.getName(), message).show();
 					return null;
 				});
 				Logging.errorPrint(message, ex);
@@ -227,10 +224,8 @@ public class ExportDialogController
 	{
 		if (!Desktop.isDesktopSupported() || !Desktop.getDesktop().isSupported(Desktop.Action.OPEN))
 		{
-			Alert error = new Alert(Alert.AlertType.ERROR);
-			error.setTitle("Cannot Open " + file.getName());
-			error.setContentText("Operating System does not support this operation");
-			error.show();
+			MessageAlerts.create(Alert.AlertType.ERROR, "Cannot Open " + file.getName(),
+				"Operating System does not support this operation").show();
 			return;
 		}
 		openFileInBackground(file, Desktop.getDesktop()::open);
@@ -282,10 +277,7 @@ public class ExportDialogController
 			result = BatchExporter.exportCharacterToPDF(character, outFile, templateAsFile);
 			if (!result)
 			{
-				Alert alert = new Alert(Alert.AlertType.ERROR);
-				alert.setTitle(Constants.APPLICATION_NAME);
-				alert.setContentText("The character export failed. Please see the log for details.");
-				alert.show();
+				showExportFailed();
 				return;
 			}
 			Globals.executePostExportCommandPDF(outFile.getAbsolutePath());
@@ -295,10 +287,7 @@ public class ExportDialogController
 			boolean result = BatchExporter.exportCharacterToNonPDF(character, outFile, templateAsFile);
 			if (!result)
 			{
-				Alert alert = new Alert(Alert.AlertType.ERROR);
-				alert.setTitle(Constants.APPLICATION_NAME);
-				alert.setContentText("The character export failed. Please see the log for details.");
-				alert.show();
+				showExportFailed();
 				return;
 			}
 			Globals.executePostExportCommandStandard(outFile.getAbsolutePath());
@@ -307,6 +296,13 @@ public class ExportDialogController
 		{
 			doOpenFile(outFile);
 		}
+	}
+
+	private void showExportFailed()
+	{
+		MessageAlerts.create(Alert.AlertType.ERROR, Constants.APPLICATION_NAME,
+			"The character export failed. Please see the log for details.",
+			doExport.getScene().getWindow()).show();
 	}
 
 

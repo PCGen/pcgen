@@ -97,11 +97,9 @@ public final class NewPurchaseMethodDialog extends Dialog<NewPurchaseMethodDialo
 			return;
 		}
 		event.consume();
-		Alert alert = new Alert(Alert.AlertType.ERROR);
-		alert.setTitle(Constants.APPLICATION_NAME);
-		alert.setContentText(LanguageBundle.getString("in_Prefs_purchaseMethodNameRequired")); //$NON-NLS-1$
-		alert.initOwner(getDialogPane().getScene().getWindow());
-		alert.showAndWait();
+		MessageAlerts.create(Alert.AlertType.ERROR, Constants.APPLICATION_NAME,
+			LanguageBundle.getString("in_Prefs_purchaseMethodNameRequired"), //$NON-NLS-1$
+			getDialogPane().getScene().getWindow()).showAndWait();
 	}
 
 	private String enteredName()

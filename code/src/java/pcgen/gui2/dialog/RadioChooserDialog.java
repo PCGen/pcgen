@@ -30,6 +30,7 @@ import pcgen.facade.core.ChooserFacade;
 import pcgen.facade.core.InfoFacade;
 import pcgen.facade.util.ListFacade;
 import pcgen.gui3.component.OKCloseButtonBar;
+import pcgen.gui3.dialog.MessageAlerts;
 import pcgen.system.LanguageBundle;
 import pcgen.util.Logging;
 
@@ -40,8 +41,6 @@ import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.Dialog;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleGroup;
@@ -52,10 +51,10 @@ import javafx.scene.text.Text;
 
 /**
  * The Class {@code RadioChooserDialog} provides a dialog with a variable
- * number of radio buttons to allow the user to make a single choice from a 
- * list. A ChooserFacade instance must be supplied, this defines the choices 
- * available, the text to be displayed on screen and the actions to be taken 
- * when the user confirms their choices. The chooser is generally displayed 
+ * number of radio buttons to allow the user to make a single choice from a
+ * list. A ChooserFacade instance must be supplied, this defines the choices
+ * available, the text to be displayed on screen and the actions to be taken
+ * when the user confirms their choices. The chooser is generally displayed
  * via a call to UIDelgate.showGeneralChooser.
  */
 public class RadioChooserDialog extends JDialog
@@ -67,8 +66,8 @@ public class RadioChooserDialog extends JDialog
 	private ToggleGroup toggleGroup;
 
 	/**
-	 * Create a new instance of RadioChooserDialog for selecting from the data 
-	 * supplied in the chooserFacade. 
+	 * Create a new instance of RadioChooserDialog for selecting from the data
+	 * supplied in the chooserFacade.
 	 * @param frame The window we are opening relative to.
 	 * @param chooser The definition of what should be displayed.
 	 */
@@ -194,11 +193,9 @@ public class RadioChooserDialog extends JDialog
 		}
 		if (chooser.isRequireCompleteSelection() && (chooser.getRemainingSelections().get() > 0))
 		{
-			Dialog<ButtonType> alert = new Alert(Alert.AlertType.INFORMATION);
-			alert.setTitle(chooser.getName());
-			alert.setContentText(LanguageBundle.getFormattedString("in_chooserRequireComplete",
-					chooser.getRemainingSelections().get()));
-			alert.showAndWait();
+			MessageAlerts.create(Alert.AlertType.INFORMATION, chooser.getName(),
+				LanguageBundle.getFormattedString("in_chooserRequireComplete",
+					chooser.getRemainingSelections().get())).showAndWait();
 			return;
 		}
 		chooser.commit();
@@ -214,8 +211,8 @@ public class RadioChooserDialog extends JDialog
 	}
 
 	/**
-	 * Returns the means by which the dialog was closed.   
-	 * @return the committed status, false for cancelled, true for OKed. 
+	 * Returns the means by which the dialog was closed.
+	 * @return the committed status, false for cancelled, true for OKed.
 	 */
 	public boolean isCommitted()
 	{
