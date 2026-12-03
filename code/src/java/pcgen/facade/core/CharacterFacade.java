@@ -566,6 +566,12 @@ public interface CharacterFacade extends CompanionFacade
     ReferenceFacade<String> getStatTotalTextRef();
 
 	/**
+	 * @return A reference to whether the purchased ability scores cost more points than
+	 *         the purchase method allows, while they can still be changed
+	 */
+    ReferenceFacade<Boolean> getStatPurchaseOverBudgetRef();
+
+	/**
 	 * @return A reference to the label text for the character's modifier total
 	 */
     ReferenceFacade<String> getModTotalLabelTextRef();
@@ -586,9 +592,9 @@ public interface CharacterFacade extends CompanionFacade
     void rollStats();
 
 	/**
-	 * @return true If the current stat generation method supports randomly rolling stats.
+	 * @return What the stat-generation button should do for the current method.
 	 */
-    boolean isStatRollEnabled();
+    StatGenerationAction getStatGenerationAction();
 
 	ReferenceFacade<Integer> getTotalHPRef();
 
@@ -602,6 +608,19 @@ public interface CharacterFacade extends CompanionFacade
 	 * @return A reference to the stat roll method for the character
 	 */
     ReferenceFacade<Integer> getRollMethodRef();
+
+	/**
+	 * @return A reference to what the stat generation button offers for this character;
+	 *         see {@link #refreshStatGenerationAction()}
+	 */
+    ReferenceFacade<StatGenerationAction> getStatGenerationActionRef();
+
+	/**
+	 * Recompute {@link #getStatGenerationActionRef()} from the current stat generation
+	 * settings, without changing the character: unlike {@link #refreshRollMethod()}, this
+	 * keeps the character's purchase budget and scores.
+	 */
+    void refreshStatGenerationAction();
 
 	/**
 	 * Notify that the roll method may have changed.

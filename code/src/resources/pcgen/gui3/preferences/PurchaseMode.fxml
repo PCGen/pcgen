@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  * Copyright 2026 Vest <Vest@users.noreply.github.com>
+  *
+  * This library is free software; you can redistribute it and/or
+  * modify it under the terms of the GNU Lesser General Public
+  * License as published by the Free Software Foundation; either
+  * version 2.1 of the License, or (at your option) any later version.
+  *
+  * This library is distributed in the hope that it will be useful,
+  * but WITHOUT ANY WARRANTY; without even the implied warranty of
+  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+  * Lesser General Public License for more details.
+  *
+  * You should have received a copy of the GNU Lesser General Public
+  * License along with this library; if not, write to the Free Software
+  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+  -->
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.Scene?>
+
+<Scene xmlns="http://javafx.com/javafx"
+       xmlns:fx="http://javafx.com/fxml/1"
+       fx:controller="pcgen.gui3.preferences.PurchaseModeController">
+    <VBox fx:id="root"
+          styleClass="character-stats, purchase-mode"
+          minWidth="640.0"
+          minHeight="360.0">
+
+        <HBox styleClass="pm-content-row" VBox.vgrow="ALWAYS">
+            <TableView fx:id="costTable" HBox.hgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="scoreColumn" text="%in_Prefs_abScore"/>
+                    <TableColumn fx:id="costColumn" text="%in_Prefs_cost"/>
+                </columns>
+            </TableView>
+
+            <VBox styleClass="pm-right-column" minWidth="240.0">
+                <VBox styleClass="pm-field-group">
+                    <Label text="%in_Prefs_purchMin"/>
+                    <Spinner fx:id="minSpinner" maxWidth="Infinity"/>
+                    <Label text="%in_Prefs_purchMax"/>
+                    <Spinner fx:id="maxSpinner" maxWidth="Infinity"/>
+                </VBox>
+
+                <VBox styleClass="method-card">
+                    <Label text="%in_Prefs_savedMethods"/>
+                    <ComboBox fx:id="methodCombo" maxWidth="Infinity"/>
+                    <Label text="%in_Prefs_points"/>
+                    <TextField fx:id="pointsField" editable="false"/>
+                    <HBox styleClass="pm-button-row">
+                        <Button onAction="#onNew" text="%in_Prefs_new"/>
+                        <Button fx:id="removeButton" onAction="#onRemove" text="%in_Prefs_remove"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+        </HBox>
+
+        <Label fx:id="statusLabel" styleClass="pm-status"/>
+
+        <VBox fx:id="buttonBarContainer" styleClass="pm-dialog-buttons"/>
+    </VBox>
+</Scene>

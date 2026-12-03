@@ -96,7 +96,7 @@ public final class GameReferenceContext extends AbstractReferenceContext
 	@Override
 	public <T extends Loadable> boolean hasManufacturer(ClassIdentity<T> cl)
 	{
-		return false;
+		return mapByPers.containsKey(cl.getPersistentFormat());
 	}
 
 	@Override

@@ -4,12 +4,12 @@
  * the terms of the GNU Lesser General Public License as published by the Free
  * Software Foundation; either version 2.1 of the License, or (at your option)
  * any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful, but WITHOUT
  * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
  * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
  * details.
- * 
+ *
  * You should have received a copy of the GNU Lesser General Public License
  * along with this library; if not, write to the Free Software Foundation, Inc.,
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA
@@ -38,22 +38,22 @@ public class AgeSet implements BonusContainer, Loadable
 	 * The (lazily instantiated) list of bonuses in this AgeSet.
 	 */
 	private List<BonusObj> bonuses = null;
-	
+
 	/**
 	 * The (lazily instantiated) list of kits in this AgeSet.
 	 */
 	private List<TransitionChoice<Kit>> kits = null;
-	
+
 	/**
 	 * The name of this AgeSet.
 	 */
 	private String name;
-	
+
 	/**
 	 * The AgeSet Index of this AgeSet.
 	 */
 	private int index;
-	
+
 	/**
 	 * The source URI of this AgeSet.
 	 */
@@ -61,7 +61,7 @@ public class AgeSet implements BonusContainer, Loadable
 
 	/**
 	 * Returns true if this AgeSet has BONUS objects.
-	 * 
+	 *
 	 * @return true if this AgeSet has BONUS objects; false otherwise
 	 */
 	public boolean hasBonuses()
@@ -71,7 +71,7 @@ public class AgeSet implements BonusContainer, Loadable
 
 	/**
 	 * Returns the AgeSet Index of this AgeSet.
-	 * 
+	 *
 	 * @return the AgeSet Index of this AgeSet
 	 */
 	public int getIndex()
@@ -81,7 +81,7 @@ public class AgeSet implements BonusContainer, Loadable
 
 	/**
 	 * Sets the AgeSet Index on this AgeSet.
-	 * 
+	 *
 	 * @param ageSetIndex
 	 *            The AgeSet Index to be placed on this AgeSet.
 	 */
@@ -93,7 +93,7 @@ public class AgeSet implements BonusContainer, Loadable
 	/**
 	 * Gets the List of Bonus objects on this AgeSet. Will not return null (returns empty
 	 * list for no Bonuses).
-	 * 
+	 *
 	 * @return The List of Bonus objects on this AgeSet
 	 */
 	public List<BonusObj> getBonuses()
@@ -107,7 +107,7 @@ public class AgeSet implements BonusContainer, Loadable
 
 	/**
 	 * Adds the given Bonus to the list of Bonus objects on this AgeSet.
-	 * 
+	 *
 	 * @param bon
 	 *            The Bonus to be added to the list of Bonus objects on this AgeSet
 	 */
@@ -123,7 +123,7 @@ public class AgeSet implements BonusContainer, Loadable
 	/**
 	 * Gets the List of Kit objects on this AgeSet. Will not return null (returns empty
 	 * list for no Kits).
-	 * 
+	 *
 	 * @return The List of Kit objects on this AgeSet
 	 */
 	public List<TransitionChoice<Kit>> getKits()
@@ -137,7 +137,7 @@ public class AgeSet implements BonusContainer, Loadable
 
 	/**
 	 * Adds the given Kit to the list of Kit objects on this AgeSet.
-	 * 
+	 *
 	 * @param tc
 	 *            The Kit to be added to the list of Kit objects on this AgeSet
 	 */
@@ -194,17 +194,9 @@ public class AgeSet implements BonusContainer, Loadable
 		{
 			return Collections.emptyList();
 		}
-		List<BonusObj> aList = new ArrayList<>();
-
-		for (BonusObj bo : bonuses)
-		{
-			if (pc.isApplied(bo))
-			{
-				aList.add(bo);
-			}
-		}
-
-		return aList;
+		return bonuses.stream()
+			.filter(pc::isApplied)
+			.toList();
 	}
 	/*
 	 * End items implementing BonusContainer interface

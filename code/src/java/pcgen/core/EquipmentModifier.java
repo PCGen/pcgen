@@ -65,6 +65,8 @@ public final class EquipmentModifier extends PObject
 	{
 		final List<BonusObj> aList = new ArrayList<>();
 
+		// Mark each bonus applied right after its own check: a later bonus's
+		// prerequisites may depend on the earlier ones being applied.
 		for (BonusObj bonus : getBonusList(caller))
 		{
 			if (PrereqHandler.passesAll(bonus, caller, aPC))

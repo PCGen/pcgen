@@ -62,7 +62,12 @@ Do not clean, rename, or rebuild a checkout while its application is running:
   on the EDT; observable FX rows update back on FX. Run archive I/O on workers.
 - Use `PanelFromResource` for standalone FXML stages and `JFXPanelFromResource` for Swing embedding.
   Never move an embedded scene onto a standalone stage; this corrupts its peer on macOS HiDPI.
-  Reuse `ConvertedJavaFXPanel` for embedded preference forms.
+  Reuse `ConvertedJavaFXPanel` for embedded preference forms. Reusable forms carry no OK/Cancel;
+  their host dialog supplies the buttons and calls `apply()`.
+- On macOS the FX thread is the AppKit thread: FX handlers that dispose or otherwise drive Swing
+  windows must hand that work to the EDT, or `dispose()` deadlocks.
+- FXML `styleClass` lists are comma-separated; a space-separated value becomes one unmatched class.
+  `ButtonBar` ignores its own padding when sizing, so pad its container instead.
 - JavaFX modality does not disable Swing windows. Source selection and installation share an
   EDT-owned launch flag and must restore their disabled Swing owner even if initialization fails.
 - Give nested dialogs an FX owner. `DialogPane` buttons dismiss the dialog unless their action is
@@ -111,7 +116,11 @@ Do not clean, rename, or rebuild a checkout while its application is running:
 ## Testing
 
 - Use the source sets above. Jupiter and Vintage coexist; reuse existing TestFX/Monocle setup.
-  Tests of the real Swing/FX bridge need an AWT display and must skip headless runs.
+  Gradle and CI run headless only; there is no GUI runner. Tests of the real Swing/FX bridge
+  need an AWT display, so they skip headless and are run from the IDE only:
+  `SinglePrefDialogTest`, `ConvertedJavaFXPanelTest`, and
+  `LocationPanelTest.locationForm_should_fillTheViewportWhenResized`. Cover behavior with
+  headless tests where possible; add display-only tests only for what cannot run headless.
 - `ApplicationExtension` does not run test methods on FX. Use statically imported `asyncFx` helpers
   for UI work and keep cold domain initialization outside tightly timed FX callbacks.
 - Show WebViews in a window for layout measurements. Wait for load completion and the expected

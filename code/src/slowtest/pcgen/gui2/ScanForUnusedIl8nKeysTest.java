@@ -175,11 +175,11 @@ class ScanForUnusedIl8nKeysTest
 	}
 
 	/**
-	 * Creates a file "unused.properties" containing all key from a language bundle that are used neither in *.java,
-	 * nor in *.fxml or *.ftl files.
+	 * Creates a file "cleaned.properties" containing all keys from a language bundle that are used either in *.java,
+	 * *.fxml or *.ftl files.
 	 * Adds an empty line at the end of file.
 	 * @param inputPropsFile a input file containing all language bundle properties
-	 * @param cleanPropsFile an output file "unused.properties" with the final result
+	 * @param cleanPropsFile an output file "cleaned.properties" with the final result
 	 * @param unusedKeys a set of unused keys that are used for scanning within {@code inputPropsFile}
 	 * @throws IOException if the reading or writing throws an exception
 	 */
@@ -199,11 +199,11 @@ class ScanForUnusedIl8nKeysTest
 	}
 
 	/**
-	 * Creates a file "cleaned.properties" containing all key from a language bundle that are used either in *.java,
-	 * *.fxml or *.ftl files. The code also replaces two continuous empty lines with one.
+	 * Creates a file "unused.properties" containing all keys from a language bundle that are used neither in *.java,
+	 * nor in *.fxml or *.ftl files. The code also replaces two continuous empty lines with one.
 	 * Adds an empty line at the end of file.
 	 * @param inputPropsFile a input file containing all language bundle properties
-	 * @param unusedPropsFile an output file "cleaned.properties" with the final result
+	 * @param unusedPropsFile an output file "unused.properties" with the final result
 	 * @param unusedKeys a set of unused keys that are used for scanning within {@code inputPropsFile}
 	 * @throws IOException if the reading or writing throws an exception
 	 */

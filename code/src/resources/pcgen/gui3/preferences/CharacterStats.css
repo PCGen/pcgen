@@ -1,0 +1,110 @@
+/*
+ * Copyright 2026 Vest <Vest@users.noreply.github.com>
+ *
+ * This library is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 2.1 of the License, or (at your option) any later version.
+ *
+ * This library is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public
+ * License along with this library; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+ */
+
+.character-stats {
+    -fx-padding: 12 16 12 16;
+    -fx-spacing: 8;
+    -fx-min-width: 400;
+}
+
+.character-stats .section-heading {
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 4 0;
+}
+
+.character-stats .method-card {
+    -fx-padding: 9 12 9 12;
+    -fx-spacing: 4;
+    -fx-background-color: white;
+    -fx-background-radius: 6;
+    -fx-border-color: #d3d8dc;
+    -fx-border-radius: 6;
+}
+
+/* Purchase Mode Configuration dialog: spacing/padding moved here from FXML. */
+.purchase-mode {
+    -fx-padding: 12 12 12 12;
+    -fx-spacing: 10;
+}
+
+.purchase-mode .pm-content-row {
+    -fx-spacing: 12;
+}
+
+.purchase-mode .pm-right-column {
+    -fx-spacing: 10;
+    /* No right padding: the column's right edge lines up with the OK button. */
+    -fx-padding: 0 0 3 0;
+}
+
+.purchase-mode .pm-field-group {
+    -fx-spacing: 4;
+    -fx-padding: 0 0 2 0;
+}
+
+.purchase-mode .pm-button-row {
+    -fx-spacing: 6;
+}
+
+.character-stats .method-card.selected {
+    -fx-background-color: #f3fbff;
+    -fx-border-color: #4b9bbc;
+}
+
+.character-stats .method-card.selected .option-choice {
+    -fx-font-weight: bold;
+}
+
+.character-stats .option-choice {
+    -fx-padding: 1 0 1 0;
+}
+
+.character-stats .option-detail {
+    -fx-padding: 3 0 0 26;
+}
+
+.character-stats .option-detail .combo-box,
+.character-stats .option-detail .button {
+    -fx-min-width: 260;
+    -fx-max-width: 420;
+}
+
+.character-stats .option-detail .button {
+    -fx-padding: 6 14 6 14;
+}
+
+/* OK/Cancel(/Reset) bars: separate them from the content above (on the container,
+   because ButtonBar's preferred height ignores its own padding) and give their
+   buttons the same padding as the other dialog buttons. */
+.purchase-mode .pm-dialog-buttons {
+    -fx-padding: 8 0 0 0;
+}
+
+.character-stats .button-bar .button {
+    -fx-padding: 6 14 6 14;
+}
+
+.purchase-mode .pm-status {
+    -fx-padding: 2 2 0 2;
+}
+
+/* New Purchase Method dialog: the DialogPane supplies the padding and buttons. */
+.new-purchase-method .npm-form {
+    -fx-hgap: 12;
+    -fx-vgap: 8;
+}

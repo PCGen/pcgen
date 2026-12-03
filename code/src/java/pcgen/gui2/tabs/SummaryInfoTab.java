@@ -29,7 +29,9 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
+import java.awt.Window;
 import java.awt.event.ActionEvent;
+import java.awt.event.MouseEvent;
 import java.text.NumberFormat;
 import java.util.Arrays;
 import java.util.Collection;
@@ -57,6 +59,8 @@ import javax.swing.LayoutFocusTraversalPolicy;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
+import javax.swing.ToolTipManager;
+import javax.swing.UIManager;
 import javax.swing.border.Border;
 import javax.swing.border.TitledBorder;
 import javax.swing.event.HyperlinkEvent;
@@ -74,6 +78,7 @@ import pcgen.facade.core.CharacterLevelFacade;
 import pcgen.facade.core.CharacterLevelsFacade;
 import pcgen.facade.core.DataSetFacade;
 import pcgen.facade.core.InfoFacade;
+import pcgen.facade.core.StatGenerationAction;
 import pcgen.facade.core.TodoFacade;
 import pcgen.facade.util.ReferenceFacade;
 import pcgen.facade.util.event.ListEvent;
@@ -83,9 +88,8 @@ import pcgen.facade.util.event.ReferenceListener;
 import pcgen.gui2.UIPropertyContext;
 import pcgen.gui2.dialog.CharacterHPDialog;
 import pcgen.gui2.dialog.KitSelectionDialog;
-import pcgen.gui3.namegen.RandomNameDialog;
 import pcgen.gui2.dialog.SinglePrefDialog;
-import pcgen.gui2.prefs.CharacterStatsPanel;
+import pcgen.gui3.namegen.RandomNameDialog;
 import pcgen.gui2.tabs.models.CharacterComboBoxModel;
 import pcgen.gui2.tabs.models.DeferredCharacterComboBoxModel;
 import pcgen.gui2.tabs.models.FormattedFieldHandler;
@@ -103,7 +107,10 @@ import pcgen.gui2.util.SignIcon.Sign;
 import pcgen.gui2.util.SimpleTextIcon;
 import pcgen.gui3.JFXPanelFromResource;
 import pcgen.gui3.SimpleHtmlPanelController;
+import pcgen.gui3.preferences.CharacterStatsController;
+import pcgen.gui3.preferences.ConvertedJavaFXPanel;
 import pcgen.gui3.utilty.ColorUtilty;
+import pcgen.system.CharacterManager;
 import pcgen.system.LanguageBundle;
 import pcgen.util.enumeration.Tab;
 
@@ -195,7 +202,17 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 		this.classComboBox = new JComboBox<>();
 		this.tabLabelField = new JTextField();
 		this.ageField = new JFormattedTextField(NumberFormat.getIntegerInstance());
-		this.generateRollsButton = new JButton();
+		// Report the tooltip even while disabled, so the user learns why Roll is
+		// inert in non-rolled stat-generation methods (Swing hides tooltips on
+		// disabled components by default).
+		this.generateRollsButton = new JButton()
+		{
+			@Override
+			public String getToolTipText(MouseEvent event)
+			{
+				return getToolTipText();
+			}
+		};
 		this.rollMethodButton = new JButton();
 		this.createMonsterButton = new JButton();
 		this.addLevelsButton = new JButton();
@@ -708,6 +725,10 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 
 		random.setAction(models.get(RandomNameAction.class));
 		generateRollsButton.setAction(models.get(GenerateRollsAction.class));
+		// Set the tooltip after setAction, which would otherwise clear it: the action
+		// defines no SHORT_DESCRIPTION. Registering keeps the tip showing while disabled.
+		generateRollsButton.setToolTipText(LanguageBundle.getString("in_sumGenerate_Rolls_Tip")); //$NON-NLS-1$
+		ToolTipManager.sharedInstance().registerComponent(generateRollsButton);
 		rollMethodButton.setAction(models.get(RollMethodAction.class));
 		createMonsterButton.setAction(models.get(CreateMonsterAction.class));
 		AddLevelsAction addLevelsAction = models.get(AddLevelsAction.class);
@@ -732,6 +753,7 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 		private final LabelHandler statTotalHandler;
 		private final LabelHandler modTotalLabelHandler;
 		private final LabelHandler modTotalHandler;
+		private final OverBudgetHandler overBudgetHandler;
 		
 		/**
 		 * Field for Character Name
@@ -758,6 +780,8 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 			statTotalHandler = new LabelHandler(statTotal, character.getStatTotalTextRef());
 			modTotalLabelHandler = new LabelHandler(modTotalLabel, character.getModTotalLabelTextRef());
 			modTotalHandler = new LabelHandler(modTotal, character.getModTotalTextRef());
+			overBudgetHandler = new OverBudgetHandler(character.getStatPurchaseOverBudgetRef(),
+				statTotalLabel, statTotal);
 
 			//Manages the character name text field
 			charNameHandler = new TextFieldHandler(characterNameField, character.getNameRef())
@@ -853,6 +877,7 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 			statTotalHandler.install();
 			modTotalLabelHandler.install();
 			modTotalHandler.install();
+			overBudgetHandler.install();
 		}
 
 		void uninstall()
@@ -867,6 +892,7 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 			statTotalHandler.uninstall();
 			modTotalLabelHandler.uninstall();
 			modTotalHandler.uninstall();
+			overBudgetHandler.uninstall();
 		}
 	}
 
@@ -1181,8 +1207,8 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 		@Override
 		public void actionPerformed(ActionEvent e)
 		{
-			java.awt.Window owner = (e.getSource() instanceof java.awt.Component c)
-					? javax.swing.SwingUtilities.getWindowAncestor(c) : null;
+			Window owner = (e.getSource() instanceof Component c)
+					? SwingUtilities.getWindowAncestor(c) : null;
 			String gender =
 					character.getGenderRef().get()
 					!= null ? character.getGenderRef().get().toString() : ""; //$NON-NLS-1$
@@ -1204,8 +1230,8 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 	 * Handler for actions from the generate rolls button. Also defines the
 	 * appearance of the button.
 	 */
-	private static final class GenerateRollsAction extends AbstractAction
-			implements ListListener<CharacterLevelFacade>, ReferenceListener<Integer>
+	static final class GenerateRollsAction extends AbstractAction
+			implements ListListener<CharacterLevelFacade>, ReferenceListener<StatGenerationAction>
 	{
 
 		private final CharacterFacade character;
@@ -1213,7 +1239,6 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 		GenerateRollsAction(CharacterFacade character)
 		{
 			this.character = character;
-			putValue(NAME, LanguageBundle.getString("in_sumGenerate_Rolls")); //$NON-NLS-1$
 			update();
 		}
 
@@ -1223,11 +1248,15 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 		 */
 		void install()
 		{
+			// The stat method is shared by all characters and may have changed while
+			// this one was not displayed.
+			update();
+
 			// Listen to the total levels
 			character.getCharacterLevelsFacade().addListListener(this);
 
-			// Listen to the roll method
-			character.getRollMethodRef().addReferenceListener(this);
+			// Listen to what the shared stat settings allow for this character
+			character.getStatGenerationActionRef().addReferenceListener(this);
 		}
 
 		/**
@@ -1237,7 +1266,7 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 		void uninstall()
 		{
 			character.getCharacterLevelsFacade().removeListListener(this);
-			character.getRollMethodRef().removeReferenceListener(this);
+			character.getStatGenerationActionRef().removeReferenceListener(this);
 		}
 
 		@Override
@@ -1251,7 +1280,11 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 		 */
 		void update()
 		{
-			setEnabled(character.isStatRollEnabled());
+			StatGenerationAction action = character.getStatGenerationAction();
+			setEnabled(action != StatGenerationAction.DISABLED);
+			putValue(NAME, LanguageBundle.getString(action == StatGenerationAction.SET
+				? "in_sumGenerate_Set" //$NON-NLS-1$
+				: "in_sumGenerate_Rolls")); //$NON-NLS-1$
 		}
 
 		@Override
@@ -1273,7 +1306,7 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 		}
 
 		@Override
-		public void referenceChanged(ReferenceEvent<Integer> e)
+		public void referenceChanged(ReferenceEvent<StatGenerationAction> e)
 		{
 			update();
 		}
@@ -1293,25 +1326,32 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 	private static final class RollMethodAction extends AbstractAction
 	{
 
-		private final JFrame parent;
 		private final CharacterFacade character;
+		private final JFrame frame;
 
-		private RollMethodAction(CharacterFacade character, JFrame parent)
+		private RollMethodAction(CharacterFacade character, JFrame frame)
 		{
 			putValue(NAME, LanguageBundle.getString("in_sumRoll_Method")); //$NON-NLS-1$
 			putValue(SHORT_DESCRIPTION, LanguageBundle.getString("in_sumRoll_Method_Tip")); //$NON-NLS-1$
-			this.parent = parent;
 			this.character = character;
+			this.frame = frame;
 		}
 
 		@Override
 		public void actionPerformed(ActionEvent e)
 		{
-			CharacterStatsPanel charStatsPanel = new CharacterStatsPanel();
-			SinglePrefDialog prefsDialog = new SinglePrefDialog(parent, charStatsPanel);
-			prefsDialog.setLocationRelativeTo(parent);
-			prefsDialog.setVisible(true);
-			character.refreshRollMethod();
+			ConvertedJavaFXPanel<CharacterStatsController> statsPanel = new ConvertedJavaFXPanel<>(
+				CharacterStatsController.class, "CharacterStats.fxml", "in_Prefs_abilities");
+			SinglePrefDialog dialog = new SinglePrefDialog(frame, statsPanel);
+			dialog.setLocationRelativeTo(frame);
+			dialog.setVisible(true);
+			if (dialog.isOkPressed())
+			{
+				// Apply the new method to this character only: the others keep their
+				// budgets, but their buttons follow the shared setting.
+				character.refreshRollMethod();
+				CharacterManager.refreshStatGenerationActions();
+			}
 		}
 
 	}
@@ -1524,6 +1564,54 @@ public class SummaryInfoTab extends JPanel implements CharacterInfoTab, TodoHand
 			label.setText(e.getNewReference());
 		}
 
+	}
+
+	/**
+	 * Shows the purchase-mode stat total in the "not qualified" color, with the warning as
+	 * its tooltip, while the purchased scores cost more than the purchase method allows.
+	 */
+	private static final class OverBudgetHandler implements ReferenceListener<Boolean>
+	{
+		private final ReferenceFacade<Boolean> reference;
+		private final JLabel[] labels;
+
+		OverBudgetHandler(ReferenceFacade<Boolean> reference, JLabel... labels)
+		{
+			this.reference = reference;
+			this.labels = labels;
+		}
+
+		void install()
+		{
+			reference.addReferenceListener(this);
+			show(Boolean.TRUE.equals(reference.get()));
+		}
+
+		void uninstall()
+		{
+			reference.removeReferenceListener(this);
+			show(false);
+		}
+
+		@Override
+		public void referenceChanged(ReferenceEvent<Boolean> e)
+		{
+			show(Boolean.TRUE.equals(e.getNewReference()));
+		}
+
+		private void show(boolean overBudget)
+		{
+			// The labels are shared by all characters, so always restore the look-and-feel color.
+			Color color = overBudget
+				? ColorUtilty.colorToAWTColor(UIPropertyContext.getNotQualifiedColor())
+				: UIManager.getColor("Label.foreground"); //$NON-NLS-1$
+			String tip = overBudget ? LanguageBundle.getString("in_sumTodoStatsOverBudget") : null; //$NON-NLS-1$
+			for (JLabel label : labels)
+			{
+				label.setForeground(color);
+				label.setToolTipText(tip);
+			}
+		}
 	}
 
 	/**

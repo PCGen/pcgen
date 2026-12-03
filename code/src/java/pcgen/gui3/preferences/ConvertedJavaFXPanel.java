@@ -25,6 +25,7 @@ import pcgen.gui3.GuiAssertions;
 import pcgen.gui3.GuiUtility;
 import pcgen.gui3.JFXPanelFromResource;
 import pcgen.gui3.ResettableController;
+import pcgen.gui3.SwingHostAware;
 import pcgen.system.LanguageBundle;
 
 import javafx.application.Platform;
@@ -51,6 +52,13 @@ public final class ConvertedJavaFXPanel<T extends ResettableController> extends 
 		setLayout(new BorderLayout());
 		panel = new JFXPanelFromResource<>(klass, resource);
 		add(panel, BorderLayout.CENTER);
+		// Queued after the FXML load, so the controller exists when this runs.
+		Platform.runLater(() -> {
+			if (panel.getControllerFromJavaFXThread() instanceof SwingHostAware hostAware)
+			{
+				hostAware.setSwingHost(this);
+			}
+		});
 	}
 
 	@Override
