@@ -23,6 +23,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 
 import pcgen.system.ConfigurationSettings;
+import pcgen.system.LanguageBundle;
 import pcgen.util.Logging;
 
 import javafx.fxml.FXML;
@@ -153,9 +154,10 @@ public class OptionsPathDialogController
 		if (contents != null && contents.length > 0)
 		{
 			Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-			alert.setTitle("Directory Not Empty");
-			alert.setContentText("The folder " + dir.getAbsolutePath() + " is not empty.\n"
-					+ "All ini files in this directory may be overwritten. " + "Are you sure?");
+			alert.initOwner(optionsPathDialogScene.getWindow());
+			alert.setTitle(LanguageBundle.getString("in_optionsPathNotEmptyTitle")); //$NON-NLS-1$
+			alert.setContentText(LanguageBundle.getFormattedString("in_optionsPathNotEmpty", //$NON-NLS-1$
+				dir.getAbsolutePath()));
 			Optional<ButtonType> buttonType = alert.showAndWait();
 			if (buttonType.filter(type -> type == ButtonType.OK).isEmpty())
 			{

@@ -15,18 +15,23 @@
  * License along with this library; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
  */
-package pcgen.gui2;
+package pcgen.gui3.dialog;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.testfx.util.WaitForAsyncUtils.asyncFx;
 import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 
 import java.awt.Rectangle;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import javafx.application.Platform;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
@@ -35,34 +40,49 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.Start;
 
-/** Verifies the message popups that {@link PCGenFrame} shows for errors, warnings and information. */
+/** Verifies the shared message popups for errors, warnings and information. */
 @ExtendWith(ApplicationExtension.class)
-class PCGenFrameMessageAlertTest
+class MessageAlertsTest
 {
+	private Stage stage;
+
 	@Start
-	void start(Stage stage)
+	void start(Stage startStage)
 	{
-		// Only starts the FX toolkit; each test builds its own alert.
+		// An alert's owner must have a scene.
+		startStage.setScene(new Scene(new StackPane()));
+		stage = startStage;
 	}
 
 	@Test
-	void messageAlert_should_showOnlyTheMessageWithoutAGenericHeader() throws Exception
+	void create_should_showOnlyTheMessageWithoutAGenericHeader() throws Exception
 	{
-		Alert alert = asyncFx(() -> PCGenFrame.messageAlert(
-				Alert.AlertType.ERROR, "PCGen", "Cannot raise stat above 18", new Rectangle()))
+		Alert alert = asyncFx(() -> MessageAlerts.create(
+				Alert.AlertType.ERROR, "PCGen", "Cannot raise stat above 18"))
 				.get(15, TimeUnit.SECONDS);
 
 		assertEquals(Alert.AlertType.ERROR, alert.getAlertType());
 		assertEquals("PCGen", alert.getTitle());
 		assertNull(alert.getHeaderText(), "The default 'Error' header repeats nothing useful");
 		assertEquals("Cannot raise stat above 18", alert.getContentText());
+		assertEquals(List.of(ButtonType.OK), alert.getButtonTypes());
 	}
 
 	@Test
-	void messageAlert_should_centerOverThePcgenWindow() throws Exception
+	void create_should_belongToTheGivenWindow() throws Exception
+	{
+		Alert alert = asyncFx(() -> MessageAlerts.create(Alert.AlertType.WARNING, "PCGen", "Message", stage))
+				.get(15, TimeUnit.SECONDS);
+
+		assertSame(stage, alert.getOwner());
+		assertNull(alert.getHeaderText());
+	}
+
+	@Test
+	void centeredOver_should_centerOverTheSwingWindow() throws Exception
 	{
 		Rectangle owner = new Rectangle(100, 200, 800, 600);
-		Alert alert = asyncFx(() -> PCGenFrame.messageAlert(Alert.AlertType.WARNING, "PCGen", "Message", owner))
+		Alert alert = asyncFx(() -> MessageAlerts.centeredOver(Alert.AlertType.WARNING, "PCGen", "Message", owner))
 				.get(15, TimeUnit.SECONDS);
 		// Like PCGenFrame.showMessage: showAndWait blocks, so start it without waiting for it.
 		Platform.runLater(alert::showAndWait);
@@ -75,7 +95,7 @@ class PCGenFrameMessageAlertTest
 			return result;
 		}).get(15, TimeUnit.SECONDS);
 
-		assertEquals(owner.getCenterX(), center[0], 1.0, "Horizontally centered on the PCGen window");
-		assertEquals(owner.getCenterY(), center[1], 1.0, "Vertically centered on the PCGen window");
+		assertEquals(owner.getCenterX(), center[0], 1.0, "Horizontally centered on the Swing window");
+		assertEquals(owner.getCenterY(), center[1], 1.0, "Vertically centered on the Swing window");
 	}
 }

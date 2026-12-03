@@ -58,6 +58,7 @@ import pcgen.cdom.enumeration.ObjectKey;
 import pcgen.cdom.enumeration.StringKey;
 import pcgen.core.InstallableCampaign;
 import pcgen.core.utils.CoreUtility;
+import pcgen.gui3.dialog.MessageAlerts;
 import pcgen.gui3.sources.SourceInfoRenderer;
 import pcgen.persistence.PersistenceLayerException;
 import pcgen.persistence.install.DataPackageInstaller;
@@ -390,11 +391,7 @@ public final class DataInstallerDialog extends Dialog<Void>
 	/** Shows a localized result or error over the installer. */
 	private void showMessage(AlertType type, String message)
 	{
-		var alert = new Alert(type, message, ButtonType.OK);
-		alert.initOwner(getDialogPane().getScene().getWindow());
-		alert.setTitle(getTitle());
-		alert.setHeaderText(null);
-		alert.showAndWait();
+		MessageAlerts.create(type, getTitle(), message, getDialogPane().getScene().getWindow()).showAndWait();
 	}
 
 	/** Replaces the native chooser for an embedded workflow or a headless test. */

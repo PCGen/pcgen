@@ -28,8 +28,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-import javax.swing.JCheckBox;
-
 import pcgen.cdom.base.Constants;
 import pcgen.core.Globals;
 import pcgen.core.SettingsHandler;
@@ -40,6 +38,7 @@ import pcgen.gui3.GuiUtility;
 import pcgen.io.ExportUtilities;
 import pcgen.system.BatchExporter;
 import pcgen.system.CharacterManager;
+import pcgen.system.LanguageBundle;
 import pcgen.system.PCGenSettings;
 import pcgen.system.PropertyContext;
 import pcgen.util.Logging;
@@ -120,14 +119,13 @@ public class ExportDialogController
 	private static void doExportEntireParty(String sheetFilterPath, URI template, boolean isPDF)
 	{
 		File path = new File(PCGenSettings.getPcgDir());
-		String name = "Entire Party";
 		FileChooser fileChooser = new FileChooser();
 		String extension = ExportUtilities.getOutputExtension(template.toString(), isPDF);
 		FileChooser.ExtensionFilter fileFilter = ExportUtilities.getExtensionFilter(isPDF, extension);
 		fileChooser.getExtensionFilters().add(fileFilter);
 		fileChooser.setSelectedExtensionFilter(fileFilter);
 		fileChooser.setInitialDirectory(path);
-		fileChooser.setTitle("Export " + name);
+		fileChooser.setTitle(LanguageBundle.getString("in_exportPartyTitle")); //$NON-NLS-1$
 		fileChooser.setInitialDirectory(ExportUtilities.getExportDialogBaseDir(isPDF));
 		File outFile = fileChooser.showSaveDialog(null);
 		if (outFile == null)
@@ -159,8 +157,6 @@ public class ExportDialogController
 
 	private static boolean promptUserToOpenFile(File file)
 	{
-		JCheckBox checkbox = new JCheckBox();
-		checkbox.setText("Always perform this action");
 		PropertyContext context = UIPropertyContext.getInstance();
 		String value = context.getProperty(UIPropertyContext.ALWAYS_OPEN_EXPORT_FILE);
 		boolean alwaysOpenFile = Boolean.parseBoolean(value);
@@ -170,7 +166,7 @@ public class ExportDialogController
 			return true;
 		}
 		Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-		alert.setContentText("Do you want to open " + file.getName() + '?');
+		alert.setContentText(LanguageBundle.getFormattedString("in_exportOpenPrompt", file.getName())); //$NON-NLS-1$
 		Optional<ButtonType> result = alert.showAndWait();
 		return shouldOpenFile(result);
 	}
@@ -210,27 +206,27 @@ public class ExportDialogController
 			}
 			catch (IOException ex)
 			{
-				String message = "Failed to open " + file.getName();
 				GuiUtility.runOnJavaFXThreadNow(() -> {
-					Alert error = new Alert(Alert.AlertType.ERROR);
-					error.setTitle("Cannot Open " + file.getName());
-					error.setContentText(message);
-					error.show();
+					MessageAlerts.create(Alert.AlertType.ERROR, cannotOpenTitle(file),
+						LanguageBundle.getFormattedString("in_exportFailedToOpen", file.getName())).show(); //$NON-NLS-1$
 					return null;
 				});
-				Logging.errorPrint(message, ex);
+				Logging.errorPrint("Failed to open " + file.getName(), ex); //$NON-NLS-1$
 			}
 		}).start();
+	}
+
+	private static String cannotOpenTitle(File file)
+	{
+		return LanguageBundle.getFormattedString("in_exportCannotOpenTitle", file.getName()); //$NON-NLS-1$
 	}
 
 	private static void doOpenFile(File file)
 	{
 		if (!Desktop.isDesktopSupported() || !Desktop.getDesktop().isSupported(Desktop.Action.OPEN))
 		{
-			Alert error = new Alert(Alert.AlertType.ERROR);
-			error.setTitle("Cannot Open " + file.getName());
-			error.setContentText("Operating System does not support this operation");
-			error.show();
+			MessageAlerts.create(Alert.AlertType.ERROR, cannotOpenTitle(file),
+				LanguageBundle.getString("in_exportOpenNotSupported")).show(); //$NON-NLS-1$
 			return;
 		}
 		openFileInBackground(file, Desktop.getDesktop()::open);
@@ -269,7 +265,7 @@ public class ExportDialogController
 			name = character.getNameRef().get();
 		}
 		fileChooser.setInitialDirectory(path);
-		fileChooser.setTitle("Export " + name);
+		fileChooser.setTitle(LanguageBundle.getFormattedString("in_exportCharacterTitle", name)); //$NON-NLS-1$
 		File outFile = fileChooser.showSaveDialog(null);
 		if (outFile == null)
 		{
@@ -282,10 +278,7 @@ public class ExportDialogController
 			result = BatchExporter.exportCharacterToPDF(character, outFile, templateAsFile);
 			if (!result)
 			{
-				Alert alert = new Alert(Alert.AlertType.ERROR);
-				alert.setTitle(Constants.APPLICATION_NAME);
-				alert.setContentText("The character export failed. Please see the log for details.");
-				alert.show();
+				showExportFailed();
 				return;
 			}
 			Globals.executePostExportCommandPDF(outFile.getAbsolutePath());
@@ -295,10 +288,7 @@ public class ExportDialogController
 			boolean result = BatchExporter.exportCharacterToNonPDF(character, outFile, templateAsFile);
 			if (!result)
 			{
-				Alert alert = new Alert(Alert.AlertType.ERROR);
-				alert.setTitle(Constants.APPLICATION_NAME);
-				alert.setContentText("The character export failed. Please see the log for details.");
-				alert.show();
+				showExportFailed();
 				return;
 			}
 			Globals.executePostExportCommandStandard(outFile.getAbsolutePath());
@@ -307,6 +297,13 @@ public class ExportDialogController
 		{
 			doOpenFile(outFile);
 		}
+	}
+
+	private void showExportFailed()
+	{
+		MessageAlerts.create(Alert.AlertType.ERROR, Constants.APPLICATION_NAME,
+			LanguageBundle.getString("in_exportFailed"), //$NON-NLS-1$
+			doExport.getScene().getWindow()).show();
 	}
 
 

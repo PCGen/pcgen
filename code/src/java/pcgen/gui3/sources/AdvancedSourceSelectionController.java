@@ -76,6 +76,7 @@ import pcgen.core.campaign.CampaignDependencyOrder;
 import pcgen.core.GameMode;
 import pcgen.gui2.UIPropertyContext;
 import pcgen.gui2.tools.Icons;
+import pcgen.gui3.dialog.MessageAlerts;
 import pcgen.system.FacadeFactory;
 import pcgen.system.LanguageBundle;
 
@@ -576,11 +577,8 @@ public class AdvancedSourceSelectionController implements AutoCloseable
 	 */
 	private void reportSaveRefused(String message)
 	{
-		var alert = new Alert(Alert.AlertType.WARNING, message);
-		alert.setTitle(LanguageBundle.getString(SAVE_TITLE));
-		alert.setHeaderText(null);
-		alert.initOwner(ownerWindow());
-		alert.showAndWait();
+		MessageAlerts.create(Alert.AlertType.WARNING, LanguageBundle.getString(SAVE_TITLE), message, ownerWindow())
+			.showAndWait();
 	}
 
 	/**

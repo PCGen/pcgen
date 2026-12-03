@@ -337,10 +337,8 @@ public class PrintPreviewController
 		printButton.setDisable(false);
 		if (outcome.errorMessage() != null)
 		{
-			Alert alert = new Alert(Alert.AlertType.ERROR);
-			alert.setTitle(Constants.APPLICATION_NAME);
-			alert.setContentText(outcome.errorMessage());
-			alert.show();
+			MessageAlerts.create(Alert.AlertType.ERROR, Constants.APPLICATION_NAME, outcome.errorMessage(),
+				printButton.getScene().getWindow()).show();
 		}
 	}
 
