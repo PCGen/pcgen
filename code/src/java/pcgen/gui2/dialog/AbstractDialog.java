@@ -1,16 +1,16 @@
 /*
  * Copyright 2012 Vincent Lhote
- * 
+ *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
  * License as published by the Free Software Foundation; either
  * version 2.1 of the License, or (at your option) any later version.
- * 
+ *
  * This library is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU Lesser General Public
  * License along with this library; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
@@ -22,6 +22,7 @@ import java.awt.Frame;
 
 import javax.swing.JComponent;
 import javax.swing.JDialog;
+import javax.swing.SwingUtilities;
 
 import pcgen.gui3.GuiUtility;
 import pcgen.gui3.component.OKCloseButtonBar;
@@ -37,6 +38,9 @@ public abstract class AbstractDialog extends JDialog
 {
 	protected static final int GAP = 12;
 
+	/** Set once OK or Close has started closing the dialog; only touched on the JavaFX thread. */
+	private boolean closing;
+
 	protected AbstractDialog(Frame owner, String title, boolean modal)
 	{
 		super(owner, title, modal);
@@ -47,7 +51,7 @@ public abstract class AbstractDialog extends JDialog
 	{
 		OKCloseButtonBar buttonBar = new OKCloseButtonBar(
 				evt -> okButtonActionPerformed(),
-				evt -> dispose()
+				evt -> closeFromFxThread()
 		);
 		buttonBar.getOkButton().setText(LanguageBundle.getString(getOkKey()));
 
@@ -77,12 +81,33 @@ public abstract class AbstractDialog extends JDialog
 	}
 
 	/**
-	 * Defaults to calling apply and closing.
+	 * Applies on the JavaFX thread, where the buttons and the panels' JavaFX controls live,
+	 * then closes the dialog.
 	 */
 	private void okButtonActionPerformed()
 	{
+		if (closing)
+		{
+			return;
+		}
 		applyButtonActionPerformed();
-		dispose();
+		closeFromFxThread();
+	}
+
+	/**
+	 * Closes the dialog once, from a JavaFX button. On macOS the JavaFX thread is the AppKit
+	 * thread, and {@code dispose()} waits for the EDT, which may itself be waiting for AppKit
+	 * (for example while moving focus back from a JavaFX popup); disposing here would
+	 * deadlock. The EDT disposes the dialog instead, and a click queued behind it is ignored.
+	 */
+	private void closeFromFxThread()
+	{
+		if (closing)
+		{
+			return;
+		}
+		closing = true;
+		SwingUtilities.invokeLater(this::dispose);
 	}
 
 	/**
