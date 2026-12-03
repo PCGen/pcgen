@@ -262,7 +262,7 @@ public final class Main
 					OptionsPathDialogController.class,
 					"OptionsPathDialog.fxml"
 			);
-			panel.showAndBlock("Directory for options.ini location");
+			panel.showAndBlock(LanguageBundle.getString("in_optionsPathTitle")); //$NON-NLS-1$
 		}
 		PropertyContextFactory.setDefaultFactory(commandLineArguments.getSettingsDir().map(File::getPath).orElse(null));
 
