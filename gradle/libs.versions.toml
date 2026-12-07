@@ -28,9 +28,9 @@ junit-bom = "6.1.3"
 
 # Plugins
 spotbugs-plugin = "6.5.15"
-download = "5.7.0"
+undercouch-download = "5.7.0"
 task-tree = "4.0.2"
-jlink = "4.2.0"
+beryx-jlink = "4.2.0"
 
 [libraries]
 spring-bom = { module = "org.springframework:spring-framework-bom", version.ref = "spring-bom" }
@@ -74,6 +74,6 @@ xmlunit = ["xmlunit-matchers", "xmlunit-core"]
 
 [plugins]
 spotbugs = { id = "com.github.spotbugs", version.ref = "spotbugs-plugin" }
-download = { id = "de.undercouch.download", version.ref = "download" }
+undercouch-download = { id = "de.undercouch.download", version.ref = "undercouch-download" }
 task-tree = { id = "com.dorongold.task-tree", version.ref = "task-tree" }
-jlink = { id = "org.beryx.jlink", version.ref = "jlink" }
+beryx-jlink = { id = "org.beryx.jlink", version.ref = "beryx-jlink" }
