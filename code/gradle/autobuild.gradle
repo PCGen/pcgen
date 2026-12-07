@@ -5,7 +5,7 @@
  *
  * Usage: ./gradlew deployAutobuild
  *
- * Note: buildTimestamp is defined in distribution.gradle (applied first).
+ * Note: buildClock is defined in distribution.gradle (applied first).
  */
 ext {
     if (System.env.BUILD_NUMBER) {
@@ -31,8 +31,14 @@ tasks.register("copySite", Copy) {
     outputs.upToDateWhen { false }
     from layout.projectDirectory.dir("code/gradle/site")
     into destAutobuildDir
-    expand(copyright: Calendar.instance.get(Calendar.YEAR), version: version, timestamp: buildTimestamp,
-        simpleVersion: version.replaceAll('-SNAPSHOT', '').replaceAll(/\./, ''))
+    def clock = buildClock
+    usesService(clock)
+    def siteVersion = version.toString()
+    def simpleVersion = siteVersion.replaceAll('-SNAPSHOT', '').replaceAll(/\./, '')
+    eachFile {
+        def now = clock.get().timestamp
+        it.expand(copyright: now.year, version: siteVersion, timestamp: now, simpleVersion: simpleVersion)
+    }
 }
 
 tasks.register("copyInstaller", Copy) {

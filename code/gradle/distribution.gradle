@@ -1,5 +1,8 @@
 import java.time.LocalDateTime
 
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
+
 /*
  * PCGen distributable generation tasks. This file specifies the
  * archives included in the PCGen autobuild and PCGen releases. It
@@ -7,18 +10,29 @@ import java.time.LocalDateTime
  *
  * Usage: ./gradlew builddist
  */
+/**
+ * Supplies one timestamp per build execution. Reading the clock while configuring
+ * would freeze the time into the configuration cache and stamp later builds with it.
+ */
+abstract class BuildClock implements BuildService<BuildServiceParameters.None> {
+    final LocalDateTime timestamp = LocalDateTime.now(Clock.systemUTC())
+}
+
 ext {
     zipRootFolder = "pcgen"
 
-    buildTimestamp = LocalDateTime.now(Clock.systemUTC())
+    buildClock = gradle.sharedServices.registerIfAbsent('pcgenBuildClock', BuildClock) {}
 
     autobuildSpec = copySpec{}
 
     if (System.env.BUILD_NUMBER) {
+        def clock = buildClock
+        def buildNumber = System.env.BUILD_NUMBER
+        def buildVersion = version.toString()
         autobuildSpec = copySpec {
             from('code/gradle/autobuild.template')
             rename('.+','autobuild.properties')
-            expand(buildnumber: System.env.BUILD_NUMBER, version: version, timestamp: buildTimestamp)
+            eachFile { it.expand(buildnumber: buildNumber, version: buildVersion, timestamp: clock.get().timestamp) }
         }
     }
 
@@ -141,6 +155,11 @@ tasks.register("libsZip", Zip) {
         with libsDistsImage
         with autobuildSpec
     }
+}
+
+// Every task that copies autobuildSpec reads the build clock.
+['installDist', 'distZip', 'distTar', 'dataZip', 'docsZip', 'programZip', 'libsZip'].each { taskName ->
+    tasks.named(taskName) { usesService(buildClock) }
 }
 
 tasks.register("buildDist") {
