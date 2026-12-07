@@ -1,16 +1,8 @@
 plugins {
-    id 'java-library'
+    id 'pcgen.java-library-conventions'
 }
 
-group = 'net.sourceforge.pcgen'
 description = 'PCGen formula library - generic expression parser and solver system'
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
-    }
-    modularity.inferModulePath = true
-}
 
 def generatedJjtreeDir = layout.buildDirectory.dir('generated/sources/jjtree')
 def generatedJavaccDir = layout.buildDirectory.dir('generated/sources/javacc')
@@ -29,12 +21,6 @@ dependencies {
     api project(':base')
 
     javacc libs.javacc
-
-    testImplementation platform(libs.junit.bom)
-    testImplementation libs.junit.jupiter.api
-    testImplementation libs.junit.jupiter.params
-    testRuntimeOnly libs.junit.jupiter.engine
-    testRuntimeOnly libs.junit.platform.launcher
 }
 
 // SimpleNode.java and Operator.java in code/src/java are hand-maintained; everything
@@ -82,15 +68,5 @@ def javacc = tasks.register('javacc', JavaExec) {
 
 // The generator tasks' outputs are source directories, so compileJava (and the
 // IDE import) depend on them without an explicit dependsOn.
-sourceSets {
-    main {
-        java { srcDirs = ['code/src/java', jjtree, javacc] }
-    }
-    test {
-        java { srcDirs = ['code/src/test'] }
-    }
-}
+sourceSets.main.java.srcDirs(jjtree, javacc)
 
-tasks.named('test') {
-    useJUnitPlatform()
-}

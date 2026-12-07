@@ -1,3 +1,8 @@
+pluginManagement {
+    // Convention plugins (pcgen.java-conventions, pcgen.java-library-conventions).
+    includeBuild 'build-logic'
+}
+
 rootProject.name = 'pcgen'
 
 dependencyResolutionManagement {

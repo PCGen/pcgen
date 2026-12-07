@@ -1,0 +1,2 @@
+// Convention plugins shared by the PCGen root project and its base/formula subprojects.
+rootProject.name = 'build-logic'

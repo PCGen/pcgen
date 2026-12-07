@@ -1,34 +1,5 @@
 plugins {
-    id 'java-library'
+    id 'pcgen.java-library-conventions'
 }
 
-group = 'net.sourceforge.pcgen'
 description = 'PCGen base library - stable value-semantic utilities'
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
-    }
-    modularity.inferModulePath = true
-}
-
-sourceSets {
-    main {
-        java { srcDirs = ['code/src/java'] }
-    }
-    test {
-        java { srcDirs = ['code/src/test'] }
-    }
-}
-
-dependencies {
-    testImplementation platform(libs.junit.bom)
-    testImplementation libs.junit.jupiter.api
-    testImplementation libs.junit.jupiter.params
-    testRuntimeOnly libs.junit.jupiter.engine
-    testRuntimeOnly libs.junit.platform.launcher
-}
-
-tasks.named('test') {
-    useJUnitPlatform()
-}

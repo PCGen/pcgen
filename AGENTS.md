@@ -16,7 +16,8 @@ Use Java 25 (Temurin) and `./gradlew`. Java and JavaFX versions are configured i
 | `code/src/test`, `code/src/itest`, `code/src/slowtest` | Unit, integration, and data/character tests |
 | `code/src/testcommon`, `code/src/testResources` | Shared test support and resources |
 | `code/gradle`, `code/standards` | Build tasks and static-analysis configuration |
-| `base`, `formula` | Separate builds used as module dependencies |
+| `base`, `formula` | Subprojects built as separate module jars |
+| `build-logic` | Groovy convention plugins shared by the root, `base` and `formula` |
 
 | Command | Purpose |
 |---|---|

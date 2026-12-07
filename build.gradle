@@ -24,6 +24,7 @@ import org.beryx.jlink.data.JdepsUsage
  * being used (should be through gradlew).
  */
 plugins {
+    id 'pcgen.java-conventions'                         // Shared Java settings (build-logic)
     id 'application'                                    // Creating application bundles
     id 'checkstyle'                                     // Checkstyle for Java, configured further below
     alias(libs.plugins.spotbugs)                        // Spotbugs for Java
@@ -37,9 +38,6 @@ plugins {
 jacoco {
     toolVersion = libs.versions.jacoco.get()
 }
-
-// Set the groupId as it helps with Maven
-group = 'net.sourceforge.pcgen'
 
 // Description of this project
 description = """PCGen"""
@@ -69,13 +67,6 @@ ext {
     // appVersion (further sanitised below) and release.gradle's release-notes
     // path so the two can't drift.
     plainVerNum = version.replaceAll('-SNAPSHOT', '')
-}
-
-// Configure Java, in particular the version to test/compile/run with
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(javaVersion)
-    }
 }
 
 // Replace Gradle's opaque toolchain error with an actionable message.
@@ -716,8 +707,8 @@ tasks.register("testCoverage", JacocoReport) {
 }
 
 // https://docs.gradle.org/current/userguide/performance.html#a_run_tests_in_parallel
-// Test parallelism is set in the `allprojects` block below so it applies
-// uniformly to root and subproject Test tasks.
+// Test parallelism is set by the pcgen.java-conventions plugin (build-logic) so it
+// applies uniformly to root and subproject Test tasks.
 
 tasks.named("test", Test) {
     exclude 'test/pcgen/testsupport/**'
@@ -815,30 +806,6 @@ tasks.register("inttest", Test) {
  'sfinttest', 'pfinttest', 'rsrdinttest', 'srdinttest', 'msrdinttest'].each { taskName ->
     tasks.named(taskName, Test) {
         inputs.files(pluginJars).withPropertyName('pluginJars').withNormalizer(ClasspathNormalizer)
-    }
-}
-
-allprojects {
-    tasks.withType(Javadoc).configureEach {
-        options.addBooleanOption('Xdoclint:none', true)
-    }
-
-    tasks.withType(Test).configureEach {
-        maxHeapSize = "1024m"
-        maxParallelForks = Runtime.runtime.availableProcessors().intdiv(2) ?: 1
-        enableAssertions = true
-        testLogging {
-            exceptionFormat = 'full'
-            events 'failed', 'skipped'
-        }
-    }
-
-    // https://youtrack.jetbrains.com/issue/KT-46165
-    tasks.withType(Jar).configureEach {
-        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    }
-    tasks.withType(JavaExec).configureEach {
-        maxHeapSize = "2048m"
     }
 }
 
