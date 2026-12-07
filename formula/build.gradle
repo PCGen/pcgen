@@ -15,15 +15,6 @@ java {
 def generatedJjtreeDir = layout.buildDirectory.dir('generated/sources/jjtree').get().asFile
 def generatedJavaccDir = layout.buildDirectory.dir('generated/sources/javacc').get().asFile
 
-sourceSets {
-    main {
-        java { srcDirs = ['code/src/java', generatedJjtreeDir, generatedJavaccDir] }
-    }
-    test {
-        java { srcDirs = ['code/src/test'] }
-    }
-}
-
 // JavaCC/JJTree tool classpath: a declaration-only scope plus a resolvable view of it.
 def javaccTool = configurations.dependencyScope('javacc')
 def javaccClasspath = configurations.resolvable('javaccClasspath') {
@@ -49,7 +40,7 @@ dependencies {
 // else in pcgen/base/formula/parse is generated at build time. JJTree produces the AST
 // classes, the visitor interfaces, and an annotated .jj grammar; JavaCC then turns the
 // .jj into the parser and token classes.
-tasks.register('jjtree', JavaExec) {
+def jjtree = tasks.register('jjtree', JavaExec) {
     def src = file('code/src/jjtree/pcgen/base/formula/parse/formula.jjt')
     def outDir = new File(generatedJjtreeDir, 'pcgen/base/formula/parse')
     inputs.file(src)
@@ -68,11 +59,11 @@ tasks.register('jjtree', JavaExec) {
     }
 }
 
-tasks.register('javacc', JavaExec) {
-    dependsOn 'jjtree'
+def javacc = tasks.register('javacc', JavaExec) {
     def jjFile = new File(generatedJjtreeDir, 'pcgen/base/formula/parse/formula.jj')
     def outDir = new File(generatedJavaccDir, 'pcgen/base/formula/parse')
-    inputs.file(jjFile)
+    // The annotated grammar is jjtree's output; consuming it wires the task order.
+    inputs.files(jjtree).withPropertyName('jjtreeOutput').withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir(generatedJavaccDir)
     classpath = files(javaccClasspath)
     mainClass = 'javacc'
@@ -83,8 +74,15 @@ tasks.register('javacc', JavaExec) {
     }
 }
 
-tasks.named('compileJava') {
-    dependsOn 'javacc'
+// The generator tasks' outputs are source directories, so compileJava (and the
+// IDE import) depend on them without an explicit dependsOn.
+sourceSets {
+    main {
+        java { srcDirs = ['code/src/java', jjtree, javacc] }
+    }
+    test {
+        java { srcDirs = ['code/src/test'] }
+    }
 }
 
 tasks.named('test') {

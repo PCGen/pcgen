@@ -45,6 +45,14 @@ ext {
             include 'vendordata/**'
             include 'homebrewdata/**'
             exclude 'data/zen_test'
+            // Supplied below straight from the fantasy masters, whether or not
+            // copyMasterSheets has made its in-place copies.
+            exclude masterSheetCopyPaths
+        }
+        masterSheetGenres.each { genre ->
+            into("outputsheets/d20/${genre}/htmlxml") {
+                from('outputsheets/d20/fantasy/htmlxml') { include masterSheetNames }
+            }
         }
     }
 
@@ -58,7 +66,11 @@ ext {
         from('.') {
             include 'pcgen_low_mem.bat'
             include 'plugins/**'
+            exclude 'plugins/*.jar'   // the built jars come from their tasks below
             include 'logging.properties'
+        }
+        into('plugins') {
+            from pluginJars
         }
         from('code') {
             include 'LICENSE'
@@ -66,7 +78,7 @@ ext {
     }
 
     libsDistsImage = copySpec {
-        from(layout.buildDirectory.dir("libs")) {
+        from(tasks.named("copyToLibs")) {
             into 'libs'
             exclude 'pcgen-*.jar'
         }
@@ -92,7 +104,10 @@ application {
 }
 
 tasks.named("run") {
-    dependsOn assemble, extractJavaFXLocal
+    // PCGen loads its token plugins from plugins/ and the genre output sheets from
+    // outputsheets/ in the working directory (the checkout), not from the classpath.
+    inputs.files(pluginJars).withPropertyName('pluginJars').withNormalizer(ClasspathNormalizer)
+    dependsOn copyMasterSheets
 
     def modsLibPath = layout.projectDirectory.dir("mods/lib").asFile.absolutePath
 
@@ -123,7 +138,6 @@ tasks.named("installDist") {
 }
 
 tasks.register("dataZip", Zip) {
-    dependsOn copyMasterSheets
     archiveClassifier.set('data')
     into(zipRootFolder) {
         with dataDistsImage
@@ -140,7 +154,6 @@ tasks.register("docsZip", Zip) {
 }
 
 tasks.register("programZip", Zip) {
-    dependsOn converterJar
     archiveClassifier.set('program')
     into(zipRootFolder) {
         with programScriptImage
@@ -149,7 +162,6 @@ tasks.register("programZip", Zip) {
 }
 
 tasks.register("libsZip", Zip) {
-    dependsOn copyToLibs
     archiveClassifier.set('libs')
     into(zipRootFolder) {
         with libsDistsImage

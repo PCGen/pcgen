@@ -180,31 +180,34 @@ configurations {
     testcommonCompileOnly.extendsFrom testCompileOnly
 }
 
+// Plugin jars (exposes `pluginJars`, consumed by run, tests and distributions below).
+apply from: 'code/gradle/plugins.gradle'
+
+// Genre copies of the fantasy master sheets: copyMasterSheets makes them in place for
+// `run`, cleanMasterSheets and clean delete them, the distributions add them directly.
+ext.masterSheetGenres = ['historical', 'horror', 'sciencefiction', 'western']
+ext.masterSheetNames = ['eqsheet_fantasy_std.htm', 'psheet_fantasy_std.htm']
+ext.masterSheetCopyPaths = masterSheetGenres.collectMany { genre ->
+    masterSheetNames.collect { "outputsheets/d20/${genre}/htmlxml/${it}".toString() }
+}
+
 /* Copy 'master' outputsheets into different genre folders */
 tasks.register("copyMasterSheets", Copy) {
     def filesToCopy = copySpec {
-        include 'eqsheet_fantasy_std.htm', 'psheet_fantasy_std.htm'
+        include masterSheetNames
         from 'outputsheets/d20/fantasy/htmlxml'
     }
 
     into(layout.projectDirectory.dir('outputsheets/d20'))
 
-    into('historical/htmlxml') { with filesToCopy }
-    into('horror/htmlxml') { with filesToCopy }
-    into('sciencefiction/htmlxml') { with filesToCopy }
-    into('western/htmlxml') { with filesToCopy }
+    masterSheetGenres.each { genre ->
+        into("${genre}/htmlxml") { with filesToCopy }
+    }
 }
 
 /* Delete 'master' outputsheets from different genre folders */
 tasks.register("cleanMasterSheets", Delete) {
-    delete layout.projectDirectory.file("outputsheets/d20/historical/htmlxml/eqsheet_fantasy_std.htm"),
-            layout.projectDirectory.file("outputsheets/d20/historical/htmlxml/psheet_fantasy_std.htm"),
-            layout.projectDirectory.file("outputsheets/d20/horror/htmlxml/eqsheet_fantasy_std.htm"),
-            layout.projectDirectory.file("outputsheets/d20/horror/htmlxml/psheet_fantasy_std.htm"),
-            layout.projectDirectory.file("outputsheets/d20/sciencefiction/htmlxml/eqsheet_fantasy_std.htm"),
-            layout.projectDirectory.file("outputsheets/d20/sciencefiction/htmlxml/psheet_fantasy_std.htm"),
-            layout.projectDirectory.file("outputsheets/d20/western/htmlxml/eqsheet_fantasy_std.htm"),
-            layout.projectDirectory.file("outputsheets/d20/western/htmlxml/psheet_fantasy_std.htm")
+    delete files(masterSheetCopyPaths)
 }
 
 /*
@@ -220,7 +223,11 @@ tasks.register("cleanMasterSheets", Delete) {
  * https://docs.gradle.org/current/userguide/dependency_downgrade_and_exclude.html
  */
 dependencies {
-    implementation fileTree(dir: 'mods/lib', include: ['javafx.*.jar'])
+    // JavaFX jars from extractJavaFXLocal's output: every classpath depends on that task.
+    // (A closure: the task is registered further down.)
+    implementation files({ tasks.named('extractJavaFXLocal') }).asFileTree.matching {
+        include 'lib/javafx.*.jar'
+    }
 
     implementation platform(libs.spring.bom)
     implementation libs.bundles.spring
@@ -257,8 +264,9 @@ dependencies {
 }
 
 jar {
-    // Pick up some configuration to JAR up the plugins
-    it.dependsOn "jarAllPlugins"
+    // The manifest's Class-Path is computed from the runtime classpath.
+    inputs.files(configurations.runtimeClasspath).withPropertyName('manifestClasspath')
+            .withNormalizer(ClasspathNormalizer)
 
     // If we detect duplicate JARs ignore the subsequent ones
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
@@ -418,8 +426,6 @@ jlink {
 
 // Package up other files with the main program after jpackage creates the image
 tasks.named("jpackageImage") {
-    dependsOn tasks.named("jlink")
-
     // Finder lazily writes .DS_Store into directories it has previewed; if one
     // appears under build/jpackage between the plugin listing the dir and
     // recursively deleting it, the rmtree fails with "New files were found".
@@ -437,7 +443,8 @@ tasks.named("jpackageImage") {
 }
 
 tasks.named("jlink") {
-    dependsOn "extractJfxMods"
+    inputs.files({ tasks.named("extractJfxMods") }).withPropertyName('javafxJmods')
+            .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 // jlink.javaHome points at the extracted Temurin, so every plugin task that
@@ -450,9 +457,8 @@ tasks.named("jlink") {
 
 // Stage runtime assets into a PCGen-owned "app" dir; jpackage embeds them via --app-content.
 tasks.register("assembleJpackageImage", Copy) {
-    dependsOn tasks.named("installDist")
     includeEmptyDirs = false
-    from layout.buildDirectory.dir("install/pcgen")
+    from tasks.named("installDist")
     exclude "**/*.exe"
     exclude "**/*.bat"
     exclude "pcgen"
@@ -460,9 +466,10 @@ tasks.register("assembleJpackageImage", Copy) {
     into jpackageStageDir
 }
 
-// jpackage reads --app-content at image build, so stage the assets first.
+// jpackage reads --app-content at image build: the staged assets are its input.
 tasks.named("jpackageImage") {
-    dependsOn tasks.named("assembleJpackageImage")
+    inputs.files(tasks.named("assembleJpackageImage")).withPropertyName('appContent')
+            .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 tasks.register("fullJpackage") {
@@ -506,7 +513,9 @@ if (hostOs == "mac") {
 // This is a thin jar containing only a manifest that points at pcgen.jar
 // (and the rest of the runtime classpath) via Class-Path.
 tasks.register("converterJar", Jar) {
-    dependsOn jar
+    // The manifest's Class-Path is computed from the runtime classpath.
+    inputs.files(configurations.runtimeClasspath).withPropertyName('manifestClasspath')
+            .withNormalizer(ClasspathNormalizer)
     manifest {
         attributes 'Implementation-Title': 'PCGen Data Converter',
                    'Implementation-Version': archiveVersion,
@@ -520,12 +529,11 @@ tasks.register("converterJar", Jar) {
 }
 
 tasks.named("assemble") {
-    dependsOn converterJar
+    // Lifecycle: a developer build leaves the plugin jars in plugins/ for IDE runs.
+    dependsOn converterJar, jarAllPlugins
 }
 
 tasks.register("copyToLibs", Copy) {
-    dependsOn startScripts, installDist
-
     into layout.buildDirectory.dir("libs")
     from configurations.runtimeClasspath
 }
@@ -536,16 +544,9 @@ tasks.register("copyToLibs", Copy) {
 // materialize ~150 runtime JARs into build/distributions/ on every build.
 tasks.named("distZip") { enabled = false }
 tasks.named("distTar") { enabled = false }
-// jlink's prepareMergedJarsDir reads from build/libs, which copyToLibs populates.
-tasks.named("prepareMergedJarsDir").configure {
-    dependsOn copyToLibs
-}
 
 tasks.register("copyToOutput", Copy) {
-    dependsOn copyToLibs, converterJar, jar
-
-    from layout.buildDirectory.file("libs/pcgen-${version}.jar"),
-        layout.buildDirectory.file("libs/pcgen-${version}-batch-convert.jar"),
+    from tasks.named("jar"), tasks.named("converterJar"),
         layout.projectDirectory.file("code/pcgen.bat")
     from(layout.projectDirectory.file("code/pcgen.sh")) {
         filter(FixCrLfFilter, eol:FixCrLfFilter.CrLf.newInstance("lf"))
@@ -558,14 +559,10 @@ tasks.register("copyToOutput", Copy) {
     rename "(.+)-$version(.+)", '$1$2'
 }
 
-tasks.register("qbuild", Copy) {
-    dependsOn copyToOutput, jar
+// Lifecycle: copyToOutput fills 'output'; the app finds plugins/ in the checkout root.
+tasks.register("qbuild") {
+    dependsOn copyToOutput, jarAllPlugins
     description = "Copy the executable file into 'output' to create a working environment"
-    from layout.buildDirectory.file("libs/pcgen-${version}.jar")
-
-    into outputDir
-
-    rename "(.+)-$version(.+)", '$1$2'
     mustRunAfter clean
 }
 
@@ -618,9 +615,8 @@ tasks.register("downloadJdk", Download) {
 
 tasks.register("extractJdk", Copy) {
     description = "Extracts the host-platform JDK archive"
-    dependsOn "downloadJdk"
 
-    def archiveFile = jdksDir.file("jdk_${hostOs}_${hostArch}.${hostJdkExt}")
+    def archiveFile = tasks.named("downloadJdk").map { it.dest }
     def outDir = jdksDir.dir("jdk_${hostOs}_${hostArch}")
 
     from(hostJdkExt == 'zip' ? zipTree(archiveFile) : tarTree(archiveFile))
@@ -634,7 +630,6 @@ tasks.register("extractJdk", Copy) {
 
 tasks.register("downloadJfxMods", Download) {
     description = "Downloads JavaFX jmods for the host platform"
-    dependsOn "extractJdk"
     def fileName = "openjfx-${javafxVersion}_${hostJfxOsPackage}${hostJfxArchSuffix}_bin-jmods.zip"
     src "https://download2.gluonhq.com/openjfx/${javafxVersion}/${fileName}"
     dest jdksDir.file("jfx_jmods_${hostOs}_${hostArch}.zip")
@@ -642,13 +637,15 @@ tasks.register("downloadJfxMods", Download) {
 
 tasks.register("extractJfxMods", Copy) {
     description = "Extracts JavaFX jmods into the host-platform JDK"
-    dependsOn "downloadJfxMods"
+    // Ordering only: the jmods land inside the JDK directory extractJdk creates, and
+    // extractJdk skips itself once that directory exists.
+    dependsOn "extractJdk"
 
     def jmodsTarget = (hostOs == 'mac')
             ? jdksDir.dir("jdk_${hostOs}_${hostArch}/Contents/Home/jmods")
             : jdksDir.dir("jdk_${hostOs}_${hostArch}/jmods")
 
-    from zipTree(jdksDir.file("jfx_jmods_${hostOs}_${hostArch}.zip"))
+    from zipTree(tasks.named("downloadJfxMods").map { it.dest })
     into jmodsTarget
     eachFile stripLeadingSegment
     includeEmptyDirs = false
@@ -666,20 +663,13 @@ tasks.register("downloadJavaFXLocal", Download) {
 
 tasks.register("extractJavaFXLocal", Copy) {
     description = "Extracts the JavaFX modules for the current platform to the 'mods' directory for local testing"
-    dependsOn downloadJavaFXLocal
-
-    from zipTree(downloadJavaFXLocal.dest)
+    from zipTree(tasks.named("downloadJavaFXLocal").map { it.dest })
     into layout.projectDirectory.dir("mods")
     eachFile stripLeadingSegment
     includeEmptyDirs = false
 }
 
-tasks.named("compileJava") {
-    dependsOn copyMasterSheets
-}
-
 tasks.register("testCoverage", JacocoReport) {
-    dependsOn test
     group = "Reporting"
     description = "Generate Jacoco coverage reports for the test build."
 
@@ -688,13 +678,10 @@ tasks.register("testCoverage", JacocoReport) {
         xml.required.set(true)
     }
 
-    classDirectories.from = fileTree(dir: layout.buildDirectory.dir("classes/java/main"))
-
-    sourceDirectories.from = files([
-            "$project.projectDir/code/src/java"
-    ])
-
-    executionData.from = fileTree(dir: layout.buildDirectory.dir("jacoco")).include("*.exec")
+    classDirectories.from(sourceSets.main.output.classesDirs)
+    sourceDirectories.from(sourceSets.main.java.srcDirs)
+    // The unit tests' execution data; mapping the task wires the dependency.
+    executionData.from(tasks.named("test").map { it.extensions.getByType(JacocoTaskExtension).destinationFile })
 }
 
 // https://docs.gradle.org/current/userguide/performance.html#a_run_tests_in_parallel
@@ -721,24 +708,21 @@ tasks.named("test", Test) {
 }
 
 tasks.register("itest", Test) {
-    dependsOn jar
     useJUnitPlatform()
     testClassesDirs = sourceSets.itest.output.classesDirs
     classpath = sourceSets.itest.runtimeClasspath
-    systemProperties['jar.path'] = jar.getArchiveFile().get().getAsFile()
 }
 
 tasks.register("slowtest", Test) {
-    dependsOn jar, itest
+    // Deliberate aggregation (see AGENTS.md): running slowtest also runs itest.
+    dependsOn itest
     useJUnitPlatform()
     testClassesDirs = sourceSets.slowtest.output.classesDirs
     classpath = sourceSets.slowtest.runtimeClasspath
-    systemProperties['jar.path'] = jar.getArchiveFile().get().getAsFile()
     forkEvery = 1
 }
 
 tasks.register("datatest", Test) {
-    dependsOn jar
     useJUnitPlatform()
     testClassesDirs = sourceSets.slowtest.output.classesDirs
     classpath = sourceSets.slowtest.runtimeClasspath
@@ -760,7 +744,6 @@ def sourceDataFiles = files(['data', 'system'].collect { directory ->
 }
 
 tasks.register("inttest", Test) {
-    dependsOn jar
     useJUnitPlatform()
     testClassesDirs = sourceSets.slowtest.output.classesDirs
     classpath = sourceSets.slowtest.runtimeClasspath
@@ -779,11 +762,18 @@ tasks.register("inttest", Test) {
         msrdinttest: 'game_modern',
 ].each { taskName, gameDir ->
     tasks.register(taskName, Test) {
-        dependsOn jar
         useJUnitPlatform()
         testClassesDirs = sourceSets.slowtest.output.classesDirs
         classpath = sourceSets.slowtest.runtimeClasspath
         include "pcgen/inttest/${gameDir}/*Test.class"
+    }
+}
+
+// The data-loading tests load the token plugins from plugins/*plugins.jar.
+['itest', 'slowtest', 'datatest', 'inttest',
+ 'sfinttest', 'pfinttest', 'rsrdinttest', 'srdinttest', 'msrdinttest'].each { taskName ->
+    tasks.named(taskName, Test) {
+        inputs.files(pluginJars).withPropertyName('pluginJars').withNormalizer(ClasspathNormalizer)
     }
 }
 
@@ -837,7 +827,6 @@ tasks.withType(Test).configureEach {
 }
 
 tasks.withType(JavaCompile).configureEach {
-    dependsOn extractJavaFXLocal
     options.fork = true
     options.release = project.ext.javaVersion
 
@@ -870,7 +859,6 @@ apply from: 'code/gradle/distribution.gradle'
 apply from: 'code/gradle/autobuild.gradle'    // depends on distribution.gradle
 apply from: 'code/gradle/reporting.gradle'
 apply from: 'code/gradle/release.gradle'
-apply from: 'code/gradle/plugins.gradle'
 apply from: 'code/gradle/benchmark.gradle'
 
 tasks.register("allTasks") {
@@ -878,7 +866,7 @@ tasks.register("allTasks") {
     description = "Runs tasks build, slowtest, javadoc and allReports"
 }
 
-// This task is in the end, because other scripts contribute to the building process
+// Folds the standalone clean* targets into clean itself rather than chaining tasks.
 tasks.named("clean") {
-    dependsOn cleanPlugins, cleanOutput, cleanJdks, cleanMods, cleanMasterSheets
+    delete pluginJarFiles, outputDir, jdksDir, modsDir, files(masterSheetCopyPaths)
 }
