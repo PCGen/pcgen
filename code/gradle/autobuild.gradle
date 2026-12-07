@@ -7,17 +7,14 @@
  *
  * Note: buildClock is defined in distribution.gradle (applied first).
  */
-ext {
-    if (System.env.BUILD_NUMBER) {
-        destAutobuildDir = file('/home/pcgen1/public_html/autobuilds/')
-    } else {
-        destAutobuildDir = layout.buildDirectory.dir("autobuilds").get()
-    }
-}
+// Lazy in both modes: the server path on the autobuild host, build/autobuilds elsewhere.
+def destAutobuildDir = System.env.BUILD_NUMBER
+        ? layout.dir(providers.provider { file('/home/pcgen1/public_html/autobuilds/') })
+        : layout.buildDirectory.dir("autobuilds")
 
 tasks.register("copyDocs", Sync) {
     from 'docs'
-    into destAutobuildDir.dir("pcgen-docs/")
+    into destAutobuildDir.map { it.dir("pcgen-docs") }
 }
 
 // The only task writing downloads/: it is a Sync, so it would delete anything another
@@ -26,7 +23,7 @@ tasks.register("copyDist", Sync) {
     dependsOn buildDist
     from layout.buildDirectory.dir("distributions")
     from releaseDir
-    into destAutobuildDir.dir("downloads")
+    into destAutobuildDir.map { it.dir("downloads") }
 }
 
 tasks.register("copySite", Copy) {

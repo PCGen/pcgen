@@ -12,8 +12,9 @@ java {
     modularity.inferModulePath = true
 }
 
-def generatedJjtreeDir = layout.buildDirectory.dir('generated/sources/jjtree').get().asFile
-def generatedJavaccDir = layout.buildDirectory.dir('generated/sources/javacc').get().asFile
+def generatedJjtreeDir = layout.buildDirectory.dir('generated/sources/jjtree')
+def generatedJavaccDir = layout.buildDirectory.dir('generated/sources/javacc')
+def parserPackage = 'pcgen/base/formula/parse'
 
 // JavaCC/JJTree tool classpath: a declaration-only scope plus a resolvable view of it.
 def javaccTool = configurations.dependencyScope('javacc')
@@ -41,36 +42,37 @@ dependencies {
 // classes, the visitor interfaces, and an annotated .jj grammar; JavaCC then turns the
 // .jj into the parser and token classes.
 def jjtree = tasks.register('jjtree', JavaExec) {
-    def src = file('code/src/jjtree/pcgen/base/formula/parse/formula.jjt')
-    def outDir = new File(generatedJjtreeDir, 'pcgen/base/formula/parse')
+    def src = file("code/src/jjtree/${parserPackage}/formula.jjt")
+    def outDir = generatedJjtreeDir.map { it.dir(parserPackage) }
     inputs.file(src)
     outputs.dir(generatedJjtreeDir)
     classpath = files(javaccClasspath)
     mainClass = 'jjtree'
-    args "-OUTPUT_DIRECTORY=${outDir}", src.absolutePath
+    // Paths are resolved in the action, not while configuring.
     doFirst {
-        generatedJjtreeDir.deleteDir()
-        outDir.mkdirs()
+        generatedJjtreeDir.get().asFile.deleteDir()
+        outDir.get().asFile.mkdirs()
+        args "-OUTPUT_DIRECTORY=${outDir.get().asFile}", src.absolutePath
     }
     doLast {
         // SimpleNode is hand-maintained in code/src/java; drop JJTree's stub so the
         // two don't collide on the source path.
-        new File(outDir, 'SimpleNode.java').delete()
+        outDir.get().file('SimpleNode.java').asFile.delete()
     }
 }
 
 def javacc = tasks.register('javacc', JavaExec) {
-    def jjFile = new File(generatedJjtreeDir, 'pcgen/base/formula/parse/formula.jj')
-    def outDir = new File(generatedJavaccDir, 'pcgen/base/formula/parse')
+    def jjFile = generatedJjtreeDir.map { it.file("${parserPackage}/formula.jj") }
+    def outDir = generatedJavaccDir.map { it.dir(parserPackage) }
     // The annotated grammar is jjtree's output; consuming it wires the task order.
     inputs.files(jjtree).withPropertyName('jjtreeOutput').withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir(generatedJavaccDir)
     classpath = files(javaccClasspath)
     mainClass = 'javacc'
-    args "-OUTPUT_DIRECTORY=${outDir}", jjFile.absolutePath
     doFirst {
-        generatedJavaccDir.deleteDir()
-        outDir.mkdirs()
+        generatedJavaccDir.get().asFile.deleteDir()
+        outDir.get().asFile.mkdirs()
+        args "-OUTPUT_DIRECTORY=${outDir.get().asFile}", jjFile.get().asFile.absolutePath
     }
 }
 

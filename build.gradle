@@ -494,9 +494,12 @@ if (hostOs == "mac") {
         inputs.dir(appBundle)
         outputs.file(archive)
         // ditto -c -k overwrites an existing archive silently; no pre-delete needed.
-        commandLine "ditto", "-c", "-k", "--keepParent",
-                appBundle.get().asFile.absolutePath,
-                archive.get().asFile.absolutePath
+        // The paths are resolved in the action, not while configuring.
+        doFirst {
+            commandLine "ditto", "-c", "-k", "--keepParent",
+                    appBundle.get().asFile.absolutePath,
+                    archive.get().asFile.absolutePath
+        }
     }
 } else {
     tasks.register("portableZip", Zip) {
