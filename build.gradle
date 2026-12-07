@@ -234,7 +234,7 @@ dependencies {
     implementation libs.jep
     implementation libs.freemarker
     implementation libs.argparse4j
-    implementation project(':base')
+    // :base arrives through :formula's api dependency.
     implementation project(':formula')
 
     compileOnly libs.jetbrains.annotations
