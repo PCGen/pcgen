@@ -24,7 +24,6 @@ import org.beryx.jlink.data.JdepsUsage
  */
 plugins {
     id 'application'                                    // Creating application bundles
-    id 'build-dashboard'                                // Produces a build report
     id 'checkstyle'                                     // Checkstyle for Java, configured further below
     alias(libs.plugins.spotbugs)                        // Spotbugs for Java
     id 'maven-publish'                                  // Publishing to Maven Central
