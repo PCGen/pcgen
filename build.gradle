@@ -16,6 +16,7 @@ import org.apache.tools.ant.filters.FixCrLfFilter
 import org.apache.tools.ant.taskdefs.condition.Os
 
 import de.undercouch.gradle.tasks.download.Download
+import org.beryx.jlink.BaseTask
 import org.beryx.jlink.data.JdepsUsage
 
 /**
@@ -449,10 +450,9 @@ tasks.named("jlink") {
 
 // jlink.javaHome points at the extracted Temurin, so every plugin task that
 // invokes its tools (jdeps/javac/jlink/jpackage) must wait for :extractJdk.
-['prepareMergedJarsDir', 'createMergedModule', 'createDelegatingModules',
- 'prepareModulesDir', 'jlink', 'jpackageImage', 'jpackage',
- 'suggestMergedModuleInfo'].each { taskName ->
-    tasks.named(taskName) { dependsOn "extractJdk" }
+// Matched by the plugin's task base type: its internal task names are not API.
+tasks.withType(BaseTask).configureEach {
+    dependsOn "extractJdk"
 }
 
 // Stage runtime assets into a PCGen-owned "app" dir; jpackage embeds them via --app-content.
