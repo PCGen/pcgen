@@ -24,10 +24,6 @@ sourceSets {
     }
 }
 
-repositories {
-    mavenCentral()
-}
-
 configurations {
     javacc
 }

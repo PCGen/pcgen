@@ -113,10 +113,6 @@ application {
     mainClass.set('pcgen.system.Main')
 }
 
-repositories {
-    mavenCentral()
-}
-
 // Define the source sets for each task/module
 sourceSets {
     // The main build
