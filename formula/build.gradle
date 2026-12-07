@@ -42,6 +42,8 @@ dependencies {
 // classes, the visitor interfaces, and an annotated .jj grammar; JavaCC then turns the
 // .jj into the parser and token classes.
 def jjtree = tasks.register('jjtree', JavaExec) {
+    group = 'build'
+    description = "Generates the formula AST classes and annotated grammar with JJTree"
     def src = file("code/src/jjtree/${parserPackage}/formula.jjt")
     def outDir = generatedJjtreeDir.map { it.dir(parserPackage) }
     inputs.file(src)
@@ -62,6 +64,8 @@ def jjtree = tasks.register('jjtree', JavaExec) {
 }
 
 def javacc = tasks.register('javacc', JavaExec) {
+    group = 'build'
+    description = "Generates the formula parser from the JJTree grammar with JavaCC"
     def jjFile = generatedJjtreeDir.map { it.file("${parserPackage}/formula.jj") }
     def outDir = generatedJavaccDir.map { it.dir(parserPackage) }
     // The annotated grammar is jjtree's output; consuming it wires the task order.

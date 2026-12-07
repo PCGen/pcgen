@@ -66,6 +66,7 @@ ext {
 }
 
 tasks.register("sourcesJar", Jar) {
+    group = 'release'
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
     description = "build source jar file"
     archiveClassifier.set('sources')
@@ -73,6 +74,7 @@ tasks.register("sourcesJar", Jar) {
 }
 
 tasks.register("assembleArtifacts", Copy) {
+    group = 'release'
     dependsOn build, fullJpackage, portableZip
 
     description = "Create the release artifacts and get them into the release folder."
@@ -103,12 +105,14 @@ tasks.register("assembleArtifacts", Copy) {
 }
 
 tasks.register("prepareRelease") {
+    group = 'release'
     dependsOn build
     description = """Prepare PCGen for release. This will update and commit the version, \
 do a build including the unit tests and generate the data list for the installer."""
 }
 
 tasks.register("pcgenRelease") {
+    group = 'release'
     dependsOn prepareRelease, assembleArtifacts
     description = "Release a new version of PCGen. This will build PCGen and produce the release artifacts."
     // Installer is placed in outputDir
@@ -116,6 +120,8 @@ tasks.register("pcgenRelease") {
 
 // Update the PCGen version to indicate a release. Commit the change manually.
 tasks.register("updateVersionRelease") {
+    group = 'release'
+    description = "Removes -SNAPSHOT from the version in gradle.properties"
     def currentVersion = version.toString()
     def propertiesFile = layout.projectDirectory.file('gradle.properties').asFile
     doLast {
@@ -126,12 +132,15 @@ tasks.register("updateVersionRelease") {
 }
 
 tasks.register("pcgenReleaseOfficial") {
+    group = 'release'
     dependsOn pcgenRelease, updateVersionRelease
     description = "Release a new official version of PCGen."
 }
 
 // Update the PCGen version for development of the next release. Commit the change manually.
 tasks.register("updateVersionToNext") {
+    group = 'release'
+    description = "Bumps gradle.properties to the next development version (-PnewVersion overrides)"
     def currentVersion = version.toString()
     def requestedVersion = providers.gradleProperty('newVersion')
     def propertiesFile = layout.projectDirectory.file('gradle.properties').asFile

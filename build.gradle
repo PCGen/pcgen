@@ -194,6 +194,8 @@ ext.masterSheetCopyPaths = masterSheetGenres.collectMany { genre ->
 
 /* Copy 'master' outputsheets into different genre folders */
 tasks.register("copyMasterSheets", Copy) {
+    group = 'build'
+    description = "Copies the fantasy master output sheets into the other d20 genre folders"
     def filesToCopy = copySpec {
         include masterSheetNames
         from 'outputsheets/d20/fantasy/htmlxml'
@@ -208,6 +210,8 @@ tasks.register("copyMasterSheets", Copy) {
 
 /* Delete 'master' outputsheets from different genre folders */
 tasks.register("cleanMasterSheets", Delete) {
+    group = 'build'
+    description = "Deletes the genre copies made by copyMasterSheets"
     delete files(masterSheetCopyPaths)
 }
 
@@ -457,6 +461,8 @@ tasks.withType(BaseTask).configureEach {
 
 // Stage runtime assets into a PCGen-owned "app" dir; jpackage embeds them via --app-content.
 tasks.register("assembleJpackageImage", Copy) {
+    group = 'distribution'
+    description = "Stages the runtime assets that jpackage embeds via --app-content"
     includeEmptyDirs = false
     from tasks.named("installDist")
     exclude "**/*.exe"
@@ -473,6 +479,7 @@ tasks.named("jpackageImage") {
 }
 
 tasks.register("fullJpackage") {
+    group = 'distribution'
     dependsOn tasks.named("jpackage")
     description = "Build the native application bundle with jpackage"
 }
@@ -487,6 +494,8 @@ tasks.register("fullJpackage") {
 // ("application can't be opened").
 if (hostOs == "mac") {
     tasks.register("portableZip", Exec) {
+        group = 'distribution'
+        description = "Packs the jpackage application image as an unzip-and-run archive"
         dependsOn tasks.named("fullJpackage")
         def archive = layout.buildDirectory.file(
                 "jpackage/pcgen-${version}-${hostOs}-${hostArch}-portable.zip")
@@ -503,6 +512,8 @@ if (hostOs == "mac") {
     }
 } else {
     tasks.register("portableZip", Zip) {
+        group = 'distribution'
+        description = "Packs the jpackage application image as an unzip-and-run archive"
         dependsOn tasks.named("fullJpackage")
         from(layout.buildDirectory.dir("jpackage/PcGen")) {
             into "PcGen"
@@ -516,6 +527,8 @@ if (hostOs == "mac") {
 // This is a thin jar containing only a manifest that points at pcgen.jar
 // (and the rest of the runtime classpath) via Class-Path.
 tasks.register("converterJar", Jar) {
+    group = 'build'
+    description = "Builds the thin data converter jar that launches from pcgen.jar"
     // The manifest's Class-Path is computed from the runtime classpath.
     inputs.files(configurations.runtimeClasspath).withPropertyName('manifestClasspath')
             .withNormalizer(ClasspathNormalizer)
@@ -538,6 +551,8 @@ tasks.named("assemble") {
 
 // Its own directory: build/libs belongs to the jar tasks.
 tasks.register("copyToLibs", Copy) {
+    group = 'distribution'
+    description = "Copies the runtime classpath into build/runtimeLibs for the libs zip"
     into layout.buildDirectory.dir("runtimeLibs")
     from configurations.runtimeClasspath
 }
@@ -550,6 +565,8 @@ tasks.named("distZip") { enabled = false }
 tasks.named("distTar") { enabled = false }
 
 tasks.register("copyToOutput", Copy) {
+    group = 'build'
+    description = "Copies pcgen.jar, the converter jar and launch scripts into output/"
     from tasks.named("jar"), tasks.named("converterJar"),
         layout.projectDirectory.file("code/pcgen.bat")
     from(layout.projectDirectory.file("code/pcgen.sh")) {
@@ -565,22 +582,26 @@ tasks.register("copyToOutput", Copy) {
 
 // Lifecycle: copyToOutput fills 'output'; the app finds plugins/ in the checkout root.
 tasks.register("qbuild") {
+    group = 'build'
     dependsOn copyToOutput, jarAllPlugins
     description = "Copy the executable file into 'output' to create a working environment"
     mustRunAfter clean
 }
 
 tasks.register("cleanOutput", Delete) {
+    group = 'build'
     description = "Clean up things copied to the output folder by the build"
     delete outputDir
 }
 
 tasks.register("cleanJdks", Delete) {
+    group = 'build'
     description = "Clean up things copied to the jdks folder by the build"
     delete jdksDir
 }
 
 tasks.register("cleanMods", Delete) {
+    group = 'build'
     description="Clean up things copied to the mods folder by the build"
     delete modsDir
 }
@@ -611,6 +632,7 @@ def stripLeadingSegment = { FileCopyDetails fcd ->
 }
 
 tasks.register("downloadJdk", Download) {
+    group = 'distribution'
     description = "Downloads JDK for the host platform (${hostOs} ${hostArch})"
     src "https://api.adoptium.net/v3/binary/latest/${javaVersion}/ga/${hostOs}/${hostArch}/jdk/hotspot/normal/eclipse"
     dest jdksDir.file("jdk_${hostOs}_${hostArch}.${hostJdkExt}")
@@ -618,6 +640,7 @@ tasks.register("downloadJdk", Download) {
 }
 
 tasks.register("extractJdk", Copy) {
+    group = 'distribution'
     description = "Extracts the host-platform JDK archive"
 
     def archiveFile = tasks.named("downloadJdk").map { it.dest }
@@ -633,6 +656,7 @@ tasks.register("extractJdk", Copy) {
 }
 
 tasks.register("downloadJfxMods", Download) {
+    group = 'distribution'
     description = "Downloads JavaFX jmods for the host platform"
     def fileName = "openjfx-${javafxVersion}_${hostJfxOsPackage}${hostJfxArchSuffix}_bin-jmods.zip"
     src "https://download2.gluonhq.com/openjfx/${javafxVersion}/${fileName}"
@@ -640,6 +664,7 @@ tasks.register("downloadJfxMods", Download) {
 }
 
 tasks.register("extractJfxMods", Copy) {
+    group = 'distribution'
     description = "Extracts JavaFX jmods into the host-platform JDK"
     // Ordering only: the jmods land inside the JDK directory extractJdk creates, and
     // extractJdk skips itself once that directory exists.
@@ -658,6 +683,7 @@ tasks.register("extractJfxMods", Copy) {
 }
 
 tasks.register("downloadJavaFXLocal", Download) {
+    group = 'build setup'
     description = "Downloads the JavaFX modules for the current platform to the 'mods' directory for local testing"
     def fileName = "openjfx-${project.ext.javafxVersion}_${hostJfxOsPackage}${hostJfxArchSuffix}_bin-sdk.zip"
 
@@ -666,6 +692,7 @@ tasks.register("downloadJavaFXLocal", Download) {
 }
 
 tasks.register("extractJavaFXLocal", Copy) {
+    group = 'build setup'
     description = "Extracts the JavaFX modules for the current platform to the 'mods' directory for local testing"
     from zipTree(tasks.named("downloadJavaFXLocal").map { it.dest })
     into layout.projectDirectory.dir("mods")
@@ -712,12 +739,16 @@ tasks.named("test", Test) {
 }
 
 tasks.register("itest", Test) {
+    group = 'verification'
+    description = "Runs the integration tests (code/src/itest)"
     useJUnitPlatform()
     testClassesDirs = sourceSets.itest.output.classesDirs
     classpath = sourceSets.itest.runtimeClasspath
 }
 
 tasks.register("slowtest", Test) {
+    group = 'verification'
+    description = "Runs the data and character tests (code/src/slowtest); also runs itest"
     // Deliberate aggregation (see AGENTS.md): running slowtest also runs itest.
     dependsOn itest
     useJUnitPlatform()
@@ -727,6 +758,8 @@ tasks.register("slowtest", Test) {
 }
 
 tasks.register("datatest", Test) {
+    group = 'verification'
+    description = "Runs the data loading, encoding and validation tests"
     useJUnitPlatform()
     testClassesDirs = sourceSets.slowtest.output.classesDirs
     classpath = sourceSets.slowtest.runtimeClasspath
@@ -748,6 +781,8 @@ def sourceDataFiles = files(['data', 'system'].collect { directory ->
 }
 
 tasks.register("inttest", Test) {
+    group = 'verification'
+    description = "Runs the character integration tests for all game modes"
     useJUnitPlatform()
     testClassesDirs = sourceSets.slowtest.output.classesDirs
     classpath = sourceSets.slowtest.runtimeClasspath
@@ -766,6 +801,8 @@ tasks.register("inttest", Test) {
         msrdinttest: 'game_modern',
 ].each { taskName, gameDir ->
     tasks.register(taskName, Test) {
+        group = 'verification'
+        description = "Runs the character integration tests for ${gameDir}"
         useJUnitPlatform()
         testClassesDirs = sourceSets.slowtest.output.classesDirs
         classpath = sourceSets.slowtest.runtimeClasspath
@@ -866,6 +903,7 @@ apply from: 'code/gradle/release.gradle'
 apply from: 'code/gradle/benchmark.gradle'
 
 tasks.register("allTasks") {
+    group = 'build'
     dependsOn build, slowtest, javadoc, allReports
     description = "Runs tasks build, slowtest, javadoc and allReports"
 }

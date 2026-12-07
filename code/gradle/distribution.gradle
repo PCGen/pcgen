@@ -137,6 +137,8 @@ tasks.named("installDist") {
 }
 
 tasks.register("dataZip", Zip) {
+    group = 'distribution'
+    description = "Builds the data distribution zip"
     archiveClassifier.set('data')
     into(zipRootFolder) {
         with dataDistsImage
@@ -145,6 +147,8 @@ tasks.register("dataZip", Zip) {
 }
 
 tasks.register("docsZip", Zip) {
+    group = 'distribution'
+    description = "Builds the documentation distribution zip"
     archiveClassifier.set('docs')
     into(zipRootFolder) {
         with docsDistsImage
@@ -153,6 +157,8 @@ tasks.register("docsZip", Zip) {
 }
 
 tasks.register("programZip", Zip) {
+    group = 'distribution'
+    description = "Builds the program distribution zip (scripts, plugins, licence)"
     archiveClassifier.set('program')
     into(zipRootFolder) {
         with programScriptImage
@@ -161,6 +167,8 @@ tasks.register("programZip", Zip) {
 }
 
 tasks.register("libsZip", Zip) {
+    group = 'distribution'
+    description = "Builds the runtime libraries distribution zip"
     archiveClassifier.set('libs')
     into(zipRootFolder) {
         with libsDistsImage
@@ -174,6 +182,7 @@ tasks.register("libsZip", Zip) {
 }
 
 tasks.register("buildDist") {
+    group = 'distribution'
     dependsOn dataZip, docsZip, programZip, libsZip, jlinkZip
     description = "Build the five zip files (docs, data, program, libs and full) which comprise the autobuild distribution."
 }

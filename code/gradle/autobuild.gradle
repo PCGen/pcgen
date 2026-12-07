@@ -13,6 +13,8 @@ def destAutobuildDir = System.env.BUILD_NUMBER
         : layout.buildDirectory.dir("autobuilds")
 
 tasks.register("copyDocs", Sync) {
+    group = 'autobuild'
+    description = "Copies the documentation into the autobuild site"
     from 'docs'
     into destAutobuildDir.map { it.dir("pcgen-docs") }
 }
@@ -20,6 +22,8 @@ tasks.register("copyDocs", Sync) {
 // The only task writing downloads/: it is a Sync, so it would delete anything another
 // task copied there (the installers used to be copied in by a separate task).
 tasks.register("copyDist", Sync) {
+    group = 'autobuild'
+    description = "Syncs the distribution zips and installers into the autobuild downloads"
     dependsOn buildDist
     from layout.buildDirectory.dir("distributions")
     from releaseDir
@@ -27,6 +31,8 @@ tasks.register("copyDist", Sync) {
 }
 
 tasks.register("copySite", Copy) {
+    group = 'autobuild'
+    description = "Renders the autobuild site pages with the current version and build time"
     // Ensure this always runs - we don't want an incorrect date
     outputs.upToDateWhen { false }
     from layout.projectDirectory.dir("code/gradle/site")
@@ -43,5 +49,7 @@ tasks.register("copySite", Copy) {
 
 // The Main Task
 tasks.register("deployAutobuild") {
+    group = 'autobuild'
+    description = "Deploys docs, downloads and pages to the autobuild site"
     dependsOn copyDocs, copyDist, copySite
 }

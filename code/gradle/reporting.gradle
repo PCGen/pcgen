@@ -49,5 +49,7 @@ spotbugsMain {
 }
 
 tasks.register('allReports') {
+    group = 'verification'
+    description = "Runs Checkstyle, PMD and SpotBugs on the main sources"
     dependsOn checkstyleMain, pmdMain, spotbugsMain
 }
