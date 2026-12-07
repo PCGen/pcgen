@@ -24,8 +24,13 @@ sourceSets {
     }
 }
 
-configurations {
-    javacc
+// JavaCC/JJTree tool classpath: a declaration-only scope plus a resolvable view of it.
+def javaccTool = configurations.dependencyScope('javacc')
+def javaccClasspath = configurations.resolvable('javaccClasspath') {
+    extendsFrom(javaccTool.get())
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+    }
 }
 
 dependencies {
@@ -49,7 +54,7 @@ tasks.register('jjtree', JavaExec) {
     def outDir = new File(generatedJjtreeDir, 'pcgen/base/formula/parse')
     inputs.file(src)
     outputs.dir(generatedJjtreeDir)
-    classpath = configurations.javacc
+    classpath = files(javaccClasspath)
     mainClass = 'jjtree'
     args "-OUTPUT_DIRECTORY=${outDir}", src.absolutePath
     doFirst {
@@ -69,7 +74,7 @@ tasks.register('javacc', JavaExec) {
     def outDir = new File(generatedJavaccDir, 'pcgen/base/formula/parse')
     inputs.file(jjFile)
     outputs.dir(generatedJavaccDir)
-    classpath = configurations.javacc
+    classpath = files(javaccClasspath)
     mainClass = 'javacc'
     args "-OUTPUT_DIRECTORY=${outDir}", jjFile.absolutePath
     doFirst {
