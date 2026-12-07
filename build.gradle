@@ -871,11 +871,6 @@ tasks.withType(JavaCompile).configureEach {
     }
 }
 
-// Use the gradle wrapper
-tasks.named("wrapper") {
-    distributionType = Wrapper.DistributionType.ALL
-}
-
 // Bring in the rest of the gradle build config
 apply from: 'code/gradle/distribution.gradle'
 apply from: 'code/gradle/autobuild.gradle'    // depends on distribution.gradle
