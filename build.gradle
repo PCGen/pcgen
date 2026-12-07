@@ -26,7 +26,6 @@ plugins {
     id 'application'                                    // Creating application bundles
     id 'checkstyle'                                     // Checkstyle for Java, configured further below
     alias(libs.plugins.spotbugs)                        // Spotbugs for Java
-    id 'maven-publish'                                  // Publishing to Maven Central
     id 'pmd'                                            // PMD for Java, configured further below
     alias(libs.plugins.download)                        // Shows download percentage
     alias(libs.plugins.task.tree)                       // Prints the task dependency tree
