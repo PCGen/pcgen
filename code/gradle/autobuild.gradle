@@ -20,9 +20,12 @@ tasks.register("copyDocs", Sync) {
     into destAutobuildDir.dir("pcgen-docs/")
 }
 
+// The only task writing downloads/: it is a Sync, so it would delete anything another
+// task copied there (the installers used to be copied in by a separate task).
 tasks.register("copyDist", Sync) {
     dependsOn buildDist
     from layout.buildDirectory.dir("distributions")
+    from releaseDir
     into destAutobuildDir.dir("downloads")
 }
 
@@ -41,14 +44,7 @@ tasks.register("copySite", Copy) {
     }
 }
 
-tasks.register("copyInstaller", Copy) {
-    // Ensure this always runs - we don't want an outdated installer
-    outputs.upToDateWhen { false }
-    from "${releaseDir}"
-    into destAutobuildDir.dir("downloads")
-}
-
 // The Main Task
 tasks.register("deployAutobuild") {
-    dependsOn copyDocs, copyDist, copySite, copyInstaller
+    dependsOn copyDocs, copyDist, copySite
 }

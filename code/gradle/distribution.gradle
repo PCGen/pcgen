@@ -80,7 +80,6 @@ ext {
     libsDistsImage = copySpec {
         from(tasks.named("copyToLibs")) {
             into 'libs'
-            exclude 'pcgen-*.jar'
         }
     }
 

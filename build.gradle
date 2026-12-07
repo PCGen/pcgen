@@ -533,8 +533,9 @@ tasks.named("assemble") {
     dependsOn converterJar, jarAllPlugins
 }
 
+// Its own directory: build/libs belongs to the jar tasks.
 tasks.register("copyToLibs", Copy) {
-    into layout.buildDirectory.dir("libs")
+    into layout.buildDirectory.dir("runtimeLibs")
     from configurations.runtimeClasspath
 }
 
