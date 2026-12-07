@@ -12,9 +12,9 @@ tasks.register("cleanPlugins", Delete) {
     delete fileTree(dir: pluginsDir, include: "*.jar")
 }
 
-def createJarTask = {String taskName, String archiveName, String categoryName, String description, String includePattern ->
+def createJarTask = {String taskName, String archiveName, String categoryName, String taskDescription, String includePattern ->
     tasks.register(taskName, Jar) {
-        this.description = description
+        description = taskDescription
         group = PLUGINS_GROUP
         dependsOn tasks.named("classes")
 
