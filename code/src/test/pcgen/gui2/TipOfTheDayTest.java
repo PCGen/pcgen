@@ -369,7 +369,7 @@ class TipOfTheDayTest
 			assertFalse(Files.exists(document));
 			assertFalse(Files.exists(document.getParent()));
 		}
-		else
+		else if (Files.exists(document.getParent()))
 		{
 			// Windows may still hold the reloading document open; it is then deleted on exit.
 			// The cancelled reload must not have written a new document after close.
