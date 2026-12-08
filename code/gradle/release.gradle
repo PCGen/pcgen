@@ -19,7 +19,43 @@
  *   d.	Commit new version
  */
 
-apply from: "code/gradle/releaseUtils.groovy"
+/**
+ * Version arithmetic for the release tasks. Pure functions over the version
+ * string and gradle.properties, so task actions never touch Project and stay
+ * configuration-cache compatible.
+ */
+class ReleaseVersions {
+    private static final String SNAPSHOT = '-SNAPSHOT'
+
+    /** The version without its -SNAPSHOT suffix. */
+    static String release(String version) {
+        version - SNAPSHOT
+    }
+
+    /** Increments the trailing number (zero-padded to 2 digits) and appends -SNAPSHOT. */
+    static String nextDevelopment(String version) {
+        def matcher = version =~ /(\d+)([^\d]*$)/
+        if (!matcher.find()) {
+            throw new GradleException("Failed to increase version [$version] - unknown pattern")
+        }
+        String bumped = String.format('%02d', (matcher.group(1) as int) + 1) + matcher.group(2)
+        matcher.replaceAll(java.util.regex.Matcher.quoteReplacement(bumped)) + SNAPSHOT
+    }
+
+    /** Rewrites {@code version=<oldVersion>} in the properties file; fails if absent. */
+    static void write(File propertiesFile, String oldVersion, String newVersion) {
+        if (oldVersion == newVersion) {
+            return
+        }
+        String token = "version=${oldVersion}"
+        String text = propertiesFile.text
+        if (!text.contains(token)) {
+            throw new GradleException("Unable to update version property. Please check file permissions, " +
+                    "and ensure property is in \"version=${oldVersion}\" format in ${propertiesFile}.")
+        }
+        propertiesFile.text = text.replace(token, "version=${newVersion}")
+    }
+}
 
 ext {
     // Work out the path to the release notes for our current version.
@@ -30,7 +66,7 @@ ext {
 }
 
 tasks.register("sourcesJar", Jar) {
-    dependsOn classes, copyToOutput, startScripts
+    group = 'release'
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
     description = "build source jar file"
     archiveClassifier.set('sources')
@@ -38,7 +74,8 @@ tasks.register("sourcesJar", Jar) {
 }
 
 tasks.register("assembleArtifacts", Copy) {
-    dependsOn build, sourcesJar, fullJpackage, portableZip
+    group = 'release'
+    dependsOn build, fullJpackage, portableZip
 
     description = "Create the release artifacts and get them into the release folder."
     into releaseDir
@@ -57,9 +94,7 @@ tasks.register("assembleArtifacts", Copy) {
         matcher.find() ? "pcgen-${fullVersion}-${osToken}-${archToken}.${matcher.group(1)}" : name
     }
 
-    from(layout.buildDirectory.dir("libs")){
-        include 'pcgen*-sources.jar'
-    }
+    from(tasks.named("sourcesJar"))
     from(layout.buildDirectory.dir("jpackage")){
         // Match installer files emitted by jpackage. Hyphenated forms cover
         // .dmg/.exe/.rpm/portable.zip; the underscore form is needed for
@@ -70,12 +105,14 @@ tasks.register("assembleArtifacts", Copy) {
 }
 
 tasks.register("prepareRelease") {
+    group = 'release'
     dependsOn build
     description = """Prepare PCGen for release. This will update and commit the version, \
 do a build including the unit tests and generate the data list for the installer."""
 }
 
 tasks.register("pcgenRelease") {
+    group = 'release'
     dependsOn prepareRelease, assembleArtifacts
     description = "Release a new version of PCGen. This will build PCGen and produce the release artifacts."
     // Installer is placed in outputDir
@@ -83,19 +120,33 @@ tasks.register("pcgenRelease") {
 
 // Update the PCGen version to indicate a release. Commit the change manually.
 tasks.register("updateVersionRelease") {
+    group = 'release'
+    description = "Removes -SNAPSHOT from the version in gradle.properties"
+    def currentVersion = version.toString()
+    def propertiesFile = layout.projectDirectory.file('gradle.properties').asFile
     doLast {
-        unSnapshotVersion()
+        def releaseVersion = ReleaseVersions.release(currentVersion)
+        ReleaseVersions.write(propertiesFile, currentVersion, releaseVersion)
+        logger.lifecycle("Updated version from ${currentVersion} to ${releaseVersion}")
     }
 }
 
 tasks.register("pcgenReleaseOfficial") {
+    group = 'release'
     dependsOn pcgenRelease, updateVersionRelease
     description = "Release a new official version of PCGen."
 }
 
 // Update the PCGen version for development of the next release. Commit the change manually.
 tasks.register("updateVersionToNext") {
+    group = 'release'
+    description = "Bumps gradle.properties to the next development version (-PnewVersion overrides)"
+    def currentVersion = version.toString()
+    def requestedVersion = providers.gradleProperty('newVersion')
+    def propertiesFile = layout.projectDirectory.file('gradle.properties').asFile
     doLast {
-        updateVersion()
+        def nextVersion = requestedVersion.getOrElse(ReleaseVersions.nextDevelopment(currentVersion))
+        logger.lifecycle("nextVersion is ${nextVersion}")
+        ReleaseVersions.write(propertiesFile, currentVersion, nextVersion)
     }
 }

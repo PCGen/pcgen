@@ -1,0 +1,40 @@
+/*
+ * Java settings shared by every PCGen project (root application, base, formula).
+ */
+plugins {
+    id 'java'
+    // Every PCGen project is checked against the same code/standards rules.
+    id 'pcgen.quality-conventions'
+}
+
+group = 'net.sourceforge.pcgen'
+
+java {
+    toolchain {
+        // gradle.properties' javaVersion drives every project (see README "Bumping Java / JavaFX versions").
+        languageVersion = providers.gradleProperty('javaVersion').map { JavaLanguageVersion.of(it as int) }
+    }
+}
+
+tasks.withType(Javadoc).configureEach {
+    options.addBooleanOption('Xdoclint:none', true)
+}
+
+tasks.withType(Test).configureEach {
+    maxHeapSize = "1024m"
+    maxParallelForks = Runtime.runtime.availableProcessors().intdiv(2) ?: 1
+    enableAssertions = true
+    testLogging {
+        exceptionFormat = 'full'
+        events 'failed', 'skipped'
+    }
+}
+
+// https://youtrack.jetbrains.com/issue/KT-46165
+tasks.withType(Jar).configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.withType(JavaExec).configureEach {
+    maxHeapSize = "2048m"
+}

@@ -1,91 +1,79 @@
 plugins {
-    id 'java-library'
+    id 'pcgen.java-library-conventions'
 }
 
-group = 'net.sourceforge.pcgen'
 description = 'PCGen formula library - generic expression parser and solver system'
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
+def generatedJjtreeDir = layout.buildDirectory.dir('generated/sources/jjtree')
+def generatedJavaccDir = layout.buildDirectory.dir('generated/sources/javacc')
+def parserPackage = 'pcgen/base/formula/parse'
+
+// JavaCC/JJTree tool classpath: a declaration-only scope plus a resolvable view of it.
+def javaccTool = configurations.dependencyScope('javacc')
+def javaccClasspath = configurations.resolvable('javaccClasspath') {
+    extendsFrom(javaccTool.get())
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
     }
-    modularity.inferModulePath = true
-}
-
-def generatedJjtreeDir = layout.buildDirectory.dir('generated/sources/jjtree').get().asFile
-def generatedJavaccDir = layout.buildDirectory.dir('generated/sources/javacc').get().asFile
-
-sourceSets {
-    main {
-        java { srcDirs = ['code/src/java', generatedJjtreeDir, generatedJavaccDir] }
-    }
-    test {
-        java { srcDirs = ['code/src/test'] }
-    }
-}
-
-repositories {
-    mavenCentral()
-}
-
-configurations {
-    javacc
 }
 
 dependencies {
     api project(':base')
 
     javacc libs.javacc
-
-    testImplementation platform(libs.junit.bom)
-    testImplementation libs.junit.jupiter.api
-    testImplementation libs.junit.jupiter.params
-    testRuntimeOnly libs.junit.jupiter.engine
-    testRuntimeOnly libs.junit.platform.launcher
 }
 
 // SimpleNode.java and Operator.java in code/src/java are hand-maintained; everything
 // else in pcgen/base/formula/parse is generated at build time. JJTree produces the AST
 // classes, the visitor interfaces, and an annotated .jj grammar; JavaCC then turns the
 // .jj into the parser and token classes.
-tasks.register('jjtree', JavaExec) {
-    def src = file('code/src/jjtree/pcgen/base/formula/parse/formula.jjt')
-    def outDir = new File(generatedJjtreeDir, 'pcgen/base/formula/parse')
+def jjtree = tasks.register('jjtree', JavaExec) {
+    group = 'build'
+    description = "Generates the formula AST classes and annotated grammar with JJTree"
+    def src = file("code/src/jjtree/${parserPackage}/formula.jjt")
+    def outDir = generatedJjtreeDir.map { it.dir(parserPackage) }
     inputs.file(src)
     outputs.dir(generatedJjtreeDir)
-    classpath = configurations.javacc
+    classpath = files(javaccClasspath)
     mainClass = 'jjtree'
-    args "-OUTPUT_DIRECTORY=${outDir}", src.absolutePath
+    // Paths are resolved in the action, not while configuring.
     doFirst {
-        generatedJjtreeDir.deleteDir()
-        outDir.mkdirs()
+        generatedJjtreeDir.get().asFile.deleteDir()
+        outDir.get().asFile.mkdirs()
+        args "-OUTPUT_DIRECTORY=${outDir.get().asFile}", src.absolutePath
     }
     doLast {
         // SimpleNode is hand-maintained in code/src/java; drop JJTree's stub so the
         // two don't collide on the source path.
-        new File(outDir, 'SimpleNode.java').delete()
+        outDir.get().file('SimpleNode.java').asFile.delete()
     }
 }
 
-tasks.register('javacc', JavaExec) {
-    dependsOn 'jjtree'
-    def jjFile = new File(generatedJjtreeDir, 'pcgen/base/formula/parse/formula.jj')
-    def outDir = new File(generatedJavaccDir, 'pcgen/base/formula/parse')
-    inputs.file(jjFile)
+def javacc = tasks.register('javacc', JavaExec) {
+    group = 'build'
+    description = "Generates the formula parser from the JJTree grammar with JavaCC"
+    def jjFile = generatedJjtreeDir.map { it.file("${parserPackage}/formula.jj") }
+    def outDir = generatedJavaccDir.map { it.dir(parserPackage) }
+    // The annotated grammar is jjtree's output; consuming it wires the task order.
+    inputs.files(jjtree).withPropertyName('jjtreeOutput').withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir(generatedJavaccDir)
-    classpath = configurations.javacc
+    classpath = files(javaccClasspath)
     mainClass = 'javacc'
-    args "-OUTPUT_DIRECTORY=${outDir}", jjFile.absolutePath
     doFirst {
-        generatedJavaccDir.deleteDir()
-        outDir.mkdirs()
+        generatedJavaccDir.get().asFile.deleteDir()
+        outDir.get().asFile.mkdirs()
+        args "-OUTPUT_DIRECTORY=${outDir.get().asFile}", jjFile.get().asFile.absolutePath
     }
 }
 
-tasks.named('compileJava') {
-    dependsOn 'javacc'
+// The generator tasks' outputs are source directories, so compileJava (and the
+// IDE import) depend on them without an explicit dependsOn.
+sourceSets.main.java.srcDirs(jjtree, javacc)
+
+// Style checks cover the hand-written sources only, not the JJTree/JavaCC output.
+['checkstyleMain', 'pmdMain'].each { taskName ->
+    tasks.named(taskName, SourceTask) {
+        source = layout.projectDirectory.dir('code/src/java')
+    }
 }
 
-tasks.named('test') {
-    useJUnitPlatform()
-}

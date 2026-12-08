@@ -1,0 +1,35 @@
+/*
+ * The shared shape of PCGen's library subprojects (base, formula): sources under
+ * code/src, JUnit Jupiter tests, versions from the root version catalog.
+ */
+plugins {
+    id 'java-library'
+    id 'pcgen.java-conventions'
+}
+
+java {
+    modularity.inferModulePath = true
+}
+
+sourceSets {
+    main {
+        java { srcDirs = ['code/src/java'] }
+    }
+    test {
+        java { srcDirs = ['code/src/test'] }
+    }
+}
+
+def libs = versionCatalogs.named('libs')
+
+dependencies {
+    testImplementation platform(libs.findLibrary('junit-bom').get())
+    testImplementation libs.findLibrary('junit-jupiter-api').get()
+    testImplementation libs.findLibrary('junit-jupiter-params').get()
+    testRuntimeOnly libs.findLibrary('junit-jupiter-engine').get()
+    testRuntimeOnly libs.findLibrary('junit-platform-launcher').get()
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}

@@ -5,44 +5,51 @@
  *
  * Usage: ./gradlew deployAutobuild
  *
- * Note: buildTimestamp is defined in distribution.gradle (applied first).
+ * Note: buildClock is defined in distribution.gradle (applied first).
  */
-ext {
-    if (System.env.BUILD_NUMBER) {
-        destAutobuildDir = file('/home/pcgen1/public_html/autobuilds/')
-    } else {
-        destAutobuildDir = layout.buildDirectory.dir("autobuilds").get()
-    }
-}
+// Lazy in both modes: the server path on the autobuild host, build/autobuilds elsewhere.
+def destAutobuildDir = System.env.BUILD_NUMBER
+        ? layout.dir(providers.provider { file('/home/pcgen1/public_html/autobuilds/') })
+        : layout.buildDirectory.dir("autobuilds")
 
 tasks.register("copyDocs", Sync) {
+    group = 'autobuild'
+    description = "Copies the documentation into the autobuild site"
     from 'docs'
-    into destAutobuildDir.dir("pcgen-docs/")
+    into destAutobuildDir.map { it.dir("pcgen-docs") }
 }
 
+// The only task writing downloads/: it is a Sync, so it would delete anything another
+// task copied there (the installers used to be copied in by a separate task).
 tasks.register("copyDist", Sync) {
+    group = 'autobuild'
+    description = "Syncs the distribution zips and installers into the autobuild downloads"
     dependsOn buildDist
     from layout.buildDirectory.dir("distributions")
-    into destAutobuildDir.dir("downloads")
+    from releaseDir
+    into destAutobuildDir.map { it.dir("downloads") }
 }
 
 tasks.register("copySite", Copy) {
+    group = 'autobuild'
+    description = "Renders the autobuild site pages with the current version and build time"
     // Ensure this always runs - we don't want an incorrect date
     outputs.upToDateWhen { false }
     from layout.projectDirectory.dir("code/gradle/site")
     into destAutobuildDir
-    expand(copyright: Calendar.instance.get(Calendar.YEAR), version: version, timestamp: buildTimestamp,
-        simpleVersion: version.replaceAll('-SNAPSHOT', '').replaceAll(/\./, ''))
-}
-
-tasks.register("copyInstaller", Copy) {
-    // Ensure this always runs - we don't want an outdated installer
-    outputs.upToDateWhen { false }
-    from "${releaseDir}"
-    into destAutobuildDir.dir("downloads")
+    def clock = buildClock
+    usesService(clock)
+    def siteVersion = version.toString()
+    def simpleVersion = siteVersion.replaceAll('-SNAPSHOT', '').replaceAll(/\./, '')
+    eachFile {
+        def now = clock.get().timestamp
+        it.expand(copyright: now.year, version: siteVersion, timestamp: now, simpleVersion: simpleVersion)
+    }
 }
 
 // The Main Task
 tasks.register("deployAutobuild") {
-    dependsOn copyDocs, copyDist, copySite, copyInstaller
+    group = 'autobuild'
+    description = "Deploys docs, downloads and pages to the autobuild site"
+    dependsOn copyDocs, copyDist, copySite
 }

@@ -1,5 +1,8 @@
 import java.time.LocalDateTime
 
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
+
 /*
  * PCGen distributable generation tasks. This file specifies the
  * archives included in the PCGen autobuild and PCGen releases. It
@@ -7,18 +10,29 @@ import java.time.LocalDateTime
  *
  * Usage: ./gradlew builddist
  */
+/**
+ * Supplies one timestamp per build execution. Reading the clock while configuring
+ * would freeze the time into the configuration cache and stamp later builds with it.
+ */
+abstract class BuildClock implements BuildService<BuildServiceParameters.None> {
+    final LocalDateTime timestamp = LocalDateTime.now(Clock.systemUTC())
+}
+
 ext {
     zipRootFolder = "pcgen"
 
-    buildTimestamp = LocalDateTime.now(Clock.systemUTC())
+    buildClock = gradle.sharedServices.registerIfAbsent('pcgenBuildClock', BuildClock) {}
 
     autobuildSpec = copySpec{}
 
     if (System.env.BUILD_NUMBER) {
+        def clock = buildClock
+        def buildNumber = System.env.BUILD_NUMBER
+        def buildVersion = version.toString()
         autobuildSpec = copySpec {
             from('code/gradle/autobuild.template')
             rename('.+','autobuild.properties')
-            expand(buildnumber: System.env.BUILD_NUMBER, version: version, timestamp: buildTimestamp)
+            eachFile { it.expand(buildnumber: buildNumber, version: buildVersion, timestamp: clock.get().timestamp) }
         }
     }
 
@@ -31,6 +45,14 @@ ext {
             include 'vendordata/**'
             include 'homebrewdata/**'
             exclude 'data/zen_test'
+            // Supplied below straight from the fantasy masters, whether or not
+            // copyMasterSheets has made its in-place copies.
+            exclude masterSheetCopyPaths
+        }
+        masterSheetGenres.each { genre ->
+            into("outputsheets/d20/${genre}/htmlxml") {
+                from('outputsheets/d20/fantasy/htmlxml') { include masterSheetNames }
+            }
         }
     }
 
@@ -44,7 +66,11 @@ ext {
         from('.') {
             include 'pcgen_low_mem.bat'
             include 'plugins/**'
+            exclude 'plugins/*.jar'   // the built jars come from their tasks below
             include 'logging.properties'
+        }
+        into('plugins') {
+            from pluginJars
         }
         from('code') {
             include 'LICENSE'
@@ -52,9 +78,8 @@ ext {
     }
 
     libsDistsImage = copySpec {
-        from(layout.buildDirectory.dir("libs")) {
+        from(tasks.named("copyToLibs")) {
             into 'libs'
-            exclude 'pcgen-*.jar'
         }
     }
 
@@ -78,7 +103,10 @@ application {
 }
 
 tasks.named("run") {
-    dependsOn assemble, extractJavaFXLocal
+    // PCGen loads its token plugins from plugins/ and the genre output sheets from
+    // outputsheets/ in the working directory (the checkout), not from the classpath.
+    inputs.files(pluginJars).withPropertyName('pluginJars').withNormalizer(ClasspathNormalizer)
+    dependsOn copyMasterSheets
 
     def modsLibPath = layout.projectDirectory.dir("mods/lib").asFile.absolutePath
 
@@ -109,7 +137,8 @@ tasks.named("installDist") {
 }
 
 tasks.register("dataZip", Zip) {
-    dependsOn copyMasterSheets
+    group = 'distribution'
+    description = "Builds the data distribution zip"
     archiveClassifier.set('data')
     into(zipRootFolder) {
         with dataDistsImage
@@ -118,6 +147,8 @@ tasks.register("dataZip", Zip) {
 }
 
 tasks.register("docsZip", Zip) {
+    group = 'distribution'
+    description = "Builds the documentation distribution zip"
     archiveClassifier.set('docs')
     into(zipRootFolder) {
         with docsDistsImage
@@ -126,7 +157,8 @@ tasks.register("docsZip", Zip) {
 }
 
 tasks.register("programZip", Zip) {
-    dependsOn converterJar
+    group = 'distribution'
+    description = "Builds the program distribution zip (scripts, plugins, licence)"
     archiveClassifier.set('program')
     into(zipRootFolder) {
         with programScriptImage
@@ -135,7 +167,8 @@ tasks.register("programZip", Zip) {
 }
 
 tasks.register("libsZip", Zip) {
-    dependsOn copyToLibs
+    group = 'distribution'
+    description = "Builds the runtime libraries distribution zip"
     archiveClassifier.set('libs')
     into(zipRootFolder) {
         with libsDistsImage
@@ -143,7 +176,13 @@ tasks.register("libsZip", Zip) {
     }
 }
 
+// Every task that copies autobuildSpec reads the build clock.
+['installDist', 'distZip', 'distTar', 'dataZip', 'docsZip', 'programZip', 'libsZip'].each { taskName ->
+    tasks.named(taskName) { usesService(buildClock) }
+}
+
 tasks.register("buildDist") {
+    group = 'distribution'
     dependsOn dataZip, docsZip, programZip, libsZip, jlinkZip
     description = "Build the five zip files (docs, data, program, libs and full) which comprise the autobuild distribution."
 }

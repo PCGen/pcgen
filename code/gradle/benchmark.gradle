@@ -33,7 +33,6 @@ dependencies {
 tasks.register("benchmark", JavaExec) {
     group = 'verification'
     description = 'Runs the JMH micro-benchmarks (code/src/jmh).'
-    dependsOn tasks.named('jmhClasses')
     mainClass = 'org.openjdk.jmh.Main'
     classpath = sourceSets.jmh.runtimeClasspath
     jvmArgs = [

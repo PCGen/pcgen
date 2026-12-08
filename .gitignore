@@ -35,7 +35,6 @@ code/src/jmh/generated/
 hs_err_*.log
 
 # Checkstyle configuration
-checkstyle-cachefile
 .checkstyle
 
 # Exclude most? equipment and party sheets (which are generated?)
