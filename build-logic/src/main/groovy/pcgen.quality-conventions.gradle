@@ -1,0 +1,66 @@
+/*
+ * Checkstyle, PMD and SpotBugs with the shared rules in the root code/standards directory.
+ * Run them with `./gradlew allReports`; only SpotBugs is part of `check`.
+ */
+import com.github.spotbugs.snom.Confidence
+
+plugins {
+    id 'java'
+    id 'checkstyle'
+    id 'pmd'
+    id 'com.github.spotbugs'
+}
+
+def standards = isolated.rootProject.projectDirectory.dir('code/standards')
+def libs = versionCatalogs.named('libs')
+
+checkstyle {
+    configFile = standards.file('checkstyle.xml').asFile
+    configProperties = [samedir: standards.asFile.path]
+    showViolations = true
+    toolVersion = libs.findVersion('checkstyle').get().requiredVersion
+    sourceSets = []
+}
+
+tasks.withType(Checkstyle).configureEach {
+    exclude '**/module-info.java'
+}
+
+pmd {
+    // turn off the default rules
+    ruleSets = []
+    ruleSetFiles = files(standards.file('ruleset.xml'))
+    consoleOutput = true
+    sourceSets = []
+    toolVersion = libs.findVersion('pmd').get().requiredVersion
+    incrementalAnalysis = true
+    ignoreFailures = true
+}
+
+// TODO fix the outstanding bugs and then remove the ignoreFailures
+spotbugs {
+    toolVersion = libs.findVersion('spotbugs-tool').get().requiredVersion
+    excludeFilter = standards.file('spotbugs_ignore.xml')
+    omitVisitors = ['Naming', 'CrossSiteScripting', 'DontUseEnum', 'DoInsideDoPrivileged']
+    // valueOf: Groovy resolves Confidence.LOW to the constant's nested class, not the value.
+    reportLevel = Confidence.valueOf('LOW')
+    ignoreFailures = true
+}
+
+dependencies {
+    spotbugsPlugins libs.findLibrary('findsecbugs-plugin').get()
+}
+
+tasks.named('spotbugsMain') {
+    reports {
+        xml.required = false
+        html.required = true
+        html.stylesheet = resources.text.fromFile(standards.file('fancy-hist.xsl'))
+    }
+}
+
+tasks.register('allReports') {
+    group = 'verification'
+    description = "Runs Checkstyle, PMD and SpotBugs on the main sources"
+    dependsOn tasks.named('checkstyleMain'), tasks.named('pmdMain'), tasks.named('spotbugsMain')
+}

@@ -1,2 +1,14 @@
 // Convention plugins shared by the PCGen root project and its base/formula subprojects.
+dependencyResolutionManagement {
+    repositories {
+        gradlePluginPortal()
+    }
+    versionCatalogs {
+        // The root catalog: plugin and tool versions have a single source of truth.
+        libs {
+            from(files('../gradle/libs.versions.toml'))
+        }
+    }
+}
+
 rootProject.name = 'build-logic'

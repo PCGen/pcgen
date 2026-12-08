@@ -26,9 +26,7 @@ import org.beryx.jlink.data.JdepsUsage
 plugins {
     id 'pcgen.java-conventions'                         // Shared Java settings (build-logic)
     id 'application'                                    // Creating application bundles
-    id 'checkstyle'                                     // Checkstyle for Java, configured further below
-    alias(libs.plugins.spotbugs)                        // Spotbugs for Java
-    id 'pmd'                                            // PMD for Java, configured further below
+    id 'pcgen.quality-conventions'                      // Checkstyle, PMD, SpotBugs (build-logic)
     alias(libs.plugins.undercouch.download)             // Shows download percentage
     alias(libs.plugins.task.tree)                       // Prints the task dependency tree
     alias(libs.plugins.beryx.jlink)                     // Creates custom runtimes with jlink
@@ -255,8 +253,6 @@ dependencies {
     testImplementation libs.openjfx.monocle
 
     testImplementation libs.bundles.xmlunit
-
-    spotbugsPlugins libs.findsecbugs.plugin
 }
 
 jar {
@@ -865,7 +861,6 @@ tasks.withType(JavaCompile).configureEach {
 // Bring in the rest of the gradle build config
 apply from: 'code/gradle/distribution.gradle'
 apply from: 'code/gradle/autobuild.gradle'    // depends on distribution.gradle
-apply from: 'code/gradle/reporting.gradle'
 apply from: 'code/gradle/release.gradle'
 apply from: 'code/gradle/benchmark.gradle'
 

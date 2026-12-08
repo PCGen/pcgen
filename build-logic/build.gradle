@@ -1,3 +1,8 @@
 plugins {
     id 'groovy-gradle-plugin'
 }
+
+dependencies {
+    // Puts the SpotBugs plugin on the convention plugins' classpath (pcgen.quality-conventions).
+    implementation libs.plugins.spotbugs.map { "${it.pluginId}:${it.pluginId}.gradle.plugin:${it.version}" }
+}
