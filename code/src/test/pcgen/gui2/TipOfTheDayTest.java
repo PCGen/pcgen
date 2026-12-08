@@ -362,8 +362,27 @@ class TipOfTheDayTest
 				stage.close();
 			}
 		}).get(5, TimeUnit.SECONDS);
+		awaitDeleted(document);
+		awaitDeleted(document.getParent());
+	}
+
+	/** Stands in for Windows, where a file still open by WebView's loader cannot be deleted yet. */
+	@Test
+	void closing_retriesDeletionUntilTheDirectoryCanBeRemoved() throws Exception
+	{
+		openDialog();
+		Path document = Path.of(URI.create(asyncFx(engine::getLocation).get(5, TimeUnit.SECONDS)));
+		Path blocker = Files.createFile(document.getParent().resolve("blocker"));
+		asyncFx(stage::close).get(5, TimeUnit.SECONDS);
+		awaitDeleted(document);
 		waitForFxEvents();
-		assertFalse(Files.exists(document));
-		assertFalse(Files.exists(document.getParent()));
+		assertTrue(Files.exists(document.getParent()), "A non-empty directory cannot be deleted yet");
+		Files.delete(blocker);
+		awaitDeleted(document.getParent());
+	}
+
+	private static void awaitDeleted(Path path) throws Exception
+	{
+		waitFor(5, TimeUnit.SECONDS, () -> !Files.exists(path));
 	}
 }
