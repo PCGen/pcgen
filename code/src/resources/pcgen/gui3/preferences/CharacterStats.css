@@ -48,7 +48,7 @@
 
 .purchase-mode .pm-right-column {
     -fx-spacing: 10;
-    /* No right padding: the column's right edge lines up with the OK button. */
+    /* No right padding: the column's right edge lines up with the button bar's last button. */
     -fx-padding: 0 0 3 0;
 }
 
