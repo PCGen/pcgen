@@ -27,6 +27,7 @@ import static org.testfx.util.WaitForAsyncUtils.asyncFx;
 import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -44,6 +45,7 @@ import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DialogPane;
@@ -62,6 +64,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.Start;
 
@@ -176,30 +180,35 @@ class PurchaseModeControllerTest
 		assertTrue(added, "OK in the New Purchase Method dialog must add the method");
 	}
 
-	@Test
-	void rightColumn_should_alignItsControlsWithTheOkButton() throws Exception
+	/** Each platform order puts a different button last: Windows ends with Cancel, not OK. */
+	@ParameterizedTest
+	@ValueSource(strings = {ButtonBar.BUTTON_ORDER_MAC_OS, ButtonBar.BUTTON_ORDER_LINUX,
+			ButtonBar.BUTTON_ORDER_WINDOWS})
+	void rightColumn_should_alignItsControlsWithTheLastButton(String buttonOrder) throws Exception
 	{
 		withController(form -> {
+			ButtonBar bar = (ButtonBar) form.root().lookup(".button-bar");
+			bar.setButtonOrder(buttonOrder);
 			stage.sizeToScene();
 			form.root().applyCss();
 			form.root().layout();
-			Node ok = form.root().lookup(".button-bar").lookupAll(".button").stream()
-					.filter(node -> ((Button) node).isDefaultButton())
-					.findFirst().orElseThrow();
-			double okRight = rightEdge(ok);
+			Node last = bar.lookupAll(".button").stream()
+					.max(Comparator.comparingDouble(PurchaseModeControllerTest::rightEdge))
+					.orElseThrow();
+			double lastRight = rightEdge(last);
 			for (String selector : List.of("#minSpinner", "#maxSpinner", ".method-card"))
 			{
-				assertEquals(okRight, rightEdge(form.root().lookup(selector)), 0.5,
-						selector + " must end where the OK button ends");
+				assertEquals(lastRight, rightEdge(form.root().lookup(selector)), 0.5,
+						selector + " must end where the last button ends");
 			}
 			Node minSpinner = form.root().lookup("#minSpinner");
 			Node minLabel = form.root().lookup(".pm-field-group > .label");
-			double okBottomGap = form.root().getHeight() - ok.localToScene(ok.getLayoutBounds()).getMaxY();
+			double bottomGap = form.root().getHeight() - last.localToScene(last.getLayoutBounds()).getMaxY();
 			double columnTop = minLabel.localToScene(minLabel.getLayoutBounds()).getMinY();
 			double tableGap = minSpinner.localToScene(minSpinner.getLayoutBounds()).getMinX()
 					- rightEdge(form.costTable());
-			assertEquals(okBottomGap, columnTop, 0.5, "Top gap must match the gap below OK");
-			assertEquals(okBottomGap, tableGap, 0.5, "Gap after the table must match the gap below OK");
+			assertEquals(bottomGap, columnTop, 0.5, "Top gap must match the gap below the buttons");
+			assertEquals(bottomGap, tableGap, 0.5, "Gap after the table must match the gap below the buttons");
 		});
 	}
 

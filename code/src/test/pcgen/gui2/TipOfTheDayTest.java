@@ -26,6 +26,7 @@ import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 
 import java.lang.reflect.Field;
 import java.net.URI;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
@@ -363,7 +364,19 @@ class TipOfTheDayTest
 			}
 		}).get(5, TimeUnit.SECONDS);
 		waitForFxEvents();
-		assertFalse(Files.exists(document));
-		assertFalse(Files.exists(document.getParent()));
+		if (FileSystems.getDefault().supportedFileAttributeViews().contains("posix"))
+		{
+			assertFalse(Files.exists(document));
+			assertFalse(Files.exists(document.getParent()));
+		}
+		else if (Files.exists(document.getParent()))
+		{
+			// Windows may still hold the reloading document open; it is then deleted on exit.
+			// The cancelled reload must not have written a new document after close.
+			try (var remaining = Files.list(document.getParent()))
+			{
+				assertTrue(remaining.allMatch(document::equals), "No document may be written after close");
+			}
+		}
 	}
 }

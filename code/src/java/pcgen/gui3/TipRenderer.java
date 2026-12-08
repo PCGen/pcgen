@@ -22,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.function.Supplier;
+import java.util.logging.Level;
 
 import pcgen.util.Logging;
 
@@ -117,27 +118,47 @@ public final class TipRenderer implements AutoCloseable
 		}
 	}
 
-	/** Cancels pending loads and deletes the private document and directory. Idempotent. */
+	/**
+	 * Cancels pending loads and deletes the private document and directory. Idempotent.
+	 * Windows cannot delete a file WebView's loader still has open; that leftover is deleted on exit.
+	 */
 	@Override
 	public void close()
 	{
 		GuiAssertions.assertIsJavaFXThread();
 		closed = true;
 		engine.getLoadWorker().cancel();
+		boolean documentLeft = !deleteNow(document);
+		boolean directoryLeft = !deleteNow(directory);
+		// deleteOnExit runs in reverse registration order: register the directory before its file.
+		if (directoryLeft)
+		{
+			directory.toFile().deleteOnExit();
+		}
+		if (documentLeft)
+		{
+			document.toFile().deleteOnExit();
+		}
+		document = null;
+		directory = null;
+	}
+
+	/** @return {@code true} when {@code path} is absent or now deleted */
+	private static boolean deleteNow(Path path)
+	{
+		if (path == null)
+		{
+			return true;
+		}
 		try
 		{
-			if (document != null)
-			{
-				Files.deleteIfExists(document);
-			}
-			if (directory != null)
-			{
-				Files.deleteIfExists(directory);
-			}
+			Files.deleteIfExists(path);
+			return true;
 		}
-		catch (IOException exception)
+		catch (IOException stillInUse)
 		{
-			Logging.errorPrint("Unable to delete Tip of the Day document", exception);
+			Logging.log(Level.WARNING, "Deleting Tip of the Day file on exit: " + path, stillInUse);
+			return false;
 		}
 	}
 }
