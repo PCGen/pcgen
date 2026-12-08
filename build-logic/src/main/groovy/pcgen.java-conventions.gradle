@@ -3,6 +3,8 @@
  */
 plugins {
     id 'java'
+    // Every PCGen project is checked against the same code/standards rules.
+    id 'pcgen.quality-conventions'
 }
 
 group = 'net.sourceforge.pcgen'

@@ -70,3 +70,10 @@ def javacc = tasks.register('javacc', JavaExec) {
 // IDE import) depend on them without an explicit dependsOn.
 sourceSets.main.java.srcDirs(jjtree, javacc)
 
+// Style checks cover the hand-written sources only, not the JJTree/JavaCC output.
+['checkstyleMain', 'pmdMain'].each { taskName ->
+    tasks.named(taskName, SourceTask) {
+        source = layout.projectDirectory.dir('code/src/java')
+    }
+}
+

@@ -24,9 +24,8 @@ import org.beryx.jlink.data.JdepsUsage
  * being used (should be through gradlew).
  */
 plugins {
-    id 'pcgen.java-conventions'                         // Shared Java settings (build-logic)
+    id 'pcgen.java-conventions'                         // Shared Java settings and Checkstyle/PMD/SpotBugs (build-logic)
     id 'application'                                    // Creating application bundles
-    id 'pcgen.quality-conventions'                      // Checkstyle, PMD, SpotBugs (build-logic)
     alias(libs.plugins.undercouch.download)             // Shows download percentage
     alias(libs.plugins.task.tree)                       // Prints the task dependency tree
     alias(libs.plugins.beryx.jlink)                     // Creates custom runtimes with jlink
