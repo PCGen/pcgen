@@ -22,14 +22,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.function.Supplier;
+import java.util.logging.Level;
 
 import pcgen.util.Logging;
 
-import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.concurrent.Worker;
 import javafx.scene.web.WebEngine;
-import javafx.util.Duration;
 
 /**
  * Owns one tip view's private HTML document. A file origin makes the native Reload action
@@ -37,9 +36,6 @@ import javafx.util.Duration;
  */
 public final class TipRenderer implements AutoCloseable
 {
-	private static final int DELETE_ATTEMPTS = 50;
-	private static final Duration DELETE_RETRY_DELAY = Duration.millis(100);
-
 	private final WebEngine engine;
 	private Path directory;
 	private Path document;
@@ -124,7 +120,7 @@ public final class TipRenderer implements AutoCloseable
 
 	/**
 	 * Cancels pending loads and deletes the private document and directory. Idempotent.
-	 * Windows cannot delete a file WebView's loader still has open, so deletion is retried briefly.
+	 * Windows cannot delete a file WebView's loader still has open; that leftover is deleted on exit.
 	 */
 	@Override
 	public void close()
@@ -132,51 +128,37 @@ public final class TipRenderer implements AutoCloseable
 		GuiAssertions.assertIsJavaFXThread();
 		closed = true;
 		engine.getLoadWorker().cancel();
-		deleteFiles(DELETE_ATTEMPTS);
+		boolean documentLeft = !deleteNow(document);
+		boolean directoryLeft = !deleteNow(directory);
+		// deleteOnExit runs in reverse registration order: register the directory before its file.
+		if (directoryLeft)
+		{
+			directory.toFile().deleteOnExit();
+		}
+		if (documentLeft)
+		{
+			document.toFile().deleteOnExit();
+		}
+		document = null;
+		directory = null;
 	}
 
-	/** Deletes what remains, retrying on FX until the attempts run out, then defers to JVM exit. */
-	private void deleteFiles(int attemptsLeft)
-	{
-		document = deleteIfPossible(document);
-		directory = deleteIfPossible(directory);
-		if (document == null && directory == null)
-		{
-			return;
-		}
-		if (attemptsLeft > 1)
-		{
-			var retry = new PauseTransition(DELETE_RETRY_DELAY);
-			retry.setOnFinished(_ -> deleteFiles(attemptsLeft - 1));
-			retry.play();
-			return;
-		}
-		// Registered directory first: deleteOnExit runs in reverse order, so the file goes first.
-		for (Path leftover : new Path[]{directory, document})
-		{
-			if (leftover != null)
-			{
-				Logging.errorPrint("Unable to delete Tip of the Day file " + leftover + "; deleting on exit");
-				leftover.toFile().deleteOnExit();
-			}
-		}
-	}
-
-	/** @return {@code null} once {@code path} is gone, otherwise {@code path} for another attempt */
-	private static Path deleteIfPossible(Path path)
+	/** @return {@code true} when {@code path} is absent or now deleted */
+	private static boolean deleteNow(Path path)
 	{
 		if (path == null)
 		{
-			return null;
+			return true;
 		}
 		try
 		{
 			Files.deleteIfExists(path);
-			return null;
+			return true;
 		}
 		catch (IOException stillInUse)
 		{
-			return path;
+			Logging.log(Level.WARNING, "Deleting Tip of the Day file on exit: " + path, stillInUse);
+			return false;
 		}
 	}
 }

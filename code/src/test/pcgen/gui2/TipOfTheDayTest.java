@@ -26,6 +26,7 @@ import static org.testfx.util.WaitForAsyncUtils.waitForFxEvents;
 
 import java.lang.reflect.Field;
 import java.net.URI;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
@@ -362,27 +363,20 @@ class TipOfTheDayTest
 				stage.close();
 			}
 		}).get(5, TimeUnit.SECONDS);
-		awaitDeleted(document);
-		awaitDeleted(document.getParent());
-	}
-
-	/** Stands in for Windows, where a file still open by WebView's loader cannot be deleted yet. */
-	@Test
-	void closing_retriesDeletionUntilTheDirectoryCanBeRemoved() throws Exception
-	{
-		openDialog();
-		Path document = Path.of(URI.create(asyncFx(engine::getLocation).get(5, TimeUnit.SECONDS)));
-		Path blocker = Files.createFile(document.getParent().resolve("blocker"));
-		asyncFx(stage::close).get(5, TimeUnit.SECONDS);
-		awaitDeleted(document);
 		waitForFxEvents();
-		assertTrue(Files.exists(document.getParent()), "A non-empty directory cannot be deleted yet");
-		Files.delete(blocker);
-		awaitDeleted(document.getParent());
-	}
-
-	private static void awaitDeleted(Path path) throws Exception
-	{
-		waitFor(5, TimeUnit.SECONDS, () -> !Files.exists(path));
+		if (FileSystems.getDefault().supportedFileAttributeViews().contains("posix"))
+		{
+			assertFalse(Files.exists(document));
+			assertFalse(Files.exists(document.getParent()));
+		}
+		else
+		{
+			// Windows may still hold the reloading document open; it is then deleted on exit.
+			// The cancelled reload must not have written a new document after close.
+			try (var remaining = Files.list(document.getParent()))
+			{
+				assertTrue(remaining.allMatch(document::equals), "No document may be written after close");
+			}
+		}
 	}
 }
