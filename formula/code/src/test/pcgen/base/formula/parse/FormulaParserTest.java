@@ -1181,19 +1181,46 @@ class FormulaParserTest
 		}
 	}
 
-	//Our syntax is not perfect, but it's not like there aren't other ways to do this...
-	//	@Test
-	//	public void testExponentNegative()
-	//	{
-	//		try
-	//		{
-	//			doTest("3^-4");
-	//		}
-	//		catch (ParseException e)
-	//		{
-	//			fail("Encountered Unexpected Exception: " + e.getMessage());
-	//		}
-	//	}
+	@Test
+	void testExponentNegative()
+	{
+		try
+		{
+			doTest("3^-4");
+		}
+		catch (ParseException e)
+		{
+			fail("Encountered Unexpected Exception: " + e.getMessage());
+		}
+	}
+
+	@Test
+	void testExponentNegativeNoTrailing()
+	{
+		try
+		{
+			doTest("2^-");
+			fail("Expected Parse Error with no value after the minus");
+		}
+		catch (ParseException e)
+		{
+			//Yep
+		}
+	}
+
+	@Test
+	void testExponentDoubleNegative()
+	{
+		try
+		{
+			doTest("2^--3");
+			fail("Expected Parse Error with two minus signs in the exponent");
+		}
+		catch (ParseException e)
+		{
+			//Yep
+		}
+	}
 
 	@Test
 	void testExponentMultiple()

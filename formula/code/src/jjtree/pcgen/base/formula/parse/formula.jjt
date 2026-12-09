@@ -279,9 +279,24 @@ void exponExpr()
 	{
 		primitiveExpr()
 		(
-			<POW> primitiveExpr() #Expon(2)
+			<POW> exponentExpr() #Expon(2)
 			{ ((SimpleNode) jjtree.peekNode()).setOperator(Operator.EXP); }
 		)*
+	}
+
+/*
+ * The right side of ^ may carry its own minus sign (2^-3), so the exponent
+ * is not forced into parentheses. A leading minus on the base still applies
+ * to the whole power: -2^2 is -(2^2).
+ */
+void exponentExpr()
+	#void : { Token t = null; }
+	{
+		( t=<MINUS> )? primitiveExpr() #UnaryMinus(t != null)
+		{
+		   SimpleNode n = ((SimpleNode) jjtree.peekNode());
+		   if (n instanceof ASTUnaryMinus) n.setOperator(Operator.MINUS);
+		}
 	}
 
 
