@@ -7,12 +7,15 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class GracefulExitTest
 {
+	private static final RuntimeException EXIT_EXCEPTION = new IllegalStateException("Test exception");
+
 	public static final ExitFunction EXIT_FUNCTION_WITH_EXCEPTION = status -> {
-		throw new RuntimeException("Test exception");
+		throw EXIT_EXCEPTION;
 	};
 
 	@BeforeEach
@@ -33,7 +36,9 @@ class GracefulExitTest
 	void testExitWithThrownException()
 	{
 		GracefulExit.registerExitFunction(EXIT_FUNCTION_WITH_EXCEPTION);
-		assertThrows(RuntimeException.class, () -> GracefulExit.exit(0), "Should throw an exception");
+		RuntimeException thrown =
+				assertThrows(RuntimeException.class, () -> GracefulExit.exit(0), "Should throw an exception");
+		assertSame(EXIT_EXCEPTION, thrown, "The exit function's own exception must propagate unchanged");
 	}
 
 	@Test

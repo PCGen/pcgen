@@ -1380,8 +1380,8 @@ public abstract class CDOMObject extends ConcretePrereqObject
 	}
 
 	/**
-	 * Returns the List of children of the given child type. Returns null if this
-	 * CDOMObject has no children of the given type.
+	 * Returns the List of children of the given child type. Returns an empty list
+	 * if this CDOMObject has no children of the given type.
 	 *
 	 * @param childType
 	 *            The child type for which the list of children should be returned
@@ -1391,7 +1391,7 @@ public abstract class CDOMObject extends ConcretePrereqObject
 	public List<PCGenScoped> getChildren(String childType)
 	{
 		//none by default
-		return null;
+		return Collections.emptyList();
 	}
 
 	/**

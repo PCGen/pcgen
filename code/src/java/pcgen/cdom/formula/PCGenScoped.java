@@ -59,8 +59,9 @@ public interface PCGenScoped extends VarContainer, VarScoped
 	public List<String> getChildTypes();
 
 	/**
-	 * Returns the List of children of the given child type. Returns null if this
-	 * PCGenScoped has no children of the given type.
+	 * Returns the List of children of the given child type. Will not return null
+	 * (if this PCGenScoped has no children of the given type, return an empty
+	 * list instead).
 	 *
 	 * @param childType
 	 *            The child type for which the list of children should be returned

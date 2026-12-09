@@ -20,6 +20,7 @@ package pcgen.base.util;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -218,7 +219,7 @@ class IdentityListTest
 		ls.remove(b1);
 		assertEquals(1, ls.size());
 		assertFalse(ls.isEmpty());
-		assertTrue(a1 == ls.get(0));
+		assertSame(a1, ls.get(0));
 	}
 
 	@Test
@@ -240,11 +241,11 @@ class IdentityListTest
 		assertTrue(iter.hasNext());
 		Object o1 = iter.next();
 		//Yes, this needs to be an identity test, not .equals
-		assertTrue(o1 == a1);
+		assertSame(a1, o1);
 		assertTrue(iter.hasNext());
 		Object o2 = iter.next();
 		//Yes, this needs to be an identity test, not .equals
-		assertTrue(o2 == b2);
+		assertSame(b2, o2);
 		assertFalse(iter.hasNext());
 		assertThrows(NoSuchElementException.class, () -> iter.next());
 	}
@@ -265,17 +266,17 @@ class IdentityListTest
 		assertTrue(iter.hasNext());
 		Object o1 = iter.next();
 		//Yes, this needs to be an identity test, not .equals
-		assertTrue(o1 == a1);
+		assertSame(a1, o1);
 		assertTrue(iter.hasNext());
 		Object o2 = iter.next();
 		//Yes, this needs to be an identity test, not .equals
-		assertTrue(o2 == b1);
+		assertSame(b1, o2);
 		iter.remove();
 		assertFalse(ls.contains(o2));
 		assertTrue(ls.contains(a1));
 		Object o3 = iter.next();
 		//Yes, this needs to be an identity test, not .equals
-		assertTrue(o3 == b2);
+		assertSame(b2, o3);
 		assertFalse(iter.hasNext());
 		assertThrows(NoSuchElementException.class, () -> iter.next());
 	}
