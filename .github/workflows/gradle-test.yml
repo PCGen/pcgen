@@ -149,7 +149,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+        # The nightly's platforms, plus the newest Arm runner: releases build on 24.04-arm,
+        # but the launcher must also start on a current distribution.
+        os: [ubuntu-latest, ubuntu-24.04-arm, ubuntu-26.04-arm, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
 
     steps:
