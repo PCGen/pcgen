@@ -21,7 +21,7 @@ import pcgen.cdom.content.VarModifier;
 /**
  * A VarContainer is an object that can contain Modifiers.
  */
-public interface VarContainer
+public interface VarContainer extends ConcreteClassProvider
 {
 	/**
 	 * Returns an array of the local VarModifiers in this VarContainer.

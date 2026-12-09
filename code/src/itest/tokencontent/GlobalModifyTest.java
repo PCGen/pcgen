@@ -16,6 +16,7 @@
 package tokencontent;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -29,6 +30,7 @@ import pcgen.cdom.facet.EquippedEquipmentFacet;
 import pcgen.cdom.facet.FacetLibrary;
 import pcgen.cdom.facet.SolverManagerFacet;
 import pcgen.cdom.formula.VariableUtilities;
+import pcgen.core.Campaign;
 import pcgen.core.Equipment;
 import pcgen.core.EquipmentModifier;
 import pcgen.rules.persistence.token.CDOMToken;
@@ -60,6 +62,16 @@ class GlobalModifyTest extends AbstractContentTokenTest
 		TokenRegistration.register(SMF);
 		context.getVariableContext().assertLegalVariableID("MyVar",
 			context.getActiveScope(), FormatUtilities.NUMBER_MANAGER);
+	}
+
+	/** MODIFY belongs in the Global Modifier file, not in Campaign files (CODE-3299). */
+	@Override
+	@Test
+	public void testFromCampaign()
+	{
+		Campaign source = create(Campaign.class, "Source");
+		ParseResult result = token.parseToken(context, source, "MyVar|SET|30");
+		assertFalse(result.passed());
 	}
 
 	@Override

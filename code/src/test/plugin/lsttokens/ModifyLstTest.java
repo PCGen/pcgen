@@ -18,6 +18,7 @@
 package plugin.lsttokens;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.URISyntaxException;
 
@@ -25,6 +26,8 @@ import pcgen.base.util.FormatManager;
 import pcgen.cdom.base.VarContainer;
 import pcgen.cdom.base.VarHolder;
 import pcgen.cdom.formula.scope.PCGenScope;
+import pcgen.core.Campaign;
+import pcgen.core.Language;
 import pcgen.core.PCTemplate;
 import pcgen.persistence.PersistenceLayerException;
 import pcgen.rules.context.LoadContext;
@@ -214,13 +217,26 @@ class ModifyLstTest extends AbstractGlobalTokenTestCase
 		runRoundRobin("MyVar|ADD|3|PRIORITY=1090");
 	}
 
-	//TODO Ignore for now; reactivate later, see CODE-3299
-//	@Test
-//	public void testInvalidObject()
-//	{
-//		assertFalse(token.parseToken(primaryContext, new Campaign(),
-//				"MyVar|ADD|3").passed());
-//	}
+	@Test
+	void testInvalidCampaign()
+	{
+		assertFalse(token.parseToken(primaryContext, new Campaign(), "MyVar|ADD|3").passed());
+	}
+
+	@Test
+	void testInvalidUngranted()
+	{
+		assertFalse(token.parseToken(primaryContext, new Language(), "MyVar|ADD|3").passed());
+	}
+
+	/** Data loading hands the token a staging proxy, not the object itself (CODE-3299). */
+	@Test
+	void testLoadingRejectsCampaignAndUngranted()
+	{
+		assertTrue(primaryContext.processToken(primaryProf, "MODIFY", "MyVar|ADD|3"));
+		assertFalse(primaryContext.processToken(new Campaign(), "MODIFY", "MyVar|ADD|3"));
+		assertFalse(primaryContext.processToken(new Language(), "MODIFY", "MyVar|ADD|3"));
+	}
 
 	@Override
 	protected String getLegalValue()

@@ -54,6 +54,14 @@ public class ModifyOtherLst extends AbstractNonEmptyToken<VarHolder>
 	@Override
 	public ParseResult parseNonEmptyToken(LoadContext context, VarHolder obj, String value)
 	{
+		try
+		{
+			ModifyLst.checkHolder(obj, getTokenName());
+		}
+		catch (ModifyException e)
+		{
+			return new ParseResult.Fail(e.getMessage());
+		}
 		ParsingSeparator sep = new ParsingSeparator(value, '|');
 		sep.addGroupingPair('[', ']');
 		sep.addGroupingPair('(', ')');
