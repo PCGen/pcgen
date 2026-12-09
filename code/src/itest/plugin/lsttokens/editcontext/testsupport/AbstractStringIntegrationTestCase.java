@@ -17,6 +17,8 @@
  */
 package plugin.lsttokens.editcontext.testsupport;
 
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
 import pcgen.cdom.base.CDOMObject;
 import pcgen.cdom.base.Constants;
 import pcgen.persistence.PersistenceLayerException;
@@ -62,26 +64,22 @@ public abstract class AbstractStringIntegrationTestCase<T extends CDOMObject>
 	@Test
 	public void testRoundRobinDotClear() throws PersistenceLayerException
 	{
-		if (isClearLegal())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "Finger Lakes");
-			commit(modCampaign, tc, Constants.LST_DOT_CLEAR);
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isClearLegal());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "Finger Lakes");
+		commit(modCampaign, tc, Constants.LST_DOT_CLEAR);
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinDotClearSet() throws PersistenceLayerException
 	{
-		if (isClearLegal())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, Constants.LST_DOT_CLEAR, "Finger Lakes");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isClearLegal());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, Constants.LST_DOT_CLEAR, "Finger Lakes");
+		completeRoundRobin(tc);
 	}
 
 	@Test

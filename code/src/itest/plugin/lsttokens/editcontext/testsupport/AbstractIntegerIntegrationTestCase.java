@@ -18,6 +18,7 @@
 package plugin.lsttokens.editcontext.testsupport;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.net.URISyntaxException;
 
@@ -77,116 +78,100 @@ public abstract class AbstractIntegerIntegrationTestCase<T extends CDOMObject>
 	@Test
 	public void testRoundRobinSimple() throws PersistenceLayerException
 	{
-		if (isPositiveAllowed())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "1");
-			commit(modCampaign, tc, "2");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isPositiveAllowed());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "1");
+		commit(modCampaign, tc, "2");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinSimpleOverwrite()
 		throws PersistenceLayerException
 	{
-		if (isPositiveAllowed() && doesOverwrite())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "1");
-			commit(testCampaign, tc, "2");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isPositiveAllowed() && doesOverwrite());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "1");
+		commit(testCampaign, tc, "2");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinNegativeOverwrite()
 		throws PersistenceLayerException
 	{
-		if (isNegativeAllowed() && doesOverwrite())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "-1");
-			commit(testCampaign, tc, "-2");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isNegativeAllowed() && doesOverwrite());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "-1");
+		commit(testCampaign, tc, "-2");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinSimpleAppend() throws PersistenceLayerException
 	{
-		if (isPositiveAllowed() && !doesOverwrite())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "1");
-			commit(testCampaign, tc, "2");
-			tc.putText(testCampaign.getURI(), "1", "2");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isPositiveAllowed() && !doesOverwrite());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "1");
+		commit(testCampaign, tc, "2");
+		tc.putText(testCampaign.getURI(), "1", "2");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinNegativeAppend() throws PersistenceLayerException
 	{
-		if (isNegativeAllowed() && !doesOverwrite())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "-1");
-			commit(testCampaign, tc, "-2");
-			tc.putText(testCampaign.getURI(), "-1", "-2");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isNegativeAllowed() && !doesOverwrite());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "-1");
+		commit(testCampaign, tc, "-2");
+		tc.putText(testCampaign.getURI(), "-1", "-2");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinIdentical() throws PersistenceLayerException
 	{
-		if (isPositiveAllowed())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "1");
-			commit(modCampaign, tc, "1");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isPositiveAllowed());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "1");
+		commit(modCampaign, tc, "1");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinZero() throws PersistenceLayerException
 	{
-		if (isZeroAllowed())
+		assumeTrue(isZeroAllowed());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		if (isNegativeAllowed())
 		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			if (isNegativeAllowed())
-			{
-				commit(testCampaign, tc, "-4");
-			}
-			else
-			{
-				commit(testCampaign, tc, "1");
-			}
-			commit(modCampaign, tc, "0");
-			completeRoundRobin(tc);
+			commit(testCampaign, tc, "-4");
 		}
+		else
+		{
+			commit(testCampaign, tc, "1");
+		}
+		commit(modCampaign, tc, "0");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinNegative() throws PersistenceLayerException
 	{
-		if (isNegativeAllowed())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "-1");
-			commit(modCampaign, tc, "-2");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isNegativeAllowed());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "-1");
+		commit(modCampaign, tc, "-2");
+		completeRoundRobin(tc);
 	}
 
 	@Test
@@ -226,66 +211,58 @@ public abstract class AbstractIntegerIntegrationTestCase<T extends CDOMObject>
 	@Test
 	public void testRoundRobinSimpleClear() throws PersistenceLayerException
 	{
-		if (isClearAllowed())
+		assumeTrue(isClearAllowed());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, Constants.LST_DOT_CLEAR);
+		if (isPositiveAllowed())
 		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, Constants.LST_DOT_CLEAR);
-			if (isPositiveAllowed())
-			{
-				commit(modCampaign, tc, "3");
-			}
-			else if (isNegativeAllowed())
-			{
-				commit(modCampaign, tc, "-2");
-			}
-			completeRoundRobin(tc);
+			commit(modCampaign, tc, "3");
 		}
+		else if (isNegativeAllowed())
+		{
+			commit(modCampaign, tc, "-2");
+		}
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinClearSet() throws PersistenceLayerException
 	{
-		if (isClearAllowed())
+		assumeTrue(isClearAllowed());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		if (isPositiveAllowed())
 		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			if (isPositiveAllowed())
-			{
-				commit(testCampaign, tc, Constants.LST_DOT_CLEAR, "3");
-			}
-			else if (isNegativeAllowed())
-			{
-				commit(testCampaign, tc, Constants.LST_DOT_CLEAR, "-2");
-			}
-			completeRoundRobin(tc);
+			commit(testCampaign, tc, Constants.LST_DOT_CLEAR, "3");
 		}
+		else if (isNegativeAllowed())
+		{
+			commit(testCampaign, tc, Constants.LST_DOT_CLEAR, "-2");
+		}
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinClearNoSet() throws PersistenceLayerException
 	{
-		if (isClearAllowed())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			emptyCommit(testCampaign, tc);
-			commit(modCampaign, tc, Constants.LST_DOT_CLEAR);
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isClearAllowed());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		emptyCommit(testCampaign, tc);
+		commit(modCampaign, tc, Constants.LST_DOT_CLEAR);
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinClearNoReset() throws PersistenceLayerException
 	{
-		if (isClearAllowed())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, Constants.LST_DOT_CLEAR);
-			emptyCommit(modCampaign, tc);
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isClearAllowed());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, Constants.LST_DOT_CLEAR);
+		emptyCommit(modCampaign, tc);
+		completeRoundRobin(tc);
 	}
 
 	protected abstract boolean isClearAllowed();
