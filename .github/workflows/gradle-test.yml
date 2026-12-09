@@ -35,8 +35,10 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      # Checkstyle is not part of `check`, so name it here. One invocation shares the
+      # configuration cache entry; `checkstyleMain` selects root, base and formula.
       - name: Build with Gradle Wrapper
-        run: ./gradlew build --stacktrace
+        run: ./gradlew build checkstyleMain --stacktrace
 
       - name: Publish Unit Test Results
         uses: EnricoMi/publish-unit-test-result-action@v2
