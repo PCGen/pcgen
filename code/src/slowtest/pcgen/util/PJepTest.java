@@ -28,7 +28,6 @@ import pcgen.core.PlayerCharacter;
 import pcgen.core.Race;
 
 import org.junit.jupiter.api.Test;
-import org.nfunk.jep.SymbolTable;
 
 /**
  * Tests {@link PJEP}.
@@ -210,13 +209,6 @@ class PJepTest extends AbstractCharacterTestCase
 		jep.parseExpression("IF(MONKLVL<=4,-2,IF(MONKLVL<=8,-1,0))");
 		assertFalse(jep.hasError());
 
-		SymbolTable symTab = jep.getSymbolTable();
-		for (Object o : symTab.keySet())
-		{
-			String key = (String) o;
-			Double value = (Double) symTab.getValue(key);
-			System.out.println(key + " => " + value);
-		}
 		jep.addVariable("MONKLVL", 5);
 		assertEquals(-1, jep.getValue(), 0.1);
 	}

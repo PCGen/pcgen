@@ -463,11 +463,7 @@ class PrerequisiteWriterTest
 		{
 			if (!bExceptionThrown)
 			{
-				if (prereq != null)
-				{
-					System.out.println(prereq);
-				}
-				fail("exception expected but not thrown");
+				fail("exception expected but not thrown; parsed " + prereq);
 			}
 			return;
 		}
@@ -488,8 +484,6 @@ class PrerequisiteWriterTest
 			fail(() -> "write caused PersistenceLayerException: " + ple);
 		}
 		final String writerOutput = sw.toString();
-		System.out.println("'" + aPreString + "' returned '" + writerOutput
-			+ "'");
 		assertEquals(expectedOutput, writerOutput, aPreString + " returned '" + writerOutput + "' (expected '"
 				+ expectedOutput + "'). " + prereq);
 

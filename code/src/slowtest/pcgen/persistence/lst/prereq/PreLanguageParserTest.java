@@ -43,7 +43,6 @@ class PreLanguageParserTest extends EnUsLocaleDependentTestCase
 		Prerequisite prereq =
 				parser.parse("LANG", "1,Dwarven,Elven", false, false);
 
-		System.out.println(prereq);
 		assertEquals(
 			"<prereq operator=\"GTEQ\" operand=\"1\" >\n"
 				+ "<prereq kind=\"lang\" count-multiples=\"true\" key=\"Dwarven\" operator=\"GTEQ\" operand=\"1\" >\n"
@@ -65,7 +64,6 @@ class PreLanguageParserTest extends EnUsLocaleDependentTestCase
 		Prerequisite prereq =
 				parser.parse("LANG", "1,Dwarven,Elven", true, false);
 
-		System.out.println(prereq);
 		assertEquals(
 			"<prereq operator=\"LT\" operand=\"1\" >\n"
 				+ "<prereq kind=\"lang\" count-multiples=\"true\" key=\"Dwarven\" operator=\"GTEQ\" operand=\"1\" >\n"
@@ -86,7 +84,6 @@ class PreLanguageParserTest extends EnUsLocaleDependentTestCase
 		PreLanguageParser parser = new PreLanguageParser();
 		Prerequisite prereq = parser.parse("LANG", "2,ANY", false, false);
 
-		System.out.println(prereq);
 		assertEquals(
 			"<prereq kind=\"lang\" count-multiples=\"true\" key=\"ANY\" operator=\"GTEQ\" operand=\"2\" >\n"
 				+ "</prereq>\n", prereq.toString());
@@ -103,7 +100,6 @@ class PreLanguageParserTest extends EnUsLocaleDependentTestCase
 		PreLanguageParser parser = new PreLanguageParser();
 		Prerequisite prereq = parser.parse("LANG", "2,ANY", true, false);
 
-		System.out.println(prereq);
 		assertEquals(
 			"<prereq kind=\"lang\" count-multiples=\"true\" key=\"ANY\" operator=\"LT\" operand=\"2\" >\n"
 				+ "</prereq>\n", prereq.toString());

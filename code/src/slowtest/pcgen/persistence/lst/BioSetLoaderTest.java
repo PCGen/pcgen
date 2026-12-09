@@ -163,14 +163,6 @@ public final class BioSetLoaderTest
 				List<String> baseRaceTag = currBioSet.getValueInMaps(Optional.empty(), raceName,
 						testArg
 				);
-				//				System.out.println(
-				//					"Got '"
-				//						+ testArg
-				//						+ "' tag for race '"
-				//						+ raceName
-				//						+ "' of "
-				//						+ baseRaceTag
-				//						+ ".");
 				assertEquals(EXPECTED_VALUES[i][j], baseRaceTag.toString(),
 						() -> "BioSet tag " + testArg + " for race " + raceName
 								+ ":"

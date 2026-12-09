@@ -103,7 +103,6 @@ class BioSetTest extends AbstractCharacterTestCase
 		{
 			currBioSet.randomize("AGECAT" + ageCat, pc);
 			final int age = (Integer) getAge(pc);
-			//System.out.println("Age for cat " + ageCat + " is " + age + ".");
 			assertTrue(
 					(age >= BASE_AGE[ageCat] && age <= MAX_AGE[ageCat]), "Generated age " + age + " is not between "
 						+ BASE_AGE[ageCat] + " and " + MAX_AGE[ageCat]);

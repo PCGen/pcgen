@@ -143,7 +143,6 @@ class DataLoadTest implements PCGenTaskListener
 	private static void loadGameModes()
 	{
 		String pccLoc = TestHelper.findDataFolder();
-		System.out.println("Got data folder of " + pccLoc);
 		Path settingsDir = tempDir.resolve("testsuite");
 		Path configFile = tempDir.resolve(TEST_CONFIG_FILE);
 		try
