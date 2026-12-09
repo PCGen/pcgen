@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.logging.Level;
 import java.util.logging.LogRecord;
 import java.util.stream.Stream;
 
@@ -143,6 +144,8 @@ class DataLoadTest implements PCGenTaskListener
 	private static void loadGameModes()
 	{
 		String pccLoc = TestHelper.findDataFolder();
+		// A local config.ini can redirect the data folder; record which one is loaded.
+		Logging.log(Level.INFO, "Loading data from " + pccLoc);
 		Path settingsDir = tempDir.resolve("testsuite");
 		Path configFile = tempDir.resolve(TEST_CONFIG_FILE);
 		try
