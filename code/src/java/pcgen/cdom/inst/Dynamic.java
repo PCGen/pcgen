@@ -162,7 +162,7 @@ public class Dynamic
 	@Override
 	public List<PCGenScoped> getChildren(String childType)
 	{
-		return null;
+		return Collections.emptyList();
 	}
 
 	@Override

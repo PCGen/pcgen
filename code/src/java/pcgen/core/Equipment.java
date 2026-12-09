@@ -6123,7 +6123,7 @@ public final class Equipment extends PObject
 		{
 			return new ArrayList<>(heads);
 		}
-		return null;
+		return Collections.emptyList();
 	}
 
 	public boolean isType(Type type, boolean bPrimary)
