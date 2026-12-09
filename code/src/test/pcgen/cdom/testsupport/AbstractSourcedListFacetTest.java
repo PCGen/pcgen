@@ -78,8 +78,9 @@ public abstract class AbstractSourcedListFacetTest<T>
 	@Test
 	public void testRemoveAllUnsetEmpty()
 	{
-		// Not particularly a test, just make sure it doesn't throw an exception
 		getFacet().removeAll(id, new Object());
+		assertTrue(getFacet().isEmpty(id));
+		listener.assertEventCount(0, 0);
 	}
 
 	@Test
@@ -903,7 +904,7 @@ public abstract class AbstractSourcedListFacetTest<T>
 		}
 		catch (InstantiationException | IllegalAccessException e)
 		{
-			e.printStackTrace();
+			throw new AssertionError("Cannot register bonus class " + clazz.getName(), e);
 		}
 	}
 

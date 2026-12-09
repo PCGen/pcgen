@@ -146,7 +146,8 @@ class SpellcasterQualifierTokenTest extends
 		Collection<?> set = info.getSet(pc);
 		assertTrue(set.isEmpty());
 		pc.spellcastinglevel = 3;
-		assertTrue(true);
+		set = info.getSet(pc);
+		assertEquals(2, set.size());
 		pc.weaponProfSet.add(wp1);
 		pc.weaponProfSet.add(wp2);
 		set = info.getSet(pc);

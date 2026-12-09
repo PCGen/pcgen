@@ -18,6 +18,7 @@ package pcgen.base.util;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Arrays;
@@ -45,18 +46,18 @@ class ArrayUtilitiesTest
 		Integer[] second = null;
 		assertNull(ArrayUtilities.mergeArray(arrayClass, first, second));
 		first = new Integer[]{};
-		assertTrue(ArrayUtilities.mergeArray(arrayClass, first, second).length == 0);
+		assertEquals(0, ArrayUtilities.mergeArray(arrayClass, first, second).length);
 		first = new Integer[]{TestSupport.I3, TestSupport.I4};
-		assertTrue(ArrayUtilities.mergeArray(arrayClass, first, second) == first);
+		assertSame(first, ArrayUtilities.mergeArray(arrayClass, first, second));
 		second = new Integer[]{};
-		assertTrue(ArrayUtilities.mergeArray(arrayClass, first, second) == first);
+		assertSame(first, ArrayUtilities.mergeArray(arrayClass, first, second));
 		second = new Integer[]{TestSupport.I5, TestSupport.I6};
 		assertTrue(Arrays.deepEquals(ArrayUtilities.mergeArray(arrayClass, first, second),
 			new Integer[]{3, 4, 5, 6}));
 		first = new Integer[]{};
-		assertTrue(ArrayUtilities.mergeArray(arrayClass, first, second) == second);
+		assertSame(second, ArrayUtilities.mergeArray(arrayClass, first, second));
 		first = null;
-		assertTrue(ArrayUtilities.mergeArray(arrayClass, first, second) == second);
+		assertSame(second, ArrayUtilities.mergeArray(arrayClass, first, second));
 	}
 
 	@Test
@@ -260,12 +261,12 @@ class ArrayUtilitiesTest
 	{
 		Integer[] array = null;
 		array = ArrayUtilities.prependOnCopy(4, array, Integer.class);
-		assertTrue(array.length == 1);
-		assertTrue(array[0] == 4);
+		assertEquals(1, array.length);
+		assertEquals(4, array[0]);
 		array = ArrayUtilities.prependOnCopy(3, array, Integer.class);
-		assertTrue(array.length == 2);
-		assertTrue(array[0] == 3);
-		assertTrue(array[1] == 4);
+		assertEquals(2, array.length);
+		assertEquals(3, array[0]);
+		assertEquals(4, array[1]);
 		assertTrue(Arrays.deepEquals(ArrayUtilities.prependOnCopy(2, array, Integer.class),
 			new Integer[]{2, 3, 4}));
 	}
@@ -276,10 +277,10 @@ class ArrayUtilitiesTest
 		Object[] array = null;
 		Object no = new Object();
 		array = ArrayUtilities.prependOnCopy(no, array, Object.class);
-		assertTrue(array.length == 1);
+		assertEquals(1, array.length);
 		assertTrue(array[0].equals(no));
 		array = ArrayUtilities.prependOnCopy(3, array, Object.class);
-		assertTrue(array.length == 2);
+		assertEquals(2, array.length);
 		assertTrue(array[0].equals(3));
 		assertTrue(array[1].equals(no));
 		assertTrue(Arrays.deepEquals(ArrayUtilities.prependOnCopy(2, array, Object.class),
@@ -291,12 +292,12 @@ class ArrayUtilitiesTest
 	{
 		Integer[] array = null;
 		array = ArrayUtilities.addOnCopy(array, 4, Integer.class);
-		assertTrue(array.length == 1);
-		assertTrue(array[0] == 4);
+		assertEquals(1, array.length);
+		assertEquals(4, array[0]);
 		array = ArrayUtilities.addOnCopy(array, 3, Integer.class);
-		assertTrue(array.length == 2);
-		assertTrue(array[0] == 4);
-		assertTrue(array[1] == 3);
+		assertEquals(2, array.length);
+		assertEquals(4, array[0]);
+		assertEquals(3, array[1]);
 		assertTrue(Arrays.deepEquals(ArrayUtilities.addOnCopy(array, 2, Integer.class),
 			new Integer[]{4, 3, 2}));
 	}
@@ -307,10 +308,10 @@ class ArrayUtilitiesTest
 		Object[] array = null;
 		Object no = new Object();
 		array = ArrayUtilities.addOnCopy(array, no, Object.class);
-		assertTrue(array.length == 1);
+		assertEquals(1, array.length);
 		assertTrue(array[0].equals(no));
 		array = ArrayUtilities.addOnCopy(array, 3, Object.class);
-		assertTrue(array.length == 2);
+		assertEquals(2, array.length);
 		assertTrue(array[0].equals(no));
 		assertTrue(array[1].equals(3));
 		assertTrue(Arrays.deepEquals(ArrayUtilities.addOnCopy(array, 2, Object.class),
@@ -322,10 +323,10 @@ class ArrayUtilitiesTest
 	{
 		Integer[] array = null;
 		array = ArrayUtilities.addOnCopy(array, 0, 4, Integer.class);
-		assertTrue(array.length == 1);
+		assertEquals(1, array.length);
 		assertTrue(array[0].equals(4));
 		array = ArrayUtilities.addOnCopy(array, 1, 3, Integer.class);
-		assertTrue(array.length == 2);
+		assertEquals(2, array.length);
 		assertTrue(array[0].equals(4));
 		assertTrue(array[1].equals(3));
 		assertTrue(Arrays.deepEquals(ArrayUtilities.addOnCopy(array, 1, 2, Integer.class),
@@ -338,10 +339,10 @@ class ArrayUtilitiesTest
 		Object[] array = null;
 		Object no = new Object();
 		array = ArrayUtilities.addOnCopy(array, 0, no, Object.class);
-		assertTrue(array.length == 1);
+		assertEquals(1, array.length);
 		assertTrue(array[0].equals(no));
 		array = ArrayUtilities.addOnCopy(array, 1, 3, Object.class);
-		assertTrue(array.length == 2);
+		assertEquals(2, array.length);
 		assertTrue(array[0].equals(no));
 		assertTrue(array[1].equals(3));
 		assertTrue(Arrays.deepEquals(ArrayUtilities.addOnCopy(array, 1, 2, Object.class),
@@ -353,14 +354,14 @@ class ArrayUtilitiesTest
 	{
 		Object[] array = new Object[]{4, 2, 3};
 		array = ArrayUtilities.removeOnCopy(array, 1);
-		assertTrue(array.length == 2);
+		assertEquals(2, array.length);
 		assertTrue(array[0].equals(4));
 		assertTrue(array[1].equals(3));
 		array = ArrayUtilities.removeOnCopy(array, 1);
-		assertTrue(array.length == 1);
+		assertEquals(1, array.length);
 		assertTrue(array[0].equals(4));
 		array = ArrayUtilities.removeOnCopy(array, 0);
-		assertTrue(array.length == 0);
+		assertEquals(0, array.length);
 	}
 
 	@Test
@@ -369,13 +370,13 @@ class ArrayUtilitiesTest
 		Object no = new Object();
 		Object[] array = new Object[]{no, 2, 3};
 		array = ArrayUtilities.removeOnCopy(array, 1);
-		assertTrue(array.length == 2);
+		assertEquals(2, array.length);
 		assertTrue(array[0].equals(no));
 		assertTrue(array[1].equals(3));
 		array = ArrayUtilities.removeOnCopy(array, 1);
-		assertTrue(array.length == 1);
+		assertEquals(1, array.length);
 		assertTrue(array[0].equals(no));
 		array = ArrayUtilities.removeOnCopy(array, 0);
-		assertTrue(array.length == 0);
+		assertEquals(0, array.length);
 	}
 }

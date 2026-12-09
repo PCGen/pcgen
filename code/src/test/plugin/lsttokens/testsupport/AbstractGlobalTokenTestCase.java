@@ -48,6 +48,7 @@ import pcgen.rules.persistence.token.CDOMWriteToken;
 import pcgen.rules.persistence.token.ParseResult;
 import pcgen.util.Logging;
 
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -64,11 +65,21 @@ public abstract class AbstractGlobalTokenTestCase
 
 	protected static CampaignSourceEntry testCampaign;
 
+	private static Locale savedLocale;
+
 	@BeforeAll
 	static void classSetUp()
 	{
+		savedLocale = Locale.getDefault();
 		Locale.setDefault(Locale.US);
 		testCampaign = new CampaignSourceEntry(new Campaign(), TestURI.getURI());
+	}
+
+	/** Restores the JVM default locale so later test classes do not inherit {@code Locale.US}. */
+	@AfterAll
+	static void classTearDown()
+	{
+		Locale.setDefault(savedLocale);
 	}
 
 	@BeforeEach
