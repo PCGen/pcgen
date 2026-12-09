@@ -17,6 +17,8 @@
  */
 package plugin.lsttokens.editcontext.testsupport;
 
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
 import java.net.URISyntaxException;
 
 import pcgen.cdom.base.CDOMObject;
@@ -108,21 +110,19 @@ public abstract class AbstractListIntegrationTestCase<T extends CDOMObject, TC e
 	@Test
 	public void testRoundRobinMerge() throws PersistenceLayerException
 	{
-		if (isMerge())
-		{
-			construct(primaryContext, "TestWP1");
-			construct(primaryContext, "TestWP2");
-			construct(secondaryContext, "TestWP1");
-			construct(secondaryContext, "TestWP2");
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, getPrefix() + "TestWP1");
-			commit(testCampaign, tc, getPrefix() + "TestWP2");
-			tc = new TestContext();
-			tc.putText(testCampaign.getURI(), getPrefix()
-					+ "TestWP1" + getJoinCharacter() + "TestWP2");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isMerge());
+		construct(primaryContext, "TestWP1");
+		construct(primaryContext, "TestWP2");
+		construct(secondaryContext, "TestWP1");
+		construct(secondaryContext, "TestWP2");
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, getPrefix() + "TestWP1");
+		commit(testCampaign, tc, getPrefix() + "TestWP2");
+		tc = new TestContext();
+		tc.putText(testCampaign.getURI(), getPrefix()
+				+ "TestWP1" + getJoinCharacter() + "TestWP2");
+		completeRoundRobin(tc);
 	}
 
 	@Test
@@ -140,32 +140,28 @@ public abstract class AbstractListIntegrationTestCase<T extends CDOMObject, TC e
 	@Test
 	public void testRoundRobinAddType() throws PersistenceLayerException
 	{
-		if (isTypeLegal())
-		{
-			construct(primaryContext, "TestWP1");
-			construct(secondaryContext, "TestWP1");
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, getPrefix() + "TestWP1");
-			commit(modCampaign, tc, getPrefix() + getTypePrefix()
-					+ "TYPE=TestType");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isTypeLegal());
+		construct(primaryContext, "TestWP1");
+		construct(secondaryContext, "TestWP1");
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, getPrefix() + "TestWP1");
+		commit(modCampaign, tc, getPrefix() + getTypePrefix()
+				+ "TYPE=TestType");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinAddAll() throws PersistenceLayerException
 	{
-		if (isAllLegal())
-		{
-			construct(primaryContext, "TestWP1");
-			construct(secondaryContext, "TestWP1");
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, getPrefix() + "TestWP1");
-			commit(modCampaign, tc, getPrefix() + getAllString());
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isAllLegal());
+		construct(primaryContext, "TestWP1");
+		construct(secondaryContext, "TestWP1");
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, getPrefix() + "TestWP1");
+		commit(modCampaign, tc, getPrefix() + getAllString());
+		completeRoundRobin(tc);
 	}
 
 	protected String getAllString()
@@ -176,152 +172,134 @@ public abstract class AbstractListIntegrationTestCase<T extends CDOMObject, TC e
 	@Test
 	public void testRoundRobinAddPrereq() throws PersistenceLayerException
 	{
-		if (isPrereqLegal())
-		{
-			construct(primaryContext, "TestWP1");
-			construct(secondaryContext, "TestWP1");
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, getPrefix() + "TestWP1");
-			commit(modCampaign, tc, getPrefix() + "TestWP1|PRERACE:1,Human");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isPrereqLegal());
+		construct(primaryContext, "TestWP1");
+		construct(secondaryContext, "TestWP1");
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, getPrefix() + "TestWP1");
+		commit(modCampaign, tc, getPrefix() + "TestWP1|PRERACE:1,Human");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinRemovePrereq() throws PersistenceLayerException
 	{
-		if (isPrereqLegal())
-		{
-			construct(primaryContext, "TestWP1");
-			construct(secondaryContext, "TestWP1");
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, getPrefix() + "TestWP1|PRERACE:1,Human");
-			commit(modCampaign, tc, getPrefix() + "TestWP1");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isPrereqLegal());
+		construct(primaryContext, "TestWP1");
+		construct(secondaryContext, "TestWP1");
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, getPrefix() + "TestWP1|PRERACE:1,Human");
+		commit(modCampaign, tc, getPrefix() + "TestWP1");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinStartType() throws PersistenceLayerException
 	{
-		if (isTypeLegal())
-		{
-			construct(primaryContext, "TestWP2");
-			construct(secondaryContext, "TestWP2");
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, getPrefix() + getTypePrefix()
-					+ "TYPE=TestAltType.TestThirdType.TestType");
-			commit(modCampaign, tc, getPrefix() + "TestWP2");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isTypeLegal());
+		construct(primaryContext, "TestWP2");
+		construct(secondaryContext, "TestWP2");
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, getPrefix() + getTypePrefix()
+				+ "TYPE=TestAltType.TestThirdType.TestType");
+		commit(modCampaign, tc, getPrefix() + "TestWP2");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinStartAll() throws PersistenceLayerException
 	{
-		if (isAllLegal())
-		{
-			construct(primaryContext, "TestWP2");
-			construct(secondaryContext, "TestWP2");
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, getPrefix() + getAllString());
-			commit(modCampaign, tc, getPrefix() + "TestWP2");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isAllLegal());
+		construct(primaryContext, "TestWP2");
+		construct(secondaryContext, "TestWP2");
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, getPrefix() + getAllString());
+		commit(modCampaign, tc, getPrefix() + "TestWP2");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinDotClear() throws PersistenceLayerException
 	{
-		if (isClearLegal())
-		{
-			construct(primaryContext, "TestWP2");
-			construct(secondaryContext, "TestWP2");
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, getPrefix() + "TestWP2");
-			commit(modCampaign, tc, getPrefix() + getClearString());
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isClearLegal());
+		construct(primaryContext, "TestWP2");
+		construct(secondaryContext, "TestWP2");
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, getPrefix() + "TestWP2");
+		commit(modCampaign, tc, getPrefix() + getClearString());
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinDotClearDot() throws PersistenceLayerException
 	{
-		if (isClearDotLegal())
-		{
-			construct(primaryContext, "TestWP1");
-			construct(secondaryContext, "TestWP1");
-			construct(primaryContext, "TestWP2");
-			construct(secondaryContext, "TestWP2");
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, getPrefix() + "TestWP1"
-					+ getJoinCharacter() + "TestWP2");
-			commit(modCampaign, tc, getPrefix() + ".CLEAR.TestWP1");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isClearDotLegal());
+		construct(primaryContext, "TestWP1");
+		construct(secondaryContext, "TestWP1");
+		construct(primaryContext, "TestWP2");
+		construct(secondaryContext, "TestWP2");
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, getPrefix() + "TestWP1"
+				+ getJoinCharacter() + "TestWP2");
+		commit(modCampaign, tc, getPrefix() + ".CLEAR.TestWP1");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinDotClearDotType()
 			throws PersistenceLayerException
 	{
-		if (isClearDotLegal() && isTypeLegal())
-		{
-			construct(primaryContext, "TestWP1");
-			construct(secondaryContext, "TestWP1");
-			construct(primaryContext, "TestWP2");
-			construct(secondaryContext, "TestWP2");
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, getPrefix() + "TestWP1"
-					+ getJoinCharacter() + getTypePrefix() + "TYPE=TestType");
-			commit(modCampaign, tc, getPrefix() + ".CLEAR." + getTypePrefix()
-					+ "TYPE=TestType");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isClearDotLegal() && isTypeLegal());
+		construct(primaryContext, "TestWP1");
+		construct(secondaryContext, "TestWP1");
+		construct(primaryContext, "TestWP2");
+		construct(secondaryContext, "TestWP2");
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, getPrefix() + "TestWP1"
+				+ getJoinCharacter() + getTypePrefix() + "TYPE=TestType");
+		commit(modCampaign, tc, getPrefix() + ".CLEAR." + getTypePrefix()
+				+ "TYPE=TestType");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinDotClearDotAll() throws PersistenceLayerException
 	{
-		if (isClearDotLegal() && isAllLegal())
-		{
-			construct(primaryContext, "TestWP1");
-			construct(secondaryContext, "TestWP1");
-			construct(primaryContext, "TestWP2");
-			construct(secondaryContext, "TestWP2");
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, getPrefix() + getAllString());
-			commit(modCampaign, tc, getPrefix() + ".CLEAR." + getAllString());
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isClearDotLegal() && isAllLegal());
+		construct(primaryContext, "TestWP1");
+		construct(secondaryContext, "TestWP1");
+		construct(primaryContext, "TestWP2");
+		construct(secondaryContext, "TestWP2");
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, getPrefix() + getAllString());
+		commit(modCampaign, tc, getPrefix() + ".CLEAR." + getAllString());
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinDotClearDotComplete()
 			throws PersistenceLayerException
 	{
-		if (isClearDotLegal())
-		{
-			construct(primaryContext, "TestWP1");
-			construct(secondaryContext, "TestWP1");
-			construct(primaryContext, "TestWP2");
-			construct(secondaryContext, "TestWP2");
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, getPrefix() + "TestWP1"
-					+ getJoinCharacter() + "TestWP2");
-			commit(modCampaign, tc, getPrefix() + ".CLEAR.TestWP1"
-					+ getJoinCharacter() + ".CLEAR.TestWP2");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isClearDotLegal());
+		construct(primaryContext, "TestWP1");
+		construct(secondaryContext, "TestWP1");
+		construct(primaryContext, "TestWP2");
+		construct(secondaryContext, "TestWP2");
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, getPrefix() + "TestWP1"
+				+ getJoinCharacter() + "TestWP2");
+		commit(modCampaign, tc, getPrefix() + ".CLEAR.TestWP1"
+				+ getJoinCharacter() + ".CLEAR.TestWP2");
+		completeRoundRobin(tc);
 	}
 
 	@Test
@@ -351,26 +329,22 @@ public abstract class AbstractListIntegrationTestCase<T extends CDOMObject, TC e
 	@Test
 	public void testRoundRobinNoOriginalClear() throws PersistenceLayerException
 	{
-		if (isClearLegal())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			emptyCommit(testCampaign, tc);
-			commit(modCampaign, tc, getPrefix() + getClearString());
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isClearLegal());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		emptyCommit(testCampaign, tc);
+		commit(modCampaign, tc, getPrefix() + getClearString());
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinNoModClear() throws PersistenceLayerException
 	{
-		if (isClearLegal())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, getPrefix() + getClearString());
-			emptyCommit(modCampaign, tc);
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isClearLegal());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, getPrefix() + getClearString());
+		emptyCommit(modCampaign, tc);
+		completeRoundRobin(tc);
 	}
 }

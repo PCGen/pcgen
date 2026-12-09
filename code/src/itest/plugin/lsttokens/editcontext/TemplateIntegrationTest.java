@@ -17,6 +17,8 @@
  */
 package plugin.lsttokens.editcontext;
 
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
 import pcgen.cdom.base.CDOMObject;
 import pcgen.core.PCTemplate;
 import pcgen.persistence.PersistenceLayerException;
@@ -113,21 +115,19 @@ class TemplateIntegrationTest extends
 	@Test
 	void testRoundRobinMergeRemove() throws PersistenceLayerException
 	{
-		if (isMerge())
-		{
-			construct(primaryContext, "TestWP1");
-			construct(primaryContext, "TestWP2");
-			construct(secondaryContext, "TestWP1");
-			construct(secondaryContext, "TestWP2");
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "TestWP1.REMOVE");
-			commit(testCampaign, tc, "TestWP2.REMOVE");
-			tc = new TestContext();
-			tc.putText(testCampaign.getURI(), "TestWP1.REMOVE"
-					+ getJoinCharacter() + "TestWP2.REMOVE");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isMerge());
+		construct(primaryContext, "TestWP1");
+		construct(primaryContext, "TestWP2");
+		construct(secondaryContext, "TestWP1");
+		construct(secondaryContext, "TestWP2");
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "TestWP1.REMOVE");
+		commit(testCampaign, tc, "TestWP2.REMOVE");
+		tc = new TestContext();
+		tc.putText(testCampaign.getURI(), "TestWP1.REMOVE"
+				+ getJoinCharacter() + "TestWP2.REMOVE");
+		completeRoundRobin(tc);
 	}
 
 	@Test

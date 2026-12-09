@@ -33,6 +33,7 @@ Use Java 25 (Temurin) and `./gradlew`. Java and JavaFX versions are configured i
 | `./gradlew run --args="--name-generator"` | Run the name generator |
 | `./gradlew qbuild` | Development distribution under `output` |
 | `./gradlew fullJpackage` | Host-platform app image and installer |
+| `./gradlew smokeTestLauncher` | Build the host app image and check that its launcher starts; release builds run it |
 
 Use a leading colon for targeted root-project tests; otherwise Gradle also selects subproject tasks
 and can fail with "No tests found." Add `-x :itest` when running an isolated slow-test scenario.

@@ -11,6 +11,7 @@
  * Run the character integration tests: gradle inttest
  */
 import java.nio.file.Files
+import java.util.concurrent.TimeUnit
 
 import org.apache.tools.ant.filters.FixCrLfFilter
 import org.apache.tools.ant.taskdefs.condition.Os
@@ -507,6 +508,74 @@ if (hostOs == "mac") {
         archiveFileName = "pcgen-${version}-${hostOs}-${hostArch}-portable.zip"
         destinationDirectory = layout.buildDirectory.dir("jpackage")
     }
+}
+
+/**
+ * Starts the packaged launcher headless to prove the shipped image runs (CODE-3312).
+ * The exit code is checked everywhere; stdout only where the launcher has a console.
+ */
+abstract class LauncherSmokeTest extends DefaultTask {
+    @InputFile
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract RegularFileProperty getLauncher()
+
+    @Input
+    abstract Property<String> getExpectedVersion()
+
+    /** False on Windows: jpackage's launcher there is a GUI executable without a reliable stdout. */
+    @Input
+    abstract Property<Boolean> getCheckOutput()
+
+    @TaskAction
+    void smokeTest() {
+        def launcherPath = launcher.get().asFile.absolutePath
+
+        def version = run(launcherPath, '--version')
+        if (version.exitValue != 0) {
+            throw new GradleException("${launcherPath} --version exited with ${version.exitValue}:\n${version.output}")
+        }
+        if (checkOutput.get() && !version.output.contains(expectedVersion.get())) {
+            throw new GradleException("${launcherPath} --version printed no '${expectedVersion.get()}':\n${version.output}")
+        }
+
+        // A launcher that always exits 0 would pass the check above; an unknown option must fail.
+        def unknown = run(launcherPath, '--no-such-option')
+        if (unknown.exitValue == 0) {
+            throw new GradleException("${launcherPath} --no-such-option exited with 0; exit codes are not passed through")
+        }
+        logger.lifecycle("Launcher smoke test passed: ${launcherPath}")
+    }
+
+    /** Runs the launcher with a timeout, so a hung launcher fails the build instead of the CI job limit. */
+    private Map run(String launcherPath, String argument) {
+        def log = new File(temporaryDir, "launcher${argument}.log")
+        def process = new ProcessBuilder(launcherPath, argument)
+                .redirectErrorStream(true)
+                .redirectOutput(log)
+                .start()
+        if (!process.waitFor(60, TimeUnit.SECONDS)) {
+            process.destroyForcibly()
+            throw new GradleException("${launcherPath} ${argument} did not exit within 60 seconds:\n${log.text}")
+        }
+        return [exitValue: process.exitValue(), output: log.text.trim()]
+    }
+}
+
+def launcherPathInImage = [
+        mac    : 'PcGen.app/Contents/MacOS/PcGen',
+        linux  : 'PcGen/bin/PcGen',
+        windows: 'PcGen/PcGen.exe',
+][hostOs]
+
+tasks.register("smokeTestLauncher", LauncherSmokeTest) {
+    group = 'verification'
+    description = "Runs the jpackage launcher with --version to check that the packaged app starts"
+    dependsOn tasks.named("jpackageImage")
+    launcher = layout.buildDirectory.file("jpackage/${launcherPathInImage}")
+    expectedVersion = version.toString()
+    checkOutput = hostOs != "windows"
+    // Nothing to cache: the point is to run the image.
+    outputs.upToDateWhen { false }
 }
 
 // Create the Data Convertor JAR.

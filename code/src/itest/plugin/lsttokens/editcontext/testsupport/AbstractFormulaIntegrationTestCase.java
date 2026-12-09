@@ -17,6 +17,8 @@
  */
 package plugin.lsttokens.editcontext.testsupport;
 
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
 import pcgen.cdom.base.CDOMObject;
 import pcgen.persistence.PersistenceLayerException;
 
@@ -71,14 +73,12 @@ public abstract class AbstractFormulaIntegrationTestCase<T extends CDOMObject>
 	@Test
 	public void testRoundRobinNegative() throws PersistenceLayerException
 	{
-		if (isNegativeAllowed())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "Formula");
-			commit(modCampaign, tc, "-2");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isNegativeAllowed());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "Formula");
+		commit(modCampaign, tc, "-2");
+		completeRoundRobin(tc);
 	}
 
 	@Test

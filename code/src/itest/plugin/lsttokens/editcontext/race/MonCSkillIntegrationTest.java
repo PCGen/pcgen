@@ -17,6 +17,8 @@
  */
 package plugin.lsttokens.editcontext.race;
 
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
 import pcgen.core.Race;
 import pcgen.core.Skill;
 import pcgen.persistence.PersistenceLayerException;
@@ -99,16 +101,14 @@ class MonCSkillIntegrationTest extends
 	@Test
 	void testRoundRobinDotClearDotList() throws PersistenceLayerException
 	{
-		if (isClearDotLegal())
-		{
-			construct(primaryContext, "TestWP1");
-			construct(secondaryContext, "TestWP1");
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, getPrefix() + "LIST");
-			commit(modCampaign, tc, getPrefix() + ".CLEAR.LIST");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isClearDotLegal());
+		construct(primaryContext, "TestWP1");
+		construct(secondaryContext, "TestWP1");
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, getPrefix() + "LIST");
+		commit(modCampaign, tc, getPrefix() + ".CLEAR.LIST");
+		completeRoundRobin(tc);
 	}
 
 }

@@ -17,6 +17,8 @@
  */
 package plugin.lsttokens.editcontext.testsupport;
 
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
 import pcgen.cdom.base.CDOMObject;
 import pcgen.cdom.base.Constants;
 import pcgen.persistence.PersistenceLayerException;
@@ -120,26 +122,22 @@ public abstract class AbstractTextPropertyIntegrationTestCase<T extends CDOMObje
 	@Test
 	public void testRoundRobinDotClear() throws PersistenceLayerException
 	{
-		if (isClearLegal())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "Rheinhessen");
-			commit(modCampaign, tc, getClearString());
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isClearLegal());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "Rheinhessen");
+		commit(modCampaign, tc, getClearString());
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinDotClearSet() throws PersistenceLayerException
 	{
-		if (isClearLegal())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, getClearString(), "Rheinhessen");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isClearLegal());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, getClearString(), "Rheinhessen");
+		completeRoundRobin(tc);
 	}
 
 	protected abstract boolean isClearLegal();
@@ -147,27 +145,23 @@ public abstract class AbstractTextPropertyIntegrationTestCase<T extends CDOMObje
 	@Test
 	public void testRoundRobinNoOriginalClear() throws PersistenceLayerException
 	{
-		if (isClearLegal())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			emptyCommit(testCampaign, tc);
-			commit(modCampaign, tc, getClearString());
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isClearLegal());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		emptyCommit(testCampaign, tc);
+		commit(modCampaign, tc, getClearString());
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinNoModClear() throws PersistenceLayerException
 	{
-		if (isClearLegal())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, getClearString());
-			emptyCommit(modCampaign, tc);
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isClearLegal());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, getClearString());
+		emptyCommit(modCampaign, tc);
+		completeRoundRobin(tc);
 	}
 
 	protected String getClearString()

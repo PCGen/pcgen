@@ -71,7 +71,6 @@ class PreReqHandlerTest
 
 		LocaleDependentTestCase.before(Locale.US);
 		final String htmlString = PrereqHandler.toHtmlString(list);
-		System.out.println(htmlString);
 		assertEquals(
 				"at least 15 ranks in Spellcraft and at least 1 Arcane spell of level 8 and at least 2 FEAT(s) of "
 						+ "type "

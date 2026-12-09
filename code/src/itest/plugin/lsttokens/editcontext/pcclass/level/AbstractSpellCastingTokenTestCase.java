@@ -19,6 +19,7 @@ package plugin.lsttokens.editcontext.pcclass.level;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -82,36 +83,36 @@ public abstract class AbstractSpellCastingTokenTestCase extends
 		assertArrayEquals(sUnparsed, unparsed);
 	}
 
-//	@Test
-//	public void testInvalidListEmpty() throws PersistenceLayerException
-//	{
-//		assertFalse(getToken().parse(primaryContext, primaryProf2, ""));
-//	}
-//
-//	@Test
-//	public void testInvalidListEnd() throws PersistenceLayerException
-//	{
-//		assertFalse(getToken().parse(primaryContext, primaryProf2, "1,"));
-//	}
-//
-//	@Test
-//	public void testInvalidListStart() throws PersistenceLayerException
-//	{
-//		assertFalse(getToken().parse(primaryContext, primaryProf2, ",1"));
-//	}
-//
-//	@Test
-//	public void testInvalidListDoubleJoin() throws PersistenceLayerException
-//	{
-//		assertFalse(getToken().parse(primaryContext, primaryProf2, "1,,2"));
-//	}
-//
-//	@Test
-//	public void testInvalidListNegativeNumber()
-//		throws PersistenceLayerException
-//	{
-//		assertFalse(getToken().parse(primaryContext, primaryProf2, "1,-2"));
-//	}
+	@Test
+	public void testInvalidListEmpty() throws PersistenceLayerException
+	{
+		assertFalse(getToken().parseToken(primaryContext, primaryProf2, "").passed());
+	}
+
+	@Test
+	public void testInvalidListEnd() throws PersistenceLayerException
+	{
+		assertFalse(getToken().parseToken(primaryContext, primaryProf2, "1,").passed());
+	}
+
+	@Test
+	public void testInvalidListStart() throws PersistenceLayerException
+	{
+		assertFalse(getToken().parseToken(primaryContext, primaryProf2, ",1").passed());
+	}
+
+	@Test
+	public void testInvalidListDoubleJoin() throws PersistenceLayerException
+	{
+		assertFalse(getToken().parseToken(primaryContext, primaryProf2, "1,,2").passed());
+	}
+
+	@Test
+	public void testInvalidListNegativeNumber()
+		throws PersistenceLayerException
+	{
+		assertFalse(getToken().parseToken(primaryContext, primaryProf2, "1,-2").passed());
+	}
 
 	@Test
 	public void testRoundRobinSimple() throws PersistenceLayerException
@@ -119,10 +120,10 @@ public abstract class AbstractSpellCastingTokenTestCase extends
 		runRoundRobin("3");
 	}
 
-//	@Test
-//	public void testRoundRobinList() throws PersistenceLayerException
-//	{
-//		runRoundRobin("3,2,1");
-//	}
+	@Test
+	public void testRoundRobinList() throws PersistenceLayerException
+	{
+		runRoundRobin("3,2,1");
+	}
 
 }

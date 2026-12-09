@@ -18,6 +18,7 @@
 package plugin.lsttokens.editcontext.testsupport;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import pcgen.cdom.base.CDOMObject;
 import pcgen.persistence.PersistenceLayerException;
@@ -43,86 +44,74 @@ public abstract class AbstractBigDecimalIntegrationTestCase<T extends CDOMObject
 	@Test
 	public void testRoundRobinSimple() throws PersistenceLayerException
 	{
-		if (isPositiveAllowed())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "1.11");
-			commit(modCampaign, tc, "2.4");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isPositiveAllowed());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "1.11");
+		commit(modCampaign, tc, "2.4");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinSimpleOverwrite() throws PersistenceLayerException
 	{
-		if (isPositiveAllowed())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "1.11");
-			commit(testCampaign, tc, "2.4");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isPositiveAllowed());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "1.11");
+		commit(testCampaign, tc, "2.4");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinNegativeOverwrite() throws PersistenceLayerException
 	{
-		if (isNegativeAllowed())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "-1.11");
-			commit(testCampaign, tc, "-2.4");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isNegativeAllowed());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "-1.11");
+		commit(testCampaign, tc, "-2.4");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinIdentical() throws PersistenceLayerException
 	{
-		if (isPositiveAllowed())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "2.4");
-			commit(modCampaign, tc, "2.4");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isPositiveAllowed());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "2.4");
+		commit(modCampaign, tc, "2.4");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinZero() throws PersistenceLayerException
 	{
-		if (isZeroAllowed())
+		assumeTrue(isZeroAllowed());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		if (isNegativeAllowed())
 		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			if (isNegativeAllowed())
-			{
-				commit(testCampaign, tc, "-4.5");
-			}
-			else
-			{
-				commit(testCampaign, tc, "1.2");
-			}
-			commit(modCampaign, tc, "0");
-			completeRoundRobin(tc);
+			commit(testCampaign, tc, "-4.5");
 		}
+		else
+		{
+			commit(testCampaign, tc, "1.2");
+		}
+		commit(modCampaign, tc, "0");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinNegative() throws PersistenceLayerException
 	{
-		if (isNegativeAllowed())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "-1");
-			commit(modCampaign, tc, "-2");
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isNegativeAllowed());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "-1");
+		commit(modCampaign, tc, "-2");
+		completeRoundRobin(tc);
 	}
 
 	@Test

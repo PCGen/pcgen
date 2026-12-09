@@ -17,6 +17,8 @@
  */
 package plugin.lsttokens.editcontext.testsupport;
 
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
 import pcgen.cdom.base.CDOMObject;
 import pcgen.cdom.base.Constants;
 import pcgen.persistence.PersistenceLayerException;
@@ -73,20 +75,18 @@ public abstract class AbstractTypeSafeListIntegrationTestCase<T extends CDOMObje
 	@Test
 	public void testRoundRobinClear() throws PersistenceLayerException
 	{
-		if (isClearLegal())
+		assumeTrue(isClearLegal());
+		if (requiresPreconstruction())
 		{
-			if (requiresPreconstruction())
-			{
-				getConstant("Languedoc-Roussillon");
-			}
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "Languedoc-Roussillon");
-			commit(testCampaign, tc, Constants.LST_DOT_CLEAR);
-			tc = new TestContext();
-			tc.putText(testCampaign.getURI(), (String[]) null);
-			completeRoundRobin(tc);
+			getConstant("Languedoc-Roussillon");
 		}
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "Languedoc-Roussillon");
+		commit(testCampaign, tc, Constants.LST_DOT_CLEAR);
+		tc = new TestContext();
+		tc.putText(testCampaign.getURI(), (String[]) null);
+		completeRoundRobin(tc);
 	}
 
 	@Test
@@ -135,156 +135,138 @@ public abstract class AbstractTypeSafeListIntegrationTestCase<T extends CDOMObje
 	public void testRoundRobinDotClearJoinedOne()
 			throws PersistenceLayerException
 	{
-		if (isClearLegal())
+		assumeTrue(isClearLegal());
+		if (requiresPreconstruction())
 		{
-			if (requiresPreconstruction())
-			{
-				getConstant("TestWP1");
-				getConstant("TestWP2");
-			}
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, Constants.LST_DOT_CLEAR + getJoinCharacter() + "TestWP2");
-			commit(modCampaign, tc, "TestWP1");
-			completeRoundRobin(tc);
+			getConstant("TestWP1");
+			getConstant("TestWP2");
 		}
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, Constants.LST_DOT_CLEAR + getJoinCharacter() + "TestWP2");
+		commit(modCampaign, tc, "TestWP1");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinDotClearJoinedTwo()
 			throws PersistenceLayerException
 	{
-		if (isClearLegal())
+		assumeTrue(isClearLegal());
+		if (requiresPreconstruction())
 		{
-			if (requiresPreconstruction())
-			{
-				getConstant("TestWP1");
-				getConstant("TestWP2");
-			}
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "TestWP1");
-			commit(modCampaign, tc, Constants.LST_DOT_CLEAR + getJoinCharacter() + "TestWP2");
-			completeRoundRobin(tc);
+			getConstant("TestWP1");
+			getConstant("TestWP2");
 		}
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "TestWP1");
+		commit(modCampaign, tc, Constants.LST_DOT_CLEAR + getJoinCharacter() + "TestWP2");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinDotClearSecond() throws PersistenceLayerException
 	{
-		if (isClearLegal())
+		assumeTrue(isClearLegal());
+		if (requiresPreconstruction())
 		{
-			if (requiresPreconstruction())
-			{
-				getConstant("TestWP2");
-			}
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "TestWP2");
-			commit(modCampaign, tc, Constants.LST_DOT_CLEAR);
-			completeRoundRobin(tc);
+			getConstant("TestWP2");
 		}
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "TestWP2");
+		commit(modCampaign, tc, Constants.LST_DOT_CLEAR);
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinDotClearFirst() throws PersistenceLayerException
 	{
-		if (isClearLegal())
+		assumeTrue(isClearLegal());
+		if (requiresPreconstruction())
 		{
-			if (requiresPreconstruction())
-			{
-				getConstant("TestWP2");
-			}
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, Constants.LST_DOT_CLEAR);
-			commit(modCampaign, tc, "TestWP2");
-			completeRoundRobin(tc);
+			getConstant("TestWP2");
 		}
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, Constants.LST_DOT_CLEAR);
+		commit(modCampaign, tc, "TestWP2");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinDoubleDotClear() throws PersistenceLayerException
 	{
-		if (isClearLegal())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, Constants.LST_DOT_CLEAR);
-			commit(modCampaign, tc, Constants.LST_DOT_CLEAR);
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isClearLegal());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, Constants.LST_DOT_CLEAR);
+		commit(modCampaign, tc, Constants.LST_DOT_CLEAR);
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinUselessDotClear()
 			throws PersistenceLayerException
 	{
-		if (isClearLegal())
-		{
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			emptyCommit(testCampaign, tc);
-			commit(modCampaign, tc, Constants.LST_DOT_CLEAR);
-			completeRoundRobin(tc);
-		}
+		assumeTrue(isClearLegal());
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		emptyCommit(testCampaign, tc);
+		commit(modCampaign, tc, Constants.LST_DOT_CLEAR);
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinDotClearDot() throws PersistenceLayerException
 	{
-		if (isClearDotLegal())
+		assumeTrue(isClearDotLegal());
+		if (requiresPreconstruction())
 		{
-			if (requiresPreconstruction())
-			{
-				getConstant("TestWP1");
-				getConstant("TestWP2");
-			}
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "TestWP1" + getJoinCharacter() + "TestWP2");
-			commit(modCampaign, tc, ".CLEAR.TestWP1");
-			completeRoundRobin(tc);
+			getConstant("TestWP1");
+			getConstant("TestWP2");
 		}
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "TestWP1" + getJoinCharacter() + "TestWP2");
+		commit(modCampaign, tc, ".CLEAR.TestWP1");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinUselessDotClearDot()
 			throws PersistenceLayerException
 	{
-		if (isClearDotLegal())
+		assumeTrue(isClearDotLegal());
+		if (requiresPreconstruction())
 		{
-			if (requiresPreconstruction())
-			{
-				getConstant("TestWP1");
-				getConstant("TestWP2");
-				getConstant("TestWP3");
-			}
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "TestWP1" + getJoinCharacter() + "TestWP2");
-			commit(modCampaign, tc, ".CLEAR.TestWP3");
-			completeRoundRobin(tc);
+			getConstant("TestWP1");
+			getConstant("TestWP2");
+			getConstant("TestWP3");
 		}
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "TestWP1" + getJoinCharacter() + "TestWP2");
+		commit(modCampaign, tc, ".CLEAR.TestWP3");
+		completeRoundRobin(tc);
 	}
 
 	@Test
 	public void testRoundRobinDotClearDotAll() throws PersistenceLayerException
 	{
-		if (isClearDotLegal())
+		assumeTrue(isClearDotLegal());
+		if (requiresPreconstruction())
 		{
-			if (requiresPreconstruction())
-			{
-				getConstant("TestWP1");
-				getConstant("TestWP2");
-			}
-			verifyCleanStart();
-			TestContext tc = new TestContext();
-			commit(testCampaign, tc, "TestWP1" + getJoinCharacter() + "TestWP2");
-			commit(modCampaign, tc, ".CLEAR.TestWP1" + getJoinCharacter()
-					+ ".CLEAR.TestWP2");
-			completeRoundRobin(tc);
+			getConstant("TestWP1");
+			getConstant("TestWP2");
 		}
+		verifyCleanStart();
+		TestContext tc = new TestContext();
+		commit(testCampaign, tc, "TestWP1" + getJoinCharacter() + "TestWP2");
+		commit(modCampaign, tc, ".CLEAR.TestWP1" + getJoinCharacter()
+				+ ".CLEAR.TestWP2");
+		completeRoundRobin(tc);
 	}
 
 }

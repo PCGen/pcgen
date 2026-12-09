@@ -424,7 +424,6 @@ class PCClassTest extends AbstractCharacterTestCase
 			throw new UnreachableError(e);
 		}
 		PCClass reconstClass;
-		System.out.println("Got text: " + classPCCText);
 		reconstClass = TestHelper.parsePCClassText(classPCCText, source);
 		assertEquals(
 				classPCCText, reconstClass.getPCCText(),
@@ -444,7 +443,6 @@ class PCClassTest extends AbstractCharacterTestCase
 		classPCCText = humanoidClass.getPCCText();
 		assertNotNull(classPCCText, "PCC Text for race should not be null");
 
-		System.out.println("Got text: " + classPCCText);
 		reconstClass = TestHelper.parsePCClassText(classPCCText, source);
 		assertEquals(
 				classPCCText, reconstClass.getPCCText(),

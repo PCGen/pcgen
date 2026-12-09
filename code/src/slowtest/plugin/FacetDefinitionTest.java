@@ -24,9 +24,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -56,7 +56,6 @@ class FacetDefinitionTest
 	 * Check for the presence of all 'general' facets in the spring definition.
 	 * @throws Exception 
 	 */
-	@Disabled
 	@Test
 	void testGeneralFacets() throws Exception
 	{
@@ -138,23 +137,27 @@ class FacetDefinitionTest
 
 		String contextData = Files.readString(Path.of(APP_CONTEXT_FILE), StandardCharsets.UTF_8);
 
-		Files.walk(sourceFolder.toPath()).iterator().forEachRemaining(srcFile ->
+		// Subpackages have their own test methods; base/ holds only abstract superclasses.
+		try (Stream<Path> files = Files.list(sourceFolder.toPath()))
 		{
-			if (srcFile.toFile().isDirectory())
+			files.forEach(srcFile ->
 			{
-				return;
-			}
-			String testString = srcFile.getName(srcFile.getNameCount() - 1).toString();
-			testString = testString.replaceAll(".java", "");
-			if (!exceptions.contains(testString))
-			{
-				testString = "class=\"" + packageName + "." + testString + "\"";
-				Assertions.assertTrue(
-						contextData.contains(testString),
-						"Unable to find Spring definition for " + srcFile
-				);
-			}
-		});
+				if (srcFile.toFile().isDirectory())
+				{
+					return;
+				}
+				String testString = srcFile.getName(srcFile.getNameCount() - 1).toString();
+				testString = testString.replaceAll(".java", "");
+				if (!exceptions.contains(testString))
+				{
+					testString = "class=\"" + packageName + "." + testString + "\"";
+					Assertions.assertTrue(
+							contextData.contains(testString),
+							"Unable to find Spring definition for " + srcFile
+					);
+				}
+			});
+		}
 	}
 
 }

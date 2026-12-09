@@ -45,7 +45,6 @@ class PreAlignParserTest extends EnUsLocaleDependentTestCase
 		PreAlignParser parser = new PreAlignParser();
 		Prerequisite prereq = parser.parse("align", "LE,LG", false, false);
 
-		//System.out.println(prereq);
 		assertEquals(
 			"<prereq operator=\"GTEQ\" operand=\"1\" >\n"
 				+ "<prereq kind=\"align\" key=\"LE\" operator=\"EQ\" operand=\"1\" >\n"
