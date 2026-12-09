@@ -75,7 +75,7 @@ tasks.register("sourcesJar", Jar) {
 
 tasks.register("assembleArtifacts", Copy) {
     group = 'release'
-    dependsOn build, fullJpackage, portableZip
+    dependsOn build, fullJpackage, portableZip, smokeTestLauncher
 
     description = "Create the release artifacts and get them into the release folder."
     into releaseDir
