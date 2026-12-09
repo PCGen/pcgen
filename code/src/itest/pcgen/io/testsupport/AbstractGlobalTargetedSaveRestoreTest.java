@@ -21,6 +21,7 @@ import static org.hamcrest.Matchers.closeTo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import pcgen.cdom.base.CDOMObject;
@@ -50,6 +51,7 @@ import plugin.lsttokens.testsupport.BuildUtilities;
 import plugin.lsttokens.testsupport.TokenRegistration;
 
 import org.hamcrest.MatcherAssert;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 public abstract class AbstractGlobalTargetedSaveRestoreTest<T extends CDOMObject>
@@ -459,30 +461,29 @@ public abstract class AbstractGlobalTargetedSaveRestoreTest<T extends CDOMObject
 		}
 	}
 
-	//TODO We accept this is not symmetric now due to equipment cloning
-	//	@Test
-	//	public void testAutoEquipment()
-	//	{
-	//		T target = create(getObjectClass(), "Target");
-	//		Equipment granted = create(Equipment.class, "Granted");
-	//		create(Equipment.class, "Ignored");
-	//		new plugin.lsttokens.auto.EquipToken().parseToken(context, target,
-	//			"%LIST");
-	//		new plugin.lsttokens.choose.EquipmentToken().parseToken(context,
-	//			target, "Granted|Ignored");
-	//		Object o = prepare(target);
-	//		finishLoad();
-	//		assertFalse(pc.getEquipmentMasterList().contains(granted));
-	//		applyObject(target);
-	//		assertTrue(pc.getEquipmentMasterList().contains(granted));
-	//		dumpPC(pc);
-	//		runRoundRobin();
-	//		assertTrue(pc.getEquipmentMasterList().contains(granted));
-	//		assertTrue(reloadedPC.getEquipmentMasterList().contains(granted));
-	//		remove(o);
-	//		reloadedPC.setDirty(true);
-	//		assertFalse(reloadedPC.getEquipmentMasterList().contains(granted));
-	//	}
+	@Disabled("Not symmetric: equipment is cloned on reload, so removing the target leaves it on the reloaded PC")
+	@Test
+	public void testAutoEquipment()
+	{
+		T target = create(getObjectClass(), "Target");
+		Equipment granted = create(Equipment.class, "Granted");
+		create(Equipment.class, "Ignored");
+		new plugin.lsttokens.auto.EquipToken().parseToken(context, target,
+			"%LIST");
+		new plugin.lsttokens.choose.EquipmentToken().parseToken(context,
+			target, "Granted|Ignored");
+		Object o = prepare(target);
+		finishLoad();
+		assertFalse(pc.getEquipmentMasterList().contains(granted));
+		applyObject(target);
+		assertTrue(pc.getEquipmentMasterList().contains(granted));
+		runRoundRobin(getPreEqualityCleanup());
+		assertTrue(pc.getEquipmentMasterList().contains(granted));
+		assertTrue(reloadedPC.getEquipmentMasterList().contains(granted));
+		remove(o);
+		reloadedPC.setDirty(true);
+		assertFalse(reloadedPC.getEquipmentMasterList().contains(granted));
+	}
 
 	@Test
 	public void testAddLanguage()
@@ -590,29 +591,29 @@ public abstract class AbstractGlobalTargetedSaveRestoreTest<T extends CDOMObject
 		//assertEquals(0.0f, SkillRankControl.getTotalRank(reloadedPC, granted));
 	}
 
-	//Fails due to issues highlighted in CODE-2283
-	//	@Test
-	//	public void testAddSkill()
-	//	{
-	//		PCClass myclass = create(PCClass.class, "SomeClass");
-	//		Skill granted = create(Skill.class, "GrantedSkill");
-	//		create(Skill.class, "Ignored");
-	//		T target = create(getObjectClass(), "Target");
-	//		new plugin.lsttokens.add.SkillToken().parseToken(context, target,
-	//				"GrantedSkill");
-	//		Object o = prepare(target);
-	//		finishLoad();
-	//		pc.incrementClassLevel(1, myclass);
-	//		assertNull(pc.getSkillRankForClass(granted, null));
-	//		applyObject(target);
-	//		assertEquals(1.0, pc.getSkillRankForClass(granted, null));
-	//		runRoundRobin();
-	//		assertEquals(1.0, pc.getSkillRankForClass(granted, null));
-	//		assertEquals(1.0, reloadedPC.getSkillRankForClass(granted, null));
-	//		remove(o);
-	//		reloadedPC.setDirty(true);
-	//		assertNull(pc.getSkillRankForClass(granted, null));
-	//	}
+	@Disabled("CODE-2283: ADD:SKILL ranks are not saved to the PCG file")
+	@Test
+	public void testAddSkill()
+	{
+		PCClass myclass = create(PCClass.class, "SomeClass");
+		Skill granted = create(Skill.class, "GrantedSkill");
+		create(Skill.class, "Ignored");
+		T target = create(getObjectClass(), "Target");
+		new plugin.lsttokens.add.SkillToken().parseToken(context, target,
+				"GrantedSkill");
+		Object o = prepare(target);
+		finishLoad();
+		pc.incrementClassLevel(1, myclass);
+		assertNull(pc.getSkillRankForClass(granted, null));
+		applyObject(target);
+		assertEquals(1.0, pc.getSkillRankForClass(granted, null));
+		runRoundRobin(getPreEqualityCleanup());
+		assertEquals(1.0, pc.getSkillRankForClass(granted, null));
+		assertEquals(1.0, reloadedPC.getSkillRankForClass(granted, null));
+		remove(o);
+		reloadedPC.setDirty(true);
+		assertNull(pc.getSkillRankForClass(granted, null));
+	}
 
 	protected Runnable getPreEqualityCleanup()
 	{
