@@ -56,6 +56,12 @@ public class GenericEquals implements OperatorAction
 		{
 			return Optional.empty();
 		}
+		// Numbers compare by value in the Number actions; equals() fails 0.0 vs -0.0 and passes NaN vs NaN.
+		if (FormatUtilities.NUMBER_CLASS.isAssignableFrom(format1)
+			&& FormatUtilities.NUMBER_CLASS.isAssignableFrom(format2))
+		{
+			return Optional.empty();
+		}
 		if (format1.equals(format2))
 		{
 			return Optional.of(FormatUtilities.BOOLEAN_MANAGER);
