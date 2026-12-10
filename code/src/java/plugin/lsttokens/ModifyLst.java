@@ -30,10 +30,12 @@ import pcgen.base.text.ParsingSeparator;
 import pcgen.base.util.CaseInsensitiveMap;
 import pcgen.base.util.FormatManager;
 import pcgen.cdom.base.Constants;
+import pcgen.cdom.base.Ungranted;
 import pcgen.cdom.base.VarContainer;
 import pcgen.cdom.base.VarHolder;
 import pcgen.cdom.content.VarModifier;
 import pcgen.cdom.formula.scope.PCGenScope;
+import pcgen.core.Campaign;
 import pcgen.rules.context.LoadContext;
 import pcgen.rules.persistence.token.AbstractNonEmptyToken;
 import pcgen.rules.persistence.token.CDOMInterfaceToken;
@@ -58,6 +60,7 @@ public class ModifyLst extends AbstractNonEmptyToken<VarHolder>
 	{
 		try
 		{
+			checkHolder(obj, getTokenName());
 			PCGenScope scope = context.getActiveScope();
 			VarModifier<?> varModifier = parseModifyInfo(context, value, scope,
 				getTokenName(), 0);
@@ -68,6 +71,32 @@ public class ModifyLst extends AbstractNonEmptyToken<VarHolder>
 			return new ParseResult.Fail(e.getMessage());
 		}
 		return ParseResult.SUCCESS;
+	}
+
+	/**
+	 * Rejects holders that may not carry modifiers: Campaign files and Ungranted objects
+	 * (CODE-3299). Uses the concrete class because {@code obj} is usually a staging proxy.
+	 *
+	 * @param obj
+	 *            The object the token was placed on
+	 * @param tokenName
+	 *            The token name asking for this check (used for error messages)
+	 * @throws ModifyException
+	 *             if {@code obj} may not carry modifiers
+	 */
+	static void checkHolder(VarHolder obj, String tokenName) throws ModifyException
+	{
+		Class<?> holderClass = obj.getConcreteClass();
+		if (Campaign.class.isAssignableFrom(holderClass))
+		{
+			throw new ModifyException(tokenName + " may not be used in Campaign Files.  "
+				+ "Please use the Global Modifier file");
+		}
+		if (Ungranted.class.isAssignableFrom(holderClass))
+		{
+			throw new ModifyException(tokenName + " may not be used in Ungranted objects: "
+				+ holderClass.getSimpleName());
+		}
 	}
 
 	/**

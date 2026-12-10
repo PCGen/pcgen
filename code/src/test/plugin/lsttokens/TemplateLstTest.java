@@ -297,33 +297,28 @@ class TemplateLstTest extends
 		assertConstructionError();
 	}
 
-	/*
-	 * TODO Need to do tests with ADDCHOICE:
-	 */
-	// @Test
-	// public void testChooseRoundRobinAddOne() throws PersistenceLayerException
-	// {
-	// construct(primaryContext, "TestWP1");
-	// construct(primaryContext, "TestWP2");
-	// construct(secondaryContext, "TestWP1");
-	// construct(secondaryContext, "TestWP2");
-	// runRoundRobin("ADDCHOICE:TestWP1");
-	// }
-	//
-	// @Test
-	// public void testChooseRoundRobinAddThree() throws
-	// PersistenceLayerException
-	// {
-	// construct(primaryContext, "TestWP1");
-	// construct(primaryContext, "TestWP2");
-	// construct(primaryContext, "TestWP3");
-	// construct(secondaryContext, "TestWP1");
-	// construct(secondaryContext, "TestWP2");
-	// construct(secondaryContext, "TestWP3");
-	// runRoundRobin("ADDCHOICE:TestWP1" + getJoinCharacter() + "TestWP2"
-	// + getJoinCharacter() + "TestWP3");
-	// }
-	//
+	@Test
+	void testChooseRoundRobinAddOne() throws PersistenceLayerException
+	{
+		construct(primaryContext, "TestWP1");
+		construct(primaryContext, "TestWP2");
+		construct(secondaryContext, "TestWP1");
+		construct(secondaryContext, "TestWP2");
+		runRoundRobin("ADDCHOICE:TestWP1");
+	}
+
+	@Test
+	void testChooseRoundRobinAddThree() throws PersistenceLayerException
+	{
+		construct(primaryContext, "TestWP1");
+		construct(primaryContext, "TestWP2");
+		construct(primaryContext, "TestWP3");
+		construct(secondaryContext, "TestWP1");
+		construct(secondaryContext, "TestWP2");
+		construct(secondaryContext, "TestWP3");
+		runRoundRobin("ADDCHOICE:TestWP1" + getJoinCharacter() + "TestWP2"
+				+ getJoinCharacter() + "TestWP3");
+	}
 
 	@Test
 	void testRemoveInvalidInputString()

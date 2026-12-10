@@ -2953,6 +2953,35 @@ class FormulaArithmeticTest extends AbstractFormulaTestCase
 	}
 
 	@Test
+	void testExponentNegativeExponent()
+	{
+		String formula = "2^-3";
+		SimpleNode node = TestUtilities.doParse(formula);
+		isValid(formula, node, FormatUtilities.NUMBER_MANAGER, Optional.empty());
+		isStatic(formula, node, true);
+		assertTrue(getVariables(node).isEmpty());
+		evaluatesTo(FormatUtilities.NUMBER_MANAGER, formula, node, Double.valueOf(0.125));
+		Object rv =
+				new ReconstructionVisitor().visit(node, new StringBuilder());
+		assertTrue(rv.toString().equals(formula));
+	}
+
+	@Test
+	void testExponentNegativeBaseAndExponent()
+	{
+		//Leading minus still applies to the whole power: -(2^-2)
+		String formula = "-2^-2";
+		SimpleNode node = TestUtilities.doParse(formula);
+		isValid(formula, node, FormatUtilities.NUMBER_MANAGER, Optional.empty());
+		isStatic(formula, node, true);
+		assertTrue(getVariables(node).isEmpty());
+		evaluatesTo(FormatUtilities.NUMBER_MANAGER, formula, node, Double.valueOf(-0.25));
+		Object rv =
+				new ReconstructionVisitor().visit(node, new StringBuilder());
+		assertTrue(rv.toString().equals(formula));
+	}
+
+	@Test
 	void testExponentMultiple()
 	{
 		String formula = "1.03^4^7";
@@ -2960,7 +2989,45 @@ class FormulaArithmeticTest extends AbstractFormulaTestCase
 		isValid(formula, node, FormatUtilities.NUMBER_MANAGER, Optional.empty());
 		isStatic(formula, node, true);
 		assertTrue(getVariables(node).isEmpty());
-		evaluatesTo(FormatUtilities.NUMBER_MANAGER, formula, node, Double.valueOf(Math.pow(1.03, 28)));
+		evaluatesTo(FormatUtilities.NUMBER_MANAGER, formula, node, Double.valueOf(Math.pow(1.03, Math.pow(4, 7))));
+		Object rv =
+				new ReconstructionVisitor().visit(node, new StringBuilder());
+		assertTrue(rv.toString().equals(formula));
+	}
+
+	@Test
+	void testExponentRightAssociative()
+	{
+		//Powers group right to left, as in standard notation: 2^(3^2)
+		String formula = "2^3^2";
+		SimpleNode node = TestUtilities.doParse(formula);
+		isValid(formula, node, FormatUtilities.NUMBER_MANAGER, Optional.empty());
+		evaluatesTo(FormatUtilities.NUMBER_MANAGER, formula, node, Double.valueOf(512));
+		Object rv =
+				new ReconstructionVisitor().visit(node, new StringBuilder());
+		assertTrue(rv.toString().equals(formula));
+	}
+
+	@Test
+	void testExponentParenthesizedBase()
+	{
+		String formula = "(2^3)^2";
+		SimpleNode node = TestUtilities.doParse(formula);
+		isValid(formula, node, FormatUtilities.NUMBER_MANAGER, Optional.empty());
+		evaluatesTo(FormatUtilities.NUMBER_MANAGER, formula, node, Double.valueOf(64));
+		Object rv =
+				new ReconstructionVisitor().visit(node, new StringBuilder());
+		assertTrue(rv.toString().equals(formula));
+	}
+
+	@Test
+	void testExponentNegativeChained()
+	{
+		//The minus applies to the whole remaining power: 2^(-(3^2))
+		String formula = "2^-3^2";
+		SimpleNode node = TestUtilities.doParse(formula);
+		isValid(formula, node, FormatUtilities.NUMBER_MANAGER, Optional.empty());
+		evaluatesTo(FormatUtilities.NUMBER_MANAGER, formula, node, Double.valueOf(Math.pow(2, -9)));
 		Object rv =
 				new ReconstructionVisitor().visit(node, new StringBuilder());
 		assertTrue(rv.toString().equals(formula));
@@ -2974,7 +3041,7 @@ class FormulaArithmeticTest extends AbstractFormulaTestCase
 		isValid(formula, node, FormatUtilities.NUMBER_MANAGER, Optional.empty());
 		isStatic(formula, node, true);
 		assertTrue(getVariables(node).isEmpty());
-		evaluatesTo(FormatUtilities.NUMBER_MANAGER, formula, node, Double.valueOf(Math.pow(1.03, 28.7)));
+		evaluatesTo(FormatUtilities.NUMBER_MANAGER, formula, node, Double.valueOf(Math.pow(1.03, Math.pow(4.1, 7))));
 		Object rv =
 				new ReconstructionVisitor().visit(node, new StringBuilder());
 		assertTrue(rv.toString().equals(formula));
@@ -2988,7 +3055,7 @@ class FormulaArithmeticTest extends AbstractFormulaTestCase
 		isValid(formula, node, FormatUtilities.NUMBER_MANAGER, Optional.empty());
 		isStatic(formula, node, true);
 		assertTrue(getVariables(node).isEmpty());
-		evaluatesTo(FormatUtilities.NUMBER_MANAGER, formula, node, Double.valueOf(Math.pow(1.03, 28.8)));
+		evaluatesTo(FormatUtilities.NUMBER_MANAGER, formula, node, Double.valueOf(Math.pow(1.03, Math.pow(4, 7.2))));
 		Object rv =
 				new ReconstructionVisitor().visit(node, new StringBuilder());
 		assertTrue(rv.toString().equals(formula));

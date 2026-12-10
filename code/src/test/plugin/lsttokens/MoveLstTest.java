@@ -18,8 +18,10 @@
 package plugin.lsttokens;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import pcgen.cdom.base.CDOMObject;
+import pcgen.core.Equipment;
 import pcgen.core.PCTemplate;
 import pcgen.persistence.PersistenceLayerException;
 import pcgen.rules.persistence.CDOMLoader;
@@ -60,12 +62,12 @@ class MoveLstTest extends AbstractGlobalTokenTestCase
 		return token;
 	}
 
-//	@Test
-//	public void testInvalidObject() throws PersistenceLayerException
-//	{
-//		assertFalse(token.parse(primaryContext, new Equipment(),
-//				"Fly,40"));
-//	}
+	/** MOVE has been legal on Equipment since 2009 (a1e05ce15c). */
+	@Test
+	void testValidOnEquipment()
+	{
+		assertTrue(token.parseToken(primaryContext, new Equipment(), "Fly,40").passed());
+	}
 
 	@Test
 	void testInvalidInputEmpty()

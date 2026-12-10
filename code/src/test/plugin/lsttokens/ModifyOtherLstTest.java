@@ -18,6 +18,7 @@
 package plugin.lsttokens;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.URISyntaxException;
 
@@ -25,6 +26,8 @@ import pcgen.base.util.FormatManager;
 import pcgen.cdom.base.VarContainer;
 import pcgen.cdom.base.VarHolder;
 import pcgen.cdom.formula.scope.PCGenScope;
+import pcgen.core.Campaign;
+import pcgen.core.Language;
 import pcgen.core.PCTemplate;
 import pcgen.core.Skill;
 import pcgen.persistence.PersistenceLayerException;
@@ -81,13 +84,29 @@ class ModifyOtherLstTest extends AbstractGlobalTokenTestCase
 		return token;
 	}
 
-	//TODO Ignore for now; reactivate later, see CODE-3299
-//	@Test
-//	public void testInvalidObject()
-//	{
-//		assertFalse(token.parseToken(primaryContext, new Campaign(),
-//				"PC.SKILL|Foo|MyVar|ADD|3").passed());
-//	}
+	@Test
+	void testInvalidCampaign()
+	{
+		assertFalse(token.parseToken(primaryContext, new Campaign(),
+			"PC.SKILL|Foo|MyVar|ADD|3").passed());
+	}
+
+	@Test
+	void testInvalidUngranted()
+	{
+		assertFalse(token.parseToken(primaryContext, new Language(),
+			"PC.SKILL|Foo|MyVar|ADD|3").passed());
+	}
+
+	/** Data loading hands the token a staging proxy, not the object itself (CODE-3299). */
+	@Test
+	void testLoadingRejectsCampaignAndUngranted()
+	{
+		String value = "PC.SKILL|Foo|MyVar|ADD|3";
+		assertTrue(primaryContext.processToken(primaryProf, "MODIFYOTHER", value));
+		assertFalse(primaryContext.processToken(new Campaign(), "MODIFYOTHER", value));
+		assertFalse(primaryContext.processToken(new Language(), "MODIFYOTHER", value));
+	}
 
 	@Test
 	void testInvalidInputEmpty()
