@@ -26,6 +26,7 @@ import pcgen.system.ConfigurationSettings;
 import pcgen.system.LanguageBundle;
 import pcgen.util.Logging;
 
+import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -37,6 +38,7 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.Region;
 import javafx.stage.DirectoryChooser;
 import javafx.stage.Stage;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.SystemUtils;
 
 public class OptionsPathDialogController
@@ -59,6 +61,9 @@ public class OptionsPathDialogController
 	private Button selectButton;
 
 	@FXML
+	private Button okButton;
+
+	@FXML
 	private ToggleGroup directoryGroup;
 
 	@FXML
@@ -71,6 +76,9 @@ public class OptionsPathDialogController
 	void initialize()
 	{
 		model.directoryProperty().bindBidirectional(dirSelection.textProperty());
+		// OK stores the directory as the settings path, so it stays disabled until one is chosen.
+		okButton.disableProperty().bind(Bindings.createBooleanBinding(
+				() -> StringUtils.isBlank(model.directoryProperty().getValue()), model.directoryProperty()));
 		select.selectedProperty().addListener((
 				(_, _, _) -> {
 					dirSelection.setDisable(!select.isSelected());
