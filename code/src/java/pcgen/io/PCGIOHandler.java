@@ -520,7 +520,8 @@ public final class PCGIOHandler extends IOHandler
         String filesLine = StringUtils.join(files, ',');
         try
         {
-            String eol = System.lineSeparator();
+            // Same line ending as .pcg files, so party files are identical on every OS.
+            String eol = IOConstants.LINE_SEP;
             Files.writeString(partyFile.toPath(), versionLine + eol + filesLine + eol, StandardCharsets.UTF_8);
         } catch (IOException ex)
         {

@@ -27,6 +27,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+import pcgen.system.PCGenPropBundle;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -63,10 +65,10 @@ class PCGIOHandlerWriteTest
 
 	/**
 	 * Test method for {@link PCGIOHandler#write(File, List)}: verifies that the
-	 * file ends with the platform line separator.
+	 * file uses {@code \n} line endings on every platform, like {@code .pcg} files.
 	 */
 	@Test
-	void testWriteEndsWithLineSeparator(@TempDir Path tmp) throws IOException
+	void testWriteUsesNewlineLineEndings(@TempDir Path tmp) throws IOException
 	{
 		File party = tmp.resolve("test.pcp").toFile();
 		File charA = tmp.resolve("a.pcg").toFile();
@@ -75,8 +77,8 @@ class PCGIOHandlerWriteTest
 		PCGIOHandler.write(party, List.of(charA));
 
 		String content = Files.readString(party.toPath(), StandardCharsets.UTF_8);
-		assertTrue(content.endsWith(System.lineSeparator()),
-				"file should end with the platform line separator");
+		assertEquals("VERSION:" + PCGenPropBundle.getVersionNumber() + "\na.pcg\n", content,
+				"party file should hold two \\n-terminated lines");
 	}
 
 	/**
