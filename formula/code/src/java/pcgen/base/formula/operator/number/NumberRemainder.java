@@ -67,9 +67,10 @@ public class NumberRemainder implements OperatorAction
 	@Override
 	public Object evaluate(Object left, Object right)
 	{
-		if ((left instanceof Integer) && (right instanceof Integer))
+		// A zero Integer divisor falls through to double (NaN), like NumberDivide, rather than throwing.
+		if ((left instanceof Integer leftInt) && (right instanceof Integer rightInt) && (rightInt != 0))
 		{
-			return (Integer) left % (Integer) right;
+			return leftInt % rightInt;
 		}
 		return ((Number) left).doubleValue() % ((Number) right).doubleValue();
 	}

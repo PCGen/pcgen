@@ -127,4 +127,14 @@ class NumberRemainderTest
 				(Number) op.evaluate(Integer.valueOf(2), Float.valueOf(0.3f));
 		assertTrue(Math.abs(val.doubleValue() - 0.2) < (Math.pow(10, -7)));
 	}
+
+	/** A zero divisor yields NaN, as for Doubles, instead of an ArithmeticException. */
+	@Test
+	void testEvaluateZeroDivisor()
+	{
+		NumberRemainder op = new NumberRemainder();
+		assertEquals(Double.valueOf(Double.NaN), op.evaluate(Integer.valueOf(7), Integer.valueOf(0)));
+		assertEquals(Double.valueOf(Double.NaN), op.evaluate(Double.valueOf(7.5), Integer.valueOf(0)));
+		assertEquals(Integer.valueOf(1), op.evaluate(Integer.valueOf(7), Integer.valueOf(-3)));
+	}
 }
