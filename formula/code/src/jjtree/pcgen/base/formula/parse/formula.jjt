@@ -281,18 +281,19 @@ void exponExpr()
 		(
 			<POW> exponentExpr() #Expon(2)
 			{ ((SimpleNode) jjtree.peekNode()).setOperator(Operator.EXP); }
-		)*
+		)?
 	}
 
 /*
- * The right side of ^ may carry its own minus sign (2^-3), so the exponent
- * is not forced into parentheses. A leading minus on the base still applies
- * to the whole power: -2^2 is -(2^2).
+ * The exponent recurses into exponExpr, so powers group right to left as in
+ * standard notation: 2^3^2 is 2^(3^2). It may carry its own minus sign
+ * (2^-3), which applies to the rest of the power: 2^-3^2 is 2^(-(3^2)).
+ * A leading minus on the base still applies to the whole power: -2^2 is -(2^2).
  */
 void exponentExpr()
 	#void : { Token t = null; }
 	{
-		( t=<MINUS> )? primitiveExpr() #UnaryMinus(t != null)
+		( t=<MINUS> )? exponExpr() #UnaryMinus(t != null)
 		{
 		   SimpleNode n = ((SimpleNode) jjtree.peekNode());
 		   if (n instanceof ASTUnaryMinus) n.setOperator(Operator.MINUS);
