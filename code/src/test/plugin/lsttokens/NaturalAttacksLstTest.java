@@ -33,6 +33,8 @@ import plugin.lsttokens.testsupport.ConsolidationRule;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 class NaturalAttacksLstTest extends AbstractGlobalTokenTestCase
 {
 
@@ -71,108 +73,27 @@ class NaturalAttacksLstTest extends AbstractGlobalTokenTestCase
 		return token;
 	}
 
-	@Test
-	void testInvalidEmpty()
+	@ParameterizedTest(name = "rejects \"{0}\"")
+	@ValueSource(strings = {
+		"",                            // empty
+		"Claw",                        // name only
+		"Claw,Nasty",                  // name and type only
+		"Claw,Nasty,*2",               // no damage
+		"Claw,Nasty,*2,",              // empty damage
+		",Nasty,*2,1d4",               // empty name
+		"Claw,Nasty,,1d4",             // empty attack count
+		"Claw,Nasty,*1,1d4|",          // trailing pipe
+		"|Claw,Nasty,*1,1d4",          // leading pipe
+		"Claw,Nasty.,*1,1d4",          // trailing type dot
+		"Claw,.Nasty,*1,1d4",          // leading type dot
+		"Claw,Nasty..Natural,*1,1d4",  // double type dot
+		"Claw,Nasty.Natural,xx,1d4",   // attack count not a number
+		"Claw,Nasty.Natural,2,1d4,xx", // hands not a number
+		"None,Nasty,*1,1d4"            // reserved name
+	})
+	void testInvalid(String value)
 	{
-		assertFalse(parse(""));
-		assertNoSideEffects();
-	}
-
-	@Test
-	void testInvalidNameOnly()
-	{
-		assertFalse(parse("Claw"));
-		assertNoSideEffects();
-	}
-
-	@Test
-	void testInvalidNameTypeOnly()
-	{
-		assertFalse(parse("Claw,Nasty"));
-		assertNoSideEffects();
-	}
-
-	@Test
-	void testInvalidNameTypeMult()
-	{
-		assertFalse(parse("Claw,Nasty,*2"));
-		assertNoSideEffects();
-	}
-
-	@Test
-	void testInvalidEmptyDamage()
-	{
-		assertFalse(parse("Claw,Nasty,*2,"));
-		assertNoSideEffects();
-	}
-
-	@Test
-	void testInvalidEmptyName()
-	{
-		assertFalse(parse(",Nasty,*2,1d4"));
-		assertNoSideEffects();
-	}
-
-	@Test
-	void testInvalidEmptyAttacks()
-	{
-		assertFalse(parse("Claw,Nasty,,1d4"));
-		assertNoSideEffects();
-	}
-
-	@Test
-	void testInvalidPipeEnding()
-	{
-		assertFalse(parse("Claw,Nasty,*1,1d4|"));
-		assertNoSideEffects();
-	}
-
-	@Test
-	void testInvalidPipeStarting()
-	{
-		assertFalse(parse("|Claw,Nasty,*1,1d4"));
-		assertNoSideEffects();
-	}
-
-	@Test
-	void testInvalidType1()
-	{
-		assertFalse(parse("Claw,Nasty.,*1,1d4"));
-		assertNoSideEffects();
-	}
-
-	@Test
-	void testInvalidType2()
-	{
-		assertFalse(parse("Claw,.Nasty,*1,1d4"));
-		assertNoSideEffects();
-	}
-
-	@Test
-	void testInvalidType3()
-	{
-		assertFalse(parse("Claw,Nasty..Natural,*1,1d4"));
-		assertNoSideEffects();
-	}
-
-	@Test
-	void testInvalidAttacksNaN()
-	{
-		assertFalse(parse("Claw,Nasty.Natural,xx,1d4"));
-		assertNoSideEffects();
-	}
-
-	@Test
-	void testInvalidAttacksHandsNaN()
-	{
-		assertFalse(parse("Claw,Nasty.Natural,2,1d4,xx"));
-		assertNoSideEffects();
-	}
-
-	@Test
-	void testInvalidReservedName()
-	{
-		assertFalse(parse("None,Nasty,*1,1d4"));
+		assertFalse(parse(value));
 		assertNoSideEffects();
 	}
 
@@ -183,7 +104,7 @@ class NaturalAttacksLstTest extends AbstractGlobalTokenTestCase
 		{
 			assertFalse(parse("PRERACE:1,Human"));
 		}
-		catch (IllegalArgumentException iae)
+		catch (IllegalArgumentException _)
 		{
 			// This is ok too
 		}
