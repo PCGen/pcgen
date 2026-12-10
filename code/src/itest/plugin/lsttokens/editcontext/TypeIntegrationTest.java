@@ -33,8 +33,8 @@ class TypeIntegrationTest extends
 		AbstractTypeSafeListIntegrationTestCase<CDOMObject>
 {
 
-	private static TypeLst token = new TypeLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final TypeLst token = new TypeLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Domain> getCDOMClass()

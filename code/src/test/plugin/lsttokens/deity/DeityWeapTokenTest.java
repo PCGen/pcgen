@@ -34,8 +34,8 @@ import org.junit.jupiter.api.Test;
 
 class DeityWeapTokenTest extends AbstractListInputTokenTestCase<Deity, WeaponProf>
 {
-	static DeityweapToken token = new DeityweapToken();
-	static CDOMTokenLoader<Deity> loader = new CDOMTokenLoader<>();
+	private final DeityweapToken token = new DeityweapToken();
+	private final CDOMTokenLoader<Deity> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public char getJoinCharacter()

@@ -43,7 +43,7 @@ import util.TestURI;
 class GlobalTemplateTest extends AbstractGrantedListTokenTest<PCTemplate>
 {
 
-	private static TemplateLst token = new TemplateLst();
+	private final TemplateLst token = new TemplateLst();
 	protected RaceInputFacet raceInputFacet = FacetLibrary
 			.getFacet(RaceInputFacet.class);
 	private static TemplateToken CHOOSE_TEMPLATE_TOKEN = new TemplateToken();

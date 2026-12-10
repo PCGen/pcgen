@@ -32,8 +32,8 @@ import org.junit.jupiter.api.Test;
 class ContainsTokenTest extends AbstractCDOMTokenTestCase<Equipment>
 {
 
-	static ContainsToken token = new ContainsToken();
-	static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final ContainsToken token = new ContainsToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

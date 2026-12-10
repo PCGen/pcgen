@@ -33,8 +33,8 @@ class XtraFeatsIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<PCClass>
 {
 
-	private static XtrafeatsToken token = new XtrafeatsToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final XtrafeatsToken token = new XtrafeatsToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

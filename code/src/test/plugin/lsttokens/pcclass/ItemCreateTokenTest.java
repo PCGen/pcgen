@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class ItemCreateTokenTest extends AbstractStringTokenTestCase<PCClass>
 {
 
-	static ItemcreateToken token = new ItemcreateToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final ItemcreateToken token = new ItemcreateToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCClass> getCDOMClass()

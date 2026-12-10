@@ -28,8 +28,8 @@ public class WeaponbonusTokenTest
 		extends AbstractListInputTokenTestCase<PCClass, WeaponProf>
 {
 
-	static WeaponbonusToken token = new WeaponbonusToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final WeaponbonusToken token = new WeaponbonusToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCClass> getCDOMClass()

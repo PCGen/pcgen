@@ -36,8 +36,8 @@ import org.junit.jupiter.api.Test;
 class KeystatIntegrationTest extends AbstractIntegrationTestCase<Skill>
 {
 
-	private static KeystatToken token = new KeystatToken();
-	private static CDOMTokenLoader<Skill> loader = new CDOMTokenLoader<>();
+	private final KeystatToken token = new KeystatToken();
+	private final CDOMTokenLoader<Skill> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

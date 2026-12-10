@@ -48,7 +48,7 @@ public abstract class AbstractPCClassLevelTokenTestCase
 	protected PCClassLevel secondaryProf2;
 	protected PCClassLevel primaryProf3;
 	protected PCClassLevel secondaryProf3;
-	protected static CDOMTokenLoader<PCClassLevel> loader = new CDOMTokenLoader<>();
+	protected final CDOMTokenLoader<PCClassLevel> loader = new CDOMTokenLoader<>();
 
 	protected static CampaignSourceEntry testCampaign;
 

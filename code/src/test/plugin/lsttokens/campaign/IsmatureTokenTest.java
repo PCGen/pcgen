@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class IsmatureTokenTest extends AbstractYesNoTokenTestCase<Campaign>
 {
 
-	static IsmatureToken token = new IsmatureToken();
-	static CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
+	private final IsmatureToken token = new IsmatureToken();
+	private final CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Campaign> getCDOMClass()

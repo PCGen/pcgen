@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class CompsTokenTest extends AbstractTypeSafeListTestCase<Spell, String>
 {
 
-	static CompsToken token = new CompsToken();
-	static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final CompsToken token = new CompsToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Spell> getCDOMClass()

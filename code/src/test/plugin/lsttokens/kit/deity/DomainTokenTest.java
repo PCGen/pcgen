@@ -33,8 +33,8 @@ import org.junit.jupiter.api.Test;
 class DomainTokenTest extends AbstractKitTokenTestCase<KitDeity>
 {
 
-	static DomainToken token = new DomainToken();
-	static CDOMSubLineLoader<KitDeity> loader = new CDOMSubLineLoader<>(
+	private final DomainToken token = new DomainToken();
+	private final CDOMSubLineLoader<KitDeity> loader = new CDOMSubLineLoader<>(
 			"SKILL", KitDeity.class);
 
 	@Override

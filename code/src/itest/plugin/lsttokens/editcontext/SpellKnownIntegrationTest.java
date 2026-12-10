@@ -44,8 +44,8 @@ import org.junit.jupiter.api.Test;
 class SpellKnownIntegrationTest extends
 		AbstractIntegrationTestCase<CDOMObject>
 {
-	private static SpellknownLst token = new SpellknownLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final SpellknownLst token = new SpellknownLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	PreClassParser preclass = new PreClassParser();
 	PreClassWriter preclasswriter = new PreClassWriter();

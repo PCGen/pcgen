@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class SpellBookTokenTest extends AbstractYesNoTokenTestCase<PCClass>
 {
 
-	static SpellbookToken token = new SpellbookToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final SpellbookToken token = new SpellbookToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCClass> getCDOMClass()

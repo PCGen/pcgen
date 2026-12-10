@@ -29,8 +29,8 @@ public class SourceWebIntegrationTest extends
 		AbstractStringIntegrationTestCase<CDOMObject>
 {
 
-	private static SourcewebLst token = new SourcewebLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final SourcewebLst token = new SourcewebLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Deity> getCDOMClass()

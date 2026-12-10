@@ -31,8 +31,8 @@ import org.junit.jupiter.api.Test;
 class LookupTokenTest extends AbstractKitTokenTestCase<BaseKit>
 {
 
-	static OptionToken token = new OptionToken();
-	static CDOMSubLineLoader<BaseKit> loader = new CDOMSubLineLoader<>(
+	private final OptionToken token = new OptionToken();
+	private final CDOMSubLineLoader<BaseKit> loader = new CDOMSubLineLoader<>(
 			"SKILL", BaseKit.class);
 
 	@Override

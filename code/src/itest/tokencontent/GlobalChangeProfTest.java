@@ -37,7 +37,7 @@ import util.TestURI;
 class GlobalChangeProfTest extends AbstractContentTokenTest
 {
 
-	private static ChangeprofLst token = new ChangeprofLst();
+	private final ChangeprofLst token = new ChangeprofLst();
 	private ChangeProfFacet changeProfFacet;
 
 	@BeforeEach

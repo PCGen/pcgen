@@ -28,8 +28,8 @@ public class TargetAreaIntegrationTest extends
 		AbstractStringIntegrationTestCase<Spell>
 {
 
-	private static TargetareaToken token = new TargetareaToken();
-	private static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final TargetareaToken token = new TargetareaToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Spell> getCDOMClass()

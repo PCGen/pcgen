@@ -42,8 +42,8 @@ import org.junit.jupiter.api.Test;
 class StatTokenTest extends AbstractCDOMTokenTestCase<Spell>
 {
 
-	static StatToken token = new StatToken();
-	static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final StatToken token = new StatToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 	private PCStat ps;
 
 	@Override

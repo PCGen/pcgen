@@ -34,9 +34,9 @@ public class DeityTokenTest extends
 		AbstractChooseTokenTestCase<CDOMObject, Deity>
 {
 
-	static ChooseLst token = new ChooseLst();
+	private final ChooseLst token = new ChooseLst();
 	static DeityToken subtoken = new DeityToken();
-	static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

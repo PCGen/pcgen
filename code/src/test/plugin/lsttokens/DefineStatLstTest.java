@@ -39,8 +39,8 @@ import org.junit.jupiter.api.Test;
 class DefineStatLstTest extends AbstractGlobalTokenTestCase
 {
 
-	static DefineStatLst token = new DefineStatLst();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final DefineStatLst token = new DefineStatLst();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@BeforeEach
 	@Override

@@ -39,8 +39,8 @@ import org.junit.jupiter.api.Test;
 class SourceDateLstTest extends AbstractGlobalTokenTestCase
 {
 
-	static SourcedateLst token = new SourcedateLst();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final SourcedateLst token = new SourcedateLst();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	public ObjectKey<Date> getKey()
 	{

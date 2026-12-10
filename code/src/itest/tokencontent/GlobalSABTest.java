@@ -34,7 +34,7 @@ import util.TestURI;
 class GlobalSABTest extends AbstractContentTokenTest
 {
 
-	private static SabLst token = new SabLst();
+	private final SabLst token = new SabLst();
 	private SpecialAbilityFacet saFacet;
 
 	@BeforeEach

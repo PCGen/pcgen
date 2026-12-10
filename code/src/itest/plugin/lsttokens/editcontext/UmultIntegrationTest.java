@@ -31,8 +31,8 @@ public class UmultIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<CDOMObject>
 {
 
-	private static UmultLst token = new UmultLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final UmultLst token = new UmultLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

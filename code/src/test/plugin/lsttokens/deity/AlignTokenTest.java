@@ -40,8 +40,8 @@ import org.junit.jupiter.api.Test;
 
 class AlignTokenTest extends AbstractCDOMTokenTestCase<Deity>
 {
-	static AlignToken token = new AlignToken();
-	static CDOMTokenLoader<Deity> loader = new CDOMTokenLoader<>();
+	private final AlignToken token = new AlignToken();
+	private final CDOMTokenLoader<Deity> loader = new CDOMTokenLoader<>();
 	private PCAlignment lg;
 
 	@Override

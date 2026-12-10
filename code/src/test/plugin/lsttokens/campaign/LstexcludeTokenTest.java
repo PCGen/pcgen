@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class LstexcludeTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static LstexcludeToken token = new LstexcludeToken();
+	private final LstexcludeToken token = new LstexcludeToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

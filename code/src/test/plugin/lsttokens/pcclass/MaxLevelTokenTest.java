@@ -30,8 +30,8 @@ import org.junit.jupiter.api.Test;
 class MaxLevelTokenTest extends AbstractIntegerTokenTestCase<PCClass>
 {
 
-	static MaxlevelToken token = new MaxlevelToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final MaxlevelToken token = new MaxlevelToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCClass> getCDOMClass()

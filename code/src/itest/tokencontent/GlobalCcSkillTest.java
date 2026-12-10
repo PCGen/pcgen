@@ -44,7 +44,7 @@ import util.TestURI;
 class GlobalCcSkillTest extends AbstractContentTokenTest
 {
 
-	private static CcskillLst token = new CcskillLst();
+	private final CcskillLst token = new CcskillLst();
 	private static SkillToken CHOOSE_SKILL_TOKEN = new SkillToken();
 	private GlobalAddedSkillCostFacet globalAddedSkillCostFacet;
 	private GlobalSkillCostFacet globalSkillCostFacet;

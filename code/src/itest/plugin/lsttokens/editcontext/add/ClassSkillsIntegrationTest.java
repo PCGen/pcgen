@@ -38,8 +38,8 @@ class ClassSkillsIntegrationTest extends
 {
 
 	private static ClassSkillsToken ft = new ClassSkillsToken();
-	private static AddLst token = new AddLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final AddLst token = new AddLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

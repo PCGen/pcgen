@@ -32,8 +32,8 @@ class CostdoubleIntegrationTest extends
 		AbstractIntegrationTestCase<EquipmentModifier>
 {
 
-	private static CostdoubleToken token = new CostdoubleToken();
-	private static CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
+	private final CostdoubleToken token = new CostdoubleToken();
+	private final CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<EquipmentModifier> getCDOMClass()

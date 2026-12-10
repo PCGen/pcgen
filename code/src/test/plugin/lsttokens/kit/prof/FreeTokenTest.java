@@ -32,8 +32,8 @@ import org.junit.jupiter.api.Test;
 class FreeTokenTest extends AbstractKitTokenTestCase<KitProf>
 {
 
-	static RacialToken token = new RacialToken();
-	static CDOMSubLineLoader<KitProf> loader = new CDOMSubLineLoader<>(
+	private final RacialToken token = new RacialToken();
+	private final CDOMSubLineLoader<KitProf> loader = new CDOMSubLineLoader<>(
 			"SKILL", KitProf.class);
 
 	@Override

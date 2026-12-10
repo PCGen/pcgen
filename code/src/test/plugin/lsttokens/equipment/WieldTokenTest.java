@@ -41,8 +41,8 @@ import util.GameModeSupport;
 
 class WieldTokenTest extends AbstractCDOMTokenTestCase<Equipment>
 {
-	static WieldToken token = new WieldToken();
-	static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final WieldToken token = new WieldToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	protected void resetContext()

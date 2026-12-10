@@ -38,8 +38,8 @@ class ProhibitSpellIntegrationTest extends
 		AbstractIntegrationTestCase<PCClass>
 {
 
-	private static ProhibitspellToken token = new ProhibitspellToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final ProhibitspellToken token = new ProhibitspellToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	PreRaceParser prerace = new PreRaceParser();
 	PreRaceWriter preracewriter = new PreRaceWriter();

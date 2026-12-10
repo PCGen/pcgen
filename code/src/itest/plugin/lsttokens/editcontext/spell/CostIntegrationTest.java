@@ -31,8 +31,8 @@ import org.junit.jupiter.api.Test;
 
 class CostIntegrationTest extends AbstractIntegrationTestCase<Spell>
 {
-	private static CostToken token = new CostToken();
-	private static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final CostToken token = new CostToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Spell> getCDOMClass()

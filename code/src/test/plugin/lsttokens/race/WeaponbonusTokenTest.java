@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class WeaponbonusTokenTest extends AbstractListInputTokenTestCase<Race, WeaponProf>
 {
 
-	static WeaponbonusToken token = new WeaponbonusToken();
-	static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final WeaponbonusToken token = new WeaponbonusToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

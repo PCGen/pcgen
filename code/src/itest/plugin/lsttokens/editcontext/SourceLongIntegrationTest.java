@@ -29,8 +29,8 @@ public class SourceLongIntegrationTest extends
 		AbstractStringIntegrationTestCase<CDOMObject>
 {
 
-	private static SourcelongLst token = new SourcelongLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final SourcelongLst token = new SourcelongLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Deity> getCDOMClass()

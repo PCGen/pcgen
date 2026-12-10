@@ -30,7 +30,7 @@ public abstract class AbstractDamageIntegrationTestCase extends
 		AbstractIntegrationTestCase<Equipment>
 {
 
-	private static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

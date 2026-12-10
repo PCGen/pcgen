@@ -28,8 +28,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 
 public class CostTokenTest extends AbstractBigDecimalTokenTestCase<Equipment>
 {
-	static CostToken token = new CostToken();
-	static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final CostToken token = new CostToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

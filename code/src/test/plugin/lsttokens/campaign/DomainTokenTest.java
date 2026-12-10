@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class DomainTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static DomainToken token = new DomainToken();
+	private final DomainToken token = new DomainToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

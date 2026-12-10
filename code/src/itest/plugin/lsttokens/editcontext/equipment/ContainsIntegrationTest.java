@@ -32,8 +32,8 @@ class ContainsIntegrationTest extends
 		AbstractIntegrationTestCase<Equipment>
 {
 
-	private static ContainsToken token = new ContainsToken();
-	private static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final ContainsToken token = new ContainsToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

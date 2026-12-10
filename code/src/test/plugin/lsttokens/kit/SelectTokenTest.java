@@ -28,8 +28,8 @@ import org.junit.jupiter.api.Test;
 class SelectTokenTest extends AbstractKitTokenTestCase<KitSelect>
 {
 
-	static SelectToken token = new SelectToken();
-	static CDOMSubLineLoader<KitSelect> loader = new CDOMSubLineLoader<>(
+	private final SelectToken token = new SelectToken();
+	private final CDOMSubLineLoader<KitSelect> loader = new CDOMSubLineLoader<>(
 			"SPELLS", KitSelect.class);
 
 	@Override

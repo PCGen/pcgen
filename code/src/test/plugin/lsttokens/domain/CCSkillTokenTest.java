@@ -67,8 +67,8 @@ class CCSkillTokenTest extends AbstractListInputTokenTestCase<Domain, Skill>
 		return true;
 	}
 
-	static CDOMPrimaryToken<Domain> token = new CcskillToken();
-	static CDOMTokenLoader<Domain> loader =
+	private final CDOMPrimaryToken<Domain> token = new CcskillToken();
+	private final CDOMTokenLoader<Domain> loader =
 			new CDOMTokenLoader<>();
 
 	@Override

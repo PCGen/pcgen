@@ -50,8 +50,8 @@ import org.junit.jupiter.api.Test;
 class DomainsTokenTest extends
 		AbstractListContextTokenTestCase<Deity, Domain>
 {
-	static DomainsToken token = new DomainsToken();
-	static CDOMTokenLoader<Deity> loader = new CDOMTokenLoader<>();
+	private final DomainsToken token = new DomainsToken();
+	private final CDOMTokenLoader<Deity> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

@@ -30,8 +30,8 @@ public class CostIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<SubClass>
 {
 
-	private static CostToken token = new CostToken();
-	private static CDOMTokenLoader<SubClass> loader = new CDOMTokenLoader<>();
+	private final CostToken token = new CostToken();
+	private final CDOMTokenLoader<SubClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<SubClass> getCDOMClass()

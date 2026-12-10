@@ -24,7 +24,7 @@ import plugin.lsttokens.equipment.DamageToken;
 public class DamageIntegrationTest extends AbstractDamageIntegrationTestCase
 {
 
-	private static DamageToken token = new DamageToken();
+	private final DamageToken token = new DamageToken();
 
 	@Override
 	public CDOMPrimaryToken<Equipment> getToken()

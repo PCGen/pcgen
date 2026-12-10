@@ -39,8 +39,8 @@ import org.junit.jupiter.api.Test;
 
 class ProficiencyTokenTest extends AbstractCDOMTokenTestCase<Equipment>
 {
-	static ProficiencyToken token = new ProficiencyToken();
-	static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final ProficiencyToken token = new ProficiencyToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

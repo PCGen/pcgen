@@ -34,8 +34,8 @@ import org.junit.jupiter.api.Test;
 class UnencumberedMoveIntegrationTest extends
 		AbstractIntegrationTestCase<CDOMObject>
 {
-	private static UnencumberedmoveLst token = new UnencumberedmoveLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final UnencumberedmoveLst token = new UnencumberedmoveLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

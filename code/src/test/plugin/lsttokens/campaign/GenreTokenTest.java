@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class GenreTokenTest extends AbstractStringTokenTestCase<Campaign>
 {
 
-	static GenreToken token = new GenreToken();
-	static CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
+	private final GenreToken token = new GenreToken();
+	private final CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Campaign> getCDOMClass()

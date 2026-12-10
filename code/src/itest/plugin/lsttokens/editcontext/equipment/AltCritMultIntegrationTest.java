@@ -24,7 +24,7 @@ import plugin.lsttokens.equipment.AltcritmultToken;
 public class AltCritMultIntegrationTest extends
 		AbstractCritMultIntegrationTestCase
 {
-	private static AltcritmultToken token = new AltcritmultToken();
+	private final AltcritmultToken token = new AltcritmultToken();
 
 	@Override
 	public CDOMPrimaryToken<Equipment> getToken()

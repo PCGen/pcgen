@@ -33,9 +33,9 @@ public class SizeTokenTest extends
 		AbstractChooseTokenTestCase<CDOMObject, SizeAdjustment>
 {
 
-	static ChooseLst token = new ChooseLst();
+	private final ChooseLst token = new ChooseLst();
 	static SizeToken subtoken = new SizeToken();
-	static CDOMTokenLoader<CDOMObject> loader =
+	private final CDOMTokenLoader<CDOMObject> loader =
 			new CDOMTokenLoader<>();
 
 	@Override

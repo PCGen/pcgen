@@ -35,8 +35,8 @@ import org.junit.jupiter.api.Test;
 class StatTokenTest extends AbstractKitTokenTestCase<KitStat>
 {
 
-	static StatToken token = new StatToken();
-	static CDOMSubLineLoader<KitStat> loader = new CDOMSubLineLoader<>(
+	private final StatToken token = new StatToken();
+	private final CDOMSubLineLoader<KitStat> loader = new CDOMSubLineLoader<>(
 			"SPELLS", KitStat.class);
 
 	@Override

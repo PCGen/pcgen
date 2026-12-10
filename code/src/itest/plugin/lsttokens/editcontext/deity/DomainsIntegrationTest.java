@@ -29,8 +29,8 @@ class DomainsIntegrationTest extends
 		AbstractListIntegrationTestCase<Deity, Domain>
 {
 
-	private static DomainsToken token = new DomainsToken();
-	private static CDOMTokenLoader<Deity> loader = new CDOMTokenLoader<>();
+	private final DomainsToken token = new DomainsToken();
+	private final CDOMTokenLoader<Deity> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Deity> getCDOMClass()

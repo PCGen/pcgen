@@ -38,7 +38,7 @@ import util.TestURI;
 class TemplateLangbonusTest extends AbstractTokenModelTest
 {
 
-	private static LangbonusToken token = new LangbonusToken();
+	private final LangbonusToken token = new LangbonusToken();
 
 	protected StartingLanguageFacet startingLanguageFacet;
 	

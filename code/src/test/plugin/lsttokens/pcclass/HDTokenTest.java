@@ -38,8 +38,8 @@ import org.junit.jupiter.api.Test;
 class HDTokenTest extends AbstractCDOMTokenTestCase<PCClass>
 {
 
-	static HdToken token = new HdToken();
-	static CDOMTokenLoader<PCClass> loader =
+	private final HdToken token = new HdToken();
+	private final CDOMTokenLoader<PCClass> loader =
 			new CDOMTokenLoader<>();
 
 	@Override

@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class CompanionModTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static CompanionmodToken token = new CompanionmodToken();
+	private final CompanionmodToken token = new CompanionmodToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

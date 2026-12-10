@@ -28,8 +28,8 @@ public class CRIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<PCTemplate>
 {
 
-	private static CrToken token = new CrToken();
-	private static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final CrToken token = new CrToken();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCTemplate> getCDOMClass()

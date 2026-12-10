@@ -34,8 +34,8 @@ class SpellListIntegrationTest extends
 		AbstractListIntegrationTestCase<PCClass, ClassSpellList>
 {
 
-	private static SpelllistToken token = new SpelllistToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final SpelllistToken token = new SpelllistToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

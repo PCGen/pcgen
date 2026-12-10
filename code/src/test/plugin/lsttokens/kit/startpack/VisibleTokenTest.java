@@ -37,9 +37,9 @@ import org.junit.jupiter.api.Test;
 class VisibleTokenTest extends AbstractCDOMTokenTestCase<Kit>
 {
 
-	static VisibleToken token = new VisibleToken();
+	private final VisibleToken token = new VisibleToken();
 
-	static CDOMTokenLoader<Kit> loader = new CDOMTokenLoader<>();
+	private final CDOMTokenLoader<Kit> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Kit> getCDOMClass()

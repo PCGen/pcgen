@@ -34,7 +34,7 @@ import util.TestURI;
 class GlobalFollowersTest extends AbstractContentTokenTest
 {
 
-	private static FollowersLst token = new FollowersLst();
+	private final FollowersLst token = new FollowersLst();
 	private FollowerLimitFacet flFacet;
 
 	@BeforeEach

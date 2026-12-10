@@ -33,8 +33,8 @@ import org.junit.jupiter.api.Test;
 class EqModTokenTest extends AbstractKitTokenTestCase<KitGear>
 {
 
-	static EqmodToken token = new EqmodToken();
-	static CDOMSubLineLoader<KitGear> loader = new CDOMSubLineLoader<>(
+	private final EqmodToken token = new EqmodToken();
+	private final CDOMSubLineLoader<KitGear> loader = new CDOMSubLineLoader<>(
 			"TABLE", KitGear.class);
 
 	@Override

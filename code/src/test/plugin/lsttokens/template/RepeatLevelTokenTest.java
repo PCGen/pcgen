@@ -40,8 +40,8 @@ import org.junit.jupiter.api.Test;
 
 class RepeatLevelTokenTest extends AbstractCDOMTokenTestCase<PCTemplate>
 {
-	static RepeatlevelToken token = new RepeatlevelToken();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final RepeatlevelToken token = new RepeatlevelToken();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

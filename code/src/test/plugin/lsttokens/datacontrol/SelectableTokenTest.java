@@ -47,7 +47,7 @@ import util.TestURI;
 class SelectableTokenTest
 {
 
-	private static SelectableToken token = new SelectableToken();
+	private final SelectableToken token = new SelectableToken();
 	private static CampaignSourceEntry testCampaign;
 	private LoadContext context;
 	private ContentDefinition cd;
@@ -79,7 +79,6 @@ class SelectableTokenTest
 	@AfterAll
 	static void classTearDown()
 	{
-		token = null;
 		testCampaign = null;
 	}
 

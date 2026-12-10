@@ -33,8 +33,8 @@ class KnownSpellsFromSpecialtyIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<PCClass>
 {
 
-	private static KnownspellsfromspecialtyToken token = new KnownspellsfromspecialtyToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final KnownspellsfromspecialtyToken token = new KnownspellsfromspecialtyToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

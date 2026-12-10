@@ -28,8 +28,8 @@ import org.junit.jupiter.api.Test;
 class AgeTokenTest extends AbstractKitTokenTestCase<KitBio>
 {
 
-	static AgeToken token = new AgeToken();
-	static CDOMSubLineLoader<KitBio> loader = new CDOMSubLineLoader<>(
+	private final AgeToken token = new AgeToken();
+	private final CDOMSubLineLoader<KitBio> loader = new CDOMSubLineLoader<>(
 			"TABLE", KitBio.class);
 
 	@Override

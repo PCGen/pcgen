@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class SettingTokenTest extends AbstractStringTokenTestCase<Campaign>
 {
 
-	static SettingToken token = new SettingToken();
-	static CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
+	private final SettingToken token = new SettingToken();
+	private final CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Campaign> getCDOMClass()

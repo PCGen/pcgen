@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class ShieldProfTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static ShieldprofToken token = new ShieldprofToken();
+	private final ShieldprofToken token = new ShieldprofToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

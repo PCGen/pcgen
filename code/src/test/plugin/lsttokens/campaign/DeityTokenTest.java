@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class DeityTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static DeityToken token = new DeityToken();
+	private final DeityToken token = new DeityToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

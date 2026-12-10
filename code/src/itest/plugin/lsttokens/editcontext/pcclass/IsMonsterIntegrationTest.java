@@ -35,8 +35,8 @@ class IsMonsterIntegrationTest extends
 		AbstractIntegrationTestCase<PCClass>
 {
 
-	private static IsmonsterToken token = new IsmonsterToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final IsmonsterToken token = new IsmonsterToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

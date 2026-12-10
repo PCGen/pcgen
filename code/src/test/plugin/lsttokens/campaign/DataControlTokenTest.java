@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class DataControlTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static DataControlToken token = new DataControlToken();
+	private final DataControlToken token = new DataControlToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

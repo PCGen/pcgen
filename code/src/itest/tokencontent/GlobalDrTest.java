@@ -36,7 +36,7 @@ import util.TestURI;
 class GlobalDrTest extends AbstractContentTokenTest
 {
 
-	private static DrLst token = new DrLst();
+	private final DrLst token = new DrLst();
 	private DamageReductionFacet drFacet;
 
 	@BeforeEach

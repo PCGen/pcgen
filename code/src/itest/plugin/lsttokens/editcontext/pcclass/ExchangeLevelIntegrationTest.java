@@ -35,8 +35,8 @@ class ExchangeLevelIntegrationTest extends
 		AbstractIntegrationTestCase<PCClass>
 {
 
-	private static ExchangelevelToken token = new ExchangelevelToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final ExchangelevelToken token = new ExchangelevelToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

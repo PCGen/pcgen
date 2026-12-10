@@ -35,7 +35,7 @@ import util.TestURI;
 class GlobalVisionTest extends AbstractContentTokenTest
 {
 
-	private static VisionLst token = new VisionLst();
+	private final VisionLst token = new VisionLst();
 	private VisionFacet visionFacet;
 
 	@BeforeEach

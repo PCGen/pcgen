@@ -28,8 +28,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class SelectTokenTest extends AbstractGlobalFormulaTokenTestCase
 {
 
-	static SelectLst token = new SelectLst();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final SelectLst token = new SelectLst();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCTemplate> getCDOMClass()

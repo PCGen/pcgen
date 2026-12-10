@@ -42,7 +42,7 @@ import util.TestURI;
 class RaceFavClassTest extends AbstractTokenModelTest
 {
 
-	private static FavclassToken token = new FavclassToken();
+	private final FavclassToken token = new FavclassToken();
 	private static ClassToken CHOOSE_CLASS_TOKEN = new ClassToken();
 	protected RaceInputFacet raceInputFacet = FacetLibrary
 			.getFacet(RaceInputFacet.class);

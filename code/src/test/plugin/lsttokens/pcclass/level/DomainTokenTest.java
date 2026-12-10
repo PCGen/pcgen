@@ -49,8 +49,8 @@ import org.junit.jupiter.api.BeforeEach;
 class DomainTokenTest extends AbstractListInputTokenTestCase<PCClassLevel, Domain>
 {
 
-	static DomainToken token = new DomainToken();
-	static CDOMTokenLoader<PCClassLevel> loader = new CDOMTokenLoader<>();
+	private final DomainToken token = new DomainToken();
+	private final CDOMTokenLoader<PCClassLevel> loader = new CDOMTokenLoader<>();
 
 	PreRaceParser prerace = new PreRaceParser();
 	PreRaceWriter preracewriter = new PreRaceWriter();

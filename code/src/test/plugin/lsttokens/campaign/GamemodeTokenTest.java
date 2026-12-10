@@ -28,8 +28,8 @@ import plugin.lsttokens.testsupport.ConsolidationRule;
 public class GamemodeTokenTest extends AbstractTypeSafeListTestCase<Campaign, String>
 {
 
-	static GamemodeToken token = new GamemodeToken();
-	static CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
+	private final GamemodeToken token = new GamemodeToken();
+	private final CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Campaign> getCDOMClass()

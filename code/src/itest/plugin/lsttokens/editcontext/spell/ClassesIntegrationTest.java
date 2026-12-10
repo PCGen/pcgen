@@ -39,8 +39,8 @@ import org.junit.jupiter.api.Test;
 class ClassesIntegrationTest extends AbstractIntegrationTestCase<Spell>
 {
 
-	private static ClassesToken token = new ClassesToken();
-	private static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final ClassesToken token = new ClassesToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 
 	PreRaceParser prerace = new PreRaceParser();
 	PreRaceWriter preracewriter = new PreRaceWriter();

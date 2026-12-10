@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class KitTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static KitToken token = new KitToken();
+	private final KitToken token = new KitToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

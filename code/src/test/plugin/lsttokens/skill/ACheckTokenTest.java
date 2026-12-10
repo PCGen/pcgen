@@ -36,8 +36,8 @@ import plugin.lsttokens.testsupport.ConsolidationRule;
 class ACheckTokenTest extends AbstractCDOMTokenTestCase<Skill>
 {
 
-	static AcheckToken token = new AcheckToken();
-	static CDOMTokenLoader<Skill> loader = new CDOMTokenLoader<>();
+	private final AcheckToken token = new AcheckToken();
+	private final CDOMTokenLoader<Skill> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Skill> getCDOMClass()

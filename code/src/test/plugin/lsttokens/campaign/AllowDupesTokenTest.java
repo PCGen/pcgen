@@ -32,8 +32,8 @@ import org.junit.jupiter.api.Test;
 class AllowDupesTokenTest extends AbstractCDOMTokenTestCase<Campaign>
 {
 
-	static CDOMPrimaryToken<Campaign> token = new AllowDupesToken();
-	static CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
+	private final CDOMPrimaryToken<Campaign> token = new AllowDupesToken();
+	private final CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public CDOMLoader<Campaign> getLoader()

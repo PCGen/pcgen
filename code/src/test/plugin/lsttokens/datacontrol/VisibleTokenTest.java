@@ -47,7 +47,7 @@ import util.TestURI;
 class VisibleTokenTest
 {
 
-	private static final VisibleToken token = new VisibleToken();
+	private final VisibleToken token = new VisibleToken();
 	private FactDefinition<CDOMObject, Object> cd;
 
 	private LoadContext context;

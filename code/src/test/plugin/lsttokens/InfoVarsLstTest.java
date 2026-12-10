@@ -41,8 +41,8 @@ import org.junit.jupiter.api.Test;
  */
 class InfoVarsLstTest extends AbstractGlobalTokenTestCase
 {
-	static InfoVarsLst token = new InfoVarsLst();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final InfoVarsLst token = new InfoVarsLst();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public CDOMLoader<PCTemplate> getLoader()

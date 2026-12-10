@@ -29,8 +29,8 @@ import plugin.lsttokens.testsupport.ConsolidationRule;
 
 class HidetypeTokenTest extends AbstractCDOMTokenTestCase<Campaign>
 {
-	static HidetypeToken token = new HidetypeToken();
-	static CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
+	private final HidetypeToken token = new HidetypeToken();
+	private final CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Campaign> getCDOMClass()

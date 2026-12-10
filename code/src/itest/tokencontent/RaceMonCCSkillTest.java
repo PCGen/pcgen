@@ -49,7 +49,7 @@ import util.TestURI;
 class RaceMonCCSkillTest extends AbstractTokenModelTest
 {
 
-	private static MonccskillToken token = new MonccskillToken();
+	private final MonccskillToken token = new MonccskillToken();
 	private static SkillToken CHOOSE_SKILL_TOKEN = new SkillToken();
 	protected RaceInputFacet raceInputFacet = FacetLibrary
 			.getFacet(RaceInputFacet.class);

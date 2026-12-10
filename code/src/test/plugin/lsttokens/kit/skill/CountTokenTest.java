@@ -30,8 +30,8 @@ import org.junit.jupiter.api.Test;
 class CountTokenTest extends AbstractKitTokenTestCase<KitSkill>
 {
 
-	static CountToken token = new CountToken();
-	static CDOMSubLineLoader<KitSkill> loader = new CDOMSubLineLoader<>(
+	private final CountToken token = new CountToken();
+	private final CDOMSubLineLoader<KitSkill> loader = new CDOMSubLineLoader<>(
 			"SPELLS", KitSkill.class);
 
 	@Override

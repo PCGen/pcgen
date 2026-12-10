@@ -28,8 +28,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class SourcelongLstTest extends AbstractGlobalStringTokenTestCase
 {
 
-	static SourcelongLst token = new SourcelongLst();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final SourcelongLst token = new SourcelongLst();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCTemplate> getCDOMClass()

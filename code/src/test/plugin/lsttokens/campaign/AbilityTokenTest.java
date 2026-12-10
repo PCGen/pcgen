@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class AbilityTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static AbilityToken token = new AbilityToken();
+	private final AbilityToken token = new AbilityToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

@@ -29,8 +29,8 @@ public class BaseItemTokenTest extends
 		AbstractItemTokenTestCase<Equipment, Equipment>
 {
 
-	static BaseitemToken token = new BaseitemToken();
-	static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final BaseitemToken token = new BaseitemToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

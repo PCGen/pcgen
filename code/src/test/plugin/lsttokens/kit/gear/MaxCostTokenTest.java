@@ -30,8 +30,8 @@ import org.junit.jupiter.api.Test;
 class MaxCostTokenTest extends AbstractKitTokenTestCase<KitGear>
 {
 
-	static MaxCostToken token = new MaxCostToken();
-	static CDOMSubLineLoader<KitGear> loader = new CDOMSubLineLoader<>(
+	private final MaxCostToken token = new MaxCostToken();
+	private final CDOMSubLineLoader<KitGear> loader = new CDOMSubLineLoader<>(
 			"SPELLS", KitGear.class);
 
 	@Override

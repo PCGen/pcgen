@@ -28,8 +28,8 @@ import org.junit.jupiter.api.Test;
 class TableTokenTest extends AbstractKitTokenTestCase<KitTable>
 {
 
-	static TableToken token = new TableToken();
-	static CDOMSubLineLoader<KitTable> loader = new CDOMSubLineLoader<>(
+	private final TableToken token = new TableToken();
+	private final CDOMSubLineLoader<KitTable> loader = new CDOMSubLineLoader<>(
 			"TABLE", KitTable.class);
 
 	@Override

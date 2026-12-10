@@ -34,8 +34,8 @@ class LangbonusIntegrationTest extends
 		AbstractListIntegrationTestCase<PCClass, Language>
 {
 
-	private static LangbonusToken token = new LangbonusToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final LangbonusToken token = new LangbonusToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

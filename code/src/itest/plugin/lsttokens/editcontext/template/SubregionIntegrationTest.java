@@ -29,8 +29,8 @@ class SubregionIntegrationTest
 		extends AbstractStringIntegrationTestCase<PCTemplate>
 {
 
-	private static SubregionToken token = new SubregionToken();
-	private static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final SubregionToken token = new SubregionToken();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCTemplate> getCDOMClass()

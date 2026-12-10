@@ -28,8 +28,8 @@ public class PreRaceTypeIntegrationTest extends
 		AbstractStringIntegrationTestCase<PCClass>
 {
 
-	private static PreracetypeToken token = new PreracetypeToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final PreracetypeToken token = new PreracetypeToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCClass> getCDOMClass()

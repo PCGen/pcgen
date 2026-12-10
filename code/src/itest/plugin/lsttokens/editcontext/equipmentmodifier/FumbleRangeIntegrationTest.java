@@ -28,8 +28,8 @@ public class FumbleRangeIntegrationTest extends
 		AbstractStringIntegrationTestCase<EquipmentModifier>
 {
 
-	private static FumblerangeToken token = new FumblerangeToken();
-	private static CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
+	private final FumblerangeToken token = new FumblerangeToken();
+	private final CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<EquipmentModifier> getCDOMClass()

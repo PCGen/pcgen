@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class SaveInfoTokenTest extends AbstractTypeSafeListTestCase<Spell, String>
 {
 
-	static SaveinfoToken token = new SaveinfoToken();
-	static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final SaveinfoToken token = new SaveinfoToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Spell> getCDOMClass()

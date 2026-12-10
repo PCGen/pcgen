@@ -30,8 +30,8 @@ public class BenefitIntegrationTest extends
 		AbstractTypeSafeListIntegrationTestCase<Ability>
 {
 
-	private static BenefitToken token = new BenefitToken();
-	private static CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
+	private final BenefitToken token = new BenefitToken();
+	private final CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

@@ -35,7 +35,7 @@ import util.TestURI;
 class TemplateAddLevelTest extends AbstractTokenModelTest
 {
 
-	private static AddLevelToken token = new AddLevelToken();
+	private final AddLevelToken token = new AddLevelToken();
 
 	@Test
 	void testSimple()

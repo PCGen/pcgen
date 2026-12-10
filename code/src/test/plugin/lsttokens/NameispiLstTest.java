@@ -28,8 +28,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class NameispiLstTest extends AbstractGlobalYesNoTokenTestCase
 {
 
-	static CDOMPrimaryToken<CDOMObject> token = new NameispiLst();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final CDOMPrimaryToken<CDOMObject> token = new NameispiLst();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public CDOMLoader<PCTemplate> getLoader()

@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class ModToSkillsTokenTest extends AbstractYesNoTokenTestCase<PCClass>
 {
 
-	static ModtoskillsToken token = new ModtoskillsToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final ModtoskillsToken token = new ModtoskillsToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCClass> getCDOMClass()

@@ -64,8 +64,8 @@ import util.TestURI;
 class FaceTokenTest
 {
 
-	private static FaceToken token = new FaceToken();
-	private static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final FaceToken token = new FaceToken();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 	private static ModifierFactory<OrderedPair> modifierFactory =
 			new SetModifierFactory();
 	protected static CampaignSourceEntry testCampaign;
@@ -107,8 +107,6 @@ class FaceTokenTest
 	@AfterAll
 	static void classTearDown()
 	{
-		token = null;
-		loader = null;
 		modifierFactory = null;
 		testCampaign = null;
 	}

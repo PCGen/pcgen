@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class HandsTokenTest extends AbstractIntegerTokenTestCase<Race>
 {
 
-	static HandsToken token = new HandsToken();
-	static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final HandsToken token = new HandsToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

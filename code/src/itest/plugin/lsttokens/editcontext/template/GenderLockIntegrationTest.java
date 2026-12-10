@@ -32,8 +32,8 @@ class GenderLockIntegrationTest extends
 		AbstractIntegrationTestCase<PCTemplate>
 {
 
-	private static GenderlockToken token = new GenderlockToken();
-	private static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final GenderlockToken token = new GenderlockToken();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCTemplate> getCDOMClass()

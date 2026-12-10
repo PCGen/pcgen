@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class DescriptorTokenTest extends AbstractTypeSafeListTestCase<Spell, String>
 {
 
-	static DescriptorToken token = new DescriptorToken();
-	static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final DescriptorToken token = new DescriptorToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Spell> getCDOMClass()

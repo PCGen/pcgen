@@ -29,8 +29,8 @@ public class SelectIntegrationTest extends
 		AbstractFormulaIntegrationTestCase<CDOMObject>
 {
 
-	private static SelectLst token = new SelectLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final SelectLst token = new SelectLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

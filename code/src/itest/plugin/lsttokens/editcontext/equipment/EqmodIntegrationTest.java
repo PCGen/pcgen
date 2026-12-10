@@ -24,7 +24,7 @@ import plugin.lsttokens.equipment.EqmodToken;
 class EqmodIntegrationTest extends AbstractEqModIntegrationTestCase
 {
 
-	private static EqmodToken token = new EqmodToken();
+	private final EqmodToken token = new EqmodToken();
 
 	@Override
 	public CDOMPrimaryToken<Equipment> getToken()

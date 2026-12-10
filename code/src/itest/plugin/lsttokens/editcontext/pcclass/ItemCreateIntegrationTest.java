@@ -33,8 +33,8 @@ class ItemCreateIntegrationTest extends
 		AbstractFormulaIntegrationTestCase<PCClass>
 {
 
-	private static ItemcreateToken token = new ItemcreateToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final ItemcreateToken token = new ItemcreateToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

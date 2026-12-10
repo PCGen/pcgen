@@ -34,8 +34,8 @@ class DeityIntegrationTest extends
 		AbstractListIntegrationTestCase<PCClass, Deity>
 {
 
-	private static DeityToken token = new DeityToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final DeityToken token = new DeityToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

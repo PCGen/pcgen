@@ -28,8 +28,8 @@ public class BaseItemIntegrationTest extends
 		AbstractItemIntegrationTestCase<Equipment, Equipment>
 {
 
-	private static BaseitemToken token = new BaseitemToken();
-	private static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final BaseitemToken token = new BaseitemToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

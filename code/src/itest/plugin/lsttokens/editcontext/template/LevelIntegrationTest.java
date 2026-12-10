@@ -41,8 +41,8 @@ class LevelIntegrationTest extends
 		AbstractIntegrationTestCase<PCTemplate>
 {
 
-	private static LevelToken token = new LevelToken();
-	private static CDOMTokenLoader<PCTemplate> loader =
+	private final LevelToken token = new LevelToken();
+	private final CDOMTokenLoader<PCTemplate> loader =
             new CDOMTokenLoader<>();
 
 	@BeforeAll

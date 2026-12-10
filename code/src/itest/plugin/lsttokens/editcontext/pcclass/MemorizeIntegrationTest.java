@@ -35,8 +35,8 @@ class MemorizeIntegrationTest extends
 		AbstractIntegrationTestCase<PCClass>
 {
 
-	private static MemorizeToken token = new MemorizeToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final MemorizeToken token = new MemorizeToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

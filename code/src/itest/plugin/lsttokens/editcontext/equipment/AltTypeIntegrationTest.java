@@ -33,8 +33,8 @@ class AltTypeIntegrationTest extends
 		AbstractTypeSafeListIntegrationTestCase<Equipment>
 {
 
-	private static AlttypeToken token = new AlttypeToken();
-	private static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final AlttypeToken token = new AlttypeToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

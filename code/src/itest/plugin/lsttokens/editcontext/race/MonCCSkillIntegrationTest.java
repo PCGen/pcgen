@@ -29,8 +29,8 @@ class MonCCSkillIntegrationTest extends
 		AbstractListIntegrationTestCase<Race, Skill>
 {
 
-	private static MonccskillToken token = new MonccskillToken();
-	private static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final MonccskillToken token = new MonccskillToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

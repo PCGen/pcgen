@@ -28,8 +28,8 @@ public class ProhibitedIntegrationTest extends
 		AbstractTypeSafeListIntegrationTestCase<PCClass>
 {
 
-	private static ProhibitedToken token = new ProhibitedToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final ProhibitedToken token = new ProhibitedToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCClass> getCDOMClass()

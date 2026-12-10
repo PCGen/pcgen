@@ -34,8 +34,8 @@ class CompanionListIntegrationTest extends
 		AbstractListIntegrationTestCase<CDOMObject, Race>
 {
 
-	private static CompanionListLst token = new CompanionListLst();
-	private static CDOMTokenLoader<CDOMObject> loader =
+	private final CompanionListLst token = new CompanionListLst();
+	private final CDOMTokenLoader<CDOMObject> loader =
             new CDOMTokenLoader<>();
 
 	@Override

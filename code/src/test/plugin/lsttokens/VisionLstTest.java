@@ -47,8 +47,8 @@ class VisionLstTest extends AbstractGlobalTokenTestCase
 	PreRaceParser prerace = new PreRaceParser();
 	PreRaceWriter preracewriter = new PreRaceWriter();
 
-	static CDOMPrimaryToken<CDOMObject> token = new VisionLst();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final CDOMPrimaryToken<CDOMObject> token = new VisionLst();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

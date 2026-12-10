@@ -32,7 +32,7 @@ public abstract class AbstractEqModTokenTestCase
 		extends AbstractListInputTokenTestCase<Equipment, EquipmentModifier>
 {
 
-	static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

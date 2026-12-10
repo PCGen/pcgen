@@ -28,8 +28,8 @@ public class HandsIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<Race>
 {
 
-	private static HandsToken token = new HandsToken();
-	private static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final HandsToken token = new HandsToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

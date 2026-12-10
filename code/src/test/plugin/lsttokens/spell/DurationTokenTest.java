@@ -32,8 +32,8 @@ import org.junit.jupiter.api.Test;
 class DurationTokenTest extends AbstractTypeSafeListTestCase<Spell, String>
 {
 
-	static DurationToken token = new DurationToken();
-	static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final DurationToken token = new DurationToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Spell> getCDOMClass()

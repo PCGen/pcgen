@@ -28,8 +28,8 @@ public class LegsIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<Race>
 {
 
-	private static LegsToken token = new LegsToken();
-	private static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final LegsToken token = new LegsToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

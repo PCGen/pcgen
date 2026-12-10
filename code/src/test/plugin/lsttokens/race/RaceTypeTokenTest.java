@@ -28,8 +28,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class RaceTypeTokenTest extends AbstractTypeSafeTokenTestCase<Race, RaceType>
 {
 
-	static RacetypeToken token = new RacetypeToken();
-	static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final RacetypeToken token = new RacetypeToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

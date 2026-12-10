@@ -38,8 +38,8 @@ import org.junit.jupiter.api.Test;
 class CopyrightTokenTest extends AbstractCDOMTokenTestCase<Campaign>
 {
 
-	static CopyrightToken token = new CopyrightToken();
-	static CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
+	private final CopyrightToken token = new CopyrightToken();
+	private final CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Campaign> getCDOMClass()

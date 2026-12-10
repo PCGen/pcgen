@@ -30,8 +30,8 @@ public class CostIntegrationTest extends
 		AbstractBigDecimalIntegrationTestCase<Ability>
 {
 
-	private static CostToken token = new CostToken();
-	private static CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
+	private final CostToken token = new CostToken();
+	private final CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

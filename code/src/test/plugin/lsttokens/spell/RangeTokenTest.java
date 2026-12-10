@@ -34,8 +34,8 @@ import org.junit.jupiter.api.Test;
 class RangeTokenTest extends AbstractTypeSafeListTestCase<Spell, String>
 {
 
-	static RangeToken token = new RangeToken();
-	static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final RangeToken token = new RangeToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Spell> getCDOMClass()

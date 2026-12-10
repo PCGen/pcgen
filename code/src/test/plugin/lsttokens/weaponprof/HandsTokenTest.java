@@ -34,8 +34,8 @@ import org.junit.jupiter.api.Test;
 class HandsTokenTest extends AbstractIntegerTokenTestCase<WeaponProf>
 {
 
-	static HandsToken token = new HandsToken();
-	static CDOMTokenLoader<WeaponProf> loader = new CDOMTokenLoader<>();
+	private final HandsToken token = new HandsToken();
+	private final CDOMTokenLoader<WeaponProf> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<WeaponProf> getCDOMClass()

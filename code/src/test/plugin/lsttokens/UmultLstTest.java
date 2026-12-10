@@ -28,8 +28,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class UmultLstTest extends AbstractGlobalIntegerTokenTestCase
 {
 
-	private static CDOMPrimaryToken<CDOMObject> token = new UmultLst();
-	private static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final CDOMPrimaryToken<CDOMObject> token = new UmultLst();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public IntegerKey getIntegerKey()

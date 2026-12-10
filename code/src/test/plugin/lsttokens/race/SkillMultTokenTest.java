@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class SkillMultTokenTest extends AbstractIntegerTokenTestCase<Race>
 {
 
-	static SkillmultToken token = new SkillmultToken();
-	static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final SkillmultToken token = new SkillmultToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

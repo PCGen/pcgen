@@ -33,8 +33,8 @@ class LevelsPerFeatIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<PCClass>
 {
 
-	private static LevelsperfeatToken token = new LevelsperfeatToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final LevelsperfeatToken token = new LevelsperfeatToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

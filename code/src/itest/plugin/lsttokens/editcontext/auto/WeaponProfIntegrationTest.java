@@ -38,8 +38,8 @@ class WeaponProfIntegrationTest extends
 {
 
 	private static WeaponProfToken ft = new WeaponProfToken();
-	private static AutoLst token = new AutoLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final AutoLst token = new AutoLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

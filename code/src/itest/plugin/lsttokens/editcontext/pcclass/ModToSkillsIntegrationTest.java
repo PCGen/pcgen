@@ -35,8 +35,8 @@ class ModToSkillsIntegrationTest extends
 		AbstractIntegrationTestCase<PCClass>
 {
 
-	private static ModtoskillsToken token = new ModtoskillsToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final ModtoskillsToken token = new ModtoskillsToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

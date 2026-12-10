@@ -34,8 +34,8 @@ class MultIntegrationTest extends
 		AbstractIntegrationTestCase<Ability>
 {
 
-	private static MultToken token = new MultToken();
-	private static CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
+	private final MultToken token = new MultToken();
+	private final CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

@@ -24,7 +24,7 @@ import plugin.lsttokens.pcclass.level.KnownToken;
 public class KnownIntegrationTest extends AbstractSpellCastingTokenTestCase
 {
 
-	private static final CDOMPrimaryToken<PCClassLevel> token = new KnownToken();
+	private final CDOMPrimaryToken<PCClassLevel> token = new KnownToken();
 
 	@Override
 	public CDOMPrimaryToken<PCClassLevel> getToken()

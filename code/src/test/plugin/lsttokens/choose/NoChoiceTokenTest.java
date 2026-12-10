@@ -35,9 +35,9 @@ import org.junit.jupiter.api.BeforeEach;
 class NoChoiceTokenTest extends AbstractCDOMTokenTestCase<CDOMObject>
 {
 
-	static ChooseLst token = new ChooseLst();
+	private final ChooseLst token = new ChooseLst();
 	static NoChoiceToken subtoken = new NoChoiceToken();
-	static CDOMTokenLoader<CDOMObject> loader =
+	private final CDOMTokenLoader<CDOMObject> loader =
 			new CDOMTokenLoader<>();
 
 	@BeforeEach

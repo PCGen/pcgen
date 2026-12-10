@@ -30,8 +30,8 @@ class FavoredClassIntegrationTest extends
 		AbstractListIntegrationTestCase<Race, PCClass>
 {
 
-	private static FavclassToken token = new FavclassToken();
-	private static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final FavclassToken token = new FavclassToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

@@ -36,8 +36,8 @@ import org.junit.jupiter.api.Test;
 
 class NameoptTokenTest extends AbstractCDOMTokenTestCase<EquipmentModifier>
 {
-	static NameoptToken token = new NameoptToken();
-	static CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
+	private final NameoptToken token = new NameoptToken();
+	private final CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<EquipmentModifier> getCDOMClass()

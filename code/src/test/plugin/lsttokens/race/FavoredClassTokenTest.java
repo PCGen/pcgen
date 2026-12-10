@@ -39,8 +39,8 @@ import plugin.lsttokens.testsupport.ConsolidationRule;
 class FavoredClassTokenTest extends AbstractListInputTokenTestCase<Race, PCClass>
 {
 
-	static FavclassToken token = new FavclassToken();
-	static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final FavclassToken token = new FavclassToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

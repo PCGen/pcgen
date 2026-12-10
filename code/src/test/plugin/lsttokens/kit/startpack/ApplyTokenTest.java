@@ -36,9 +36,9 @@ import org.junit.jupiter.api.Test;
 class ApplyTokenTest extends AbstractCDOMTokenTestCase<Kit>
 {
 
-	static ApplyToken token = new ApplyToken();
+	private final ApplyToken token = new ApplyToken();
 
-	static CDOMTokenLoader<Kit> loader = new CDOMTokenLoader<>();
+	private final CDOMTokenLoader<Kit> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Kit> getCDOMClass()

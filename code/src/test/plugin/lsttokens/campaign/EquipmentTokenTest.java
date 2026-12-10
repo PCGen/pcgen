@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class EquipmentTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static EquipmentToken token = new EquipmentToken();
+	private final EquipmentToken token = new EquipmentToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

@@ -44,7 +44,7 @@ import util.TestURI;
 class PCClassLevelCSkillTest extends AbstractTokenModelTest
 {
 
-	private static CskillToken token = new CskillToken();
+	private final CskillToken token = new CskillToken();
 	private Skill sk;
 	private PCClass dragon;
 	private LocalSkillCostFacet lscFacet;

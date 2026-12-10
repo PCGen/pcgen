@@ -40,8 +40,8 @@ class RepeatLevelIntegrationTest extends
 		AbstractIntegrationTestCase<PCTemplate>
 {
 
-	private static RepeatlevelToken token = new RepeatlevelToken();
-	private static CDOMTokenLoader<PCTemplate> loader =
+	private final RepeatlevelToken token = new RepeatlevelToken();
+	private final CDOMTokenLoader<PCTemplate> loader =
             new CDOMTokenLoader<>();
 
 	@BeforeAll

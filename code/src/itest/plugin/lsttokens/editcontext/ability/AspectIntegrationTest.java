@@ -33,8 +33,8 @@ import org.junit.jupiter.api.Test;
 class AspectIntegrationTest extends
 		AbstractIntegrationTestCase<Ability>
 {
-	private static AspectToken token = new AspectToken();
-	private static CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
+	private final AspectToken token = new AspectToken();
+	private final CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

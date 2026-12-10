@@ -28,8 +28,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class XtraFeatsTokenTest extends AbstractIntegerTokenTestCase<PCClass>
 {
 
-	static XtrafeatsToken token = new XtrafeatsToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final XtrafeatsToken token = new XtrafeatsToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCClass> getCDOMClass()

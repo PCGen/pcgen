@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class LanguageTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static LanguageToken token = new LanguageToken();
+	private final LanguageToken token = new LanguageToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

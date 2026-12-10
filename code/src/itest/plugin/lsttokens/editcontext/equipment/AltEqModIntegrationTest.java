@@ -24,7 +24,7 @@ import plugin.lsttokens.equipment.AlteqmodToken;
 class AltEqModIntegrationTest extends AbstractEqModIntegrationTestCase
 {
 
-	private static AlteqmodToken token = new AlteqmodToken();
+	private final AlteqmodToken token = new AlteqmodToken();
 
 	@Override
 	public CDOMPrimaryToken<Equipment> getToken()

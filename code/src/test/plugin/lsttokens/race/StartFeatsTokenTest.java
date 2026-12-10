@@ -65,8 +65,8 @@ class StartFeatsTokenTest extends AbstractCDOMTokenTestCase<Race>
 		TokenRegistration.register(Feat.class);
 	}
 
-	static StartfeatsToken token = new StartfeatsToken();
-	static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final StartfeatsToken token = new StartfeatsToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

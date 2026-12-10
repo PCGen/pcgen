@@ -44,8 +44,8 @@ import org.junit.jupiter.api.Test;
 class MonSkillTokenTest extends AbstractCDOMTokenTestCase<PCClass>
 {
 
-	static MonskillToken token = new MonskillToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final MonskillToken token = new MonskillToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	PreRaceParser prerace = new PreRaceParser();
 	PreRaceWriter preracewriter = new PreRaceWriter();

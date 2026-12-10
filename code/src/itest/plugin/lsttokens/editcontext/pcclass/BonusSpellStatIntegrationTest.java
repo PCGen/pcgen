@@ -37,8 +37,8 @@ class BonusSpellStatIntegrationTest extends
 		AbstractIntegrationTestCase<PCClass>
 {
 
-	private static BonusspellstatToken token = new BonusspellstatToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final BonusspellstatToken token = new BonusspellstatToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

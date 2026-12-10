@@ -35,8 +35,8 @@ class AllowBaseClassIntegrationTest extends
 		AbstractIntegrationTestCase<PCClass>
 {
 
-	private static AllowBaseClassToken token = new AllowBaseClassToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final AllowBaseClassToken token = new AllowBaseClassToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

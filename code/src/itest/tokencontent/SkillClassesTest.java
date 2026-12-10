@@ -41,7 +41,7 @@ import util.TestURI;
 class SkillClassesTest extends AbstractTokenModelTest
 {
 
-	private static ClassesToken token = new ClassesToken();
+	private final ClassesToken token = new ClassesToken();
 	private Skill sk;
 	private PCClass dragon;
 	protected DomainInputFacet domainInputFacet = FacetLibrary

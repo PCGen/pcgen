@@ -32,8 +32,8 @@ import org.junit.jupiter.api.Test;
 class TypeTokenTest extends AbstractCDOMTokenTestCase<Campaign>
 {
 
-	static TypeToken token = new TypeToken();
-	static CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
+	private final TypeToken token = new TypeToken();
+	private final CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Campaign> getCDOMClass()

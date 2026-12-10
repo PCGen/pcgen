@@ -34,8 +34,8 @@ class MonNonSkillHDIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<PCClass>
 {
 
-	private static MonnonskillhdToken token = new MonnonskillhdToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final MonnonskillhdToken token = new MonnonskillhdToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

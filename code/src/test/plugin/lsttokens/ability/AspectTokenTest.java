@@ -42,10 +42,10 @@ class AspectTokenTest extends AbstractCDOMTokenTestCase<Ability>
 {
 
 	/** The token being tested. */
-	static AspectToken token = new AspectToken();
+	private final AspectToken token = new AspectToken();
 	
 	/** The token loader. */
-	static CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
+	private final CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

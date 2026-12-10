@@ -32,8 +32,8 @@ import org.junit.jupiter.api.Test;
 class SPropTokenTest extends
 		AbstractTextPropertyTokenTestCase<Equipment>
 {
-	static SpropToken token = new SpropToken();
-	static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final SpropToken token = new SpropToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

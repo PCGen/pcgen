@@ -37,8 +37,8 @@ import org.junit.jupiter.api.Test;
 class AltTypeTokenTest extends AbstractTypeSafeListTestCase<Equipment, Type>
 {
 
-	static AlttypeToken token = new AlttypeToken();
-	static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final AlttypeToken token = new AlttypeToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

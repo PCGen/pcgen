@@ -28,8 +28,8 @@ public class CostpreTokenTest extends
 		AbstractFormulaTokenTestCase<EquipmentModifier>
 {
 
-	static CostpreToken token = new CostpreToken();
-	static CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
+	private final CostpreToken token = new CostpreToken();
+	private final CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<EquipmentModifier> getCDOMClass()

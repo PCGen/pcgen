@@ -33,7 +33,7 @@ import util.TestURI;
 class GlobalDefineUnlockedStatTest extends AbstractContentTokenTest
 {
 
-	private static DefineStatLst token = new DefineStatLst();
+	private final DefineStatLst token = new DefineStatLst();
 	private UnlockedStatFacet unlockedStatFacet;
 
 	@BeforeEach

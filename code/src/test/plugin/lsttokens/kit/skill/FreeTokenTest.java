@@ -32,8 +32,8 @@ import org.junit.jupiter.api.Test;
 class FreeTokenTest extends AbstractKitTokenTestCase<KitSkill>
 {
 
-	static FreeToken token = new FreeToken();
-	static CDOMSubLineLoader<KitSkill> loader = new CDOMSubLineLoader<>(
+	private final FreeToken token = new FreeToken();
+	private final CDOMSubLineLoader<KitSkill> loader = new CDOMSubLineLoader<>(
 			"SKILL", KitSkill.class);
 
 	@Override

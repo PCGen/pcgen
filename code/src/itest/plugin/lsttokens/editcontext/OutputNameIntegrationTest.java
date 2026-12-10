@@ -29,8 +29,8 @@ public class OutputNameIntegrationTest extends
 		AbstractStringIntegrationTestCase<CDOMObject>
 {
 
-	private static OutputnameLst token = new OutputnameLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final OutputnameLst token = new OutputnameLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Deity> getCDOMClass()

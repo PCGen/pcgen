@@ -32,8 +32,8 @@ class UseuntrainedIntegrationTest extends
 		AbstractIntegrationTestCase<Skill>
 {
 
-	private static UseuntrainedToken token = new UseuntrainedToken();
-	private static CDOMTokenLoader<Skill> loader = new CDOMTokenLoader<>();
+	private final UseuntrainedToken token = new UseuntrainedToken();
+	private final CDOMTokenLoader<Skill> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Skill> getCDOMClass()

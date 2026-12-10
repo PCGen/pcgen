@@ -36,8 +36,8 @@ import org.junit.jupiter.api.Test;
 
 class AlignIntegrationTest extends AbstractIntegrationTestCase<Deity>
 {
-	private static AlignToken token = new AlignToken();
-	private static CDOMTokenLoader<Deity> loader = new CDOMTokenLoader<>();
+	private final AlignToken token = new AlignToken();
+	private final CDOMTokenLoader<Deity> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

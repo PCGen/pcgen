@@ -36,8 +36,8 @@ import org.junit.jupiter.api.Test;
 class QualifyIntegrationTest extends
 		AbstractIntegrationTestCase<CDOMObject>
 {
-	private static QualifyToken token = new QualifyToken();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final QualifyToken token = new QualifyToken();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

@@ -40,8 +40,8 @@ import org.junit.jupiter.api.Test;
 class ProhibitedTokenTest extends AbstractCDOMTokenTestCase<PCClass>
 {
 
-	private static final ProhibitedToken token = new ProhibitedToken();
-	private static final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final ProhibitedToken token = new ProhibitedToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	private final PreClassParser preclass = new PreClassParser();
 	private final PreClassWriter preclasswriter = new PreClassWriter();

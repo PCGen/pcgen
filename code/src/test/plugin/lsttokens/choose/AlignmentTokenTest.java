@@ -32,9 +32,9 @@ public class AlignmentTokenTest extends
 		AbstractChooseTokenTestCase<CDOMObject, PCAlignment>
 {
 
-	static ChooseLst token = new ChooseLst();
+	private final ChooseLst token = new ChooseLst();
 	static AlignmentToken subtoken = new AlignmentToken();
-	static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

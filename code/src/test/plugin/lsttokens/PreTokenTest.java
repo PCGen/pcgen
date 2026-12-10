@@ -34,8 +34,8 @@ import org.junit.jupiter.api.Test;
 class PreTokenTest extends AbstractGlobalTokenTestCase
 {
 
-	static CDOMPrimaryToken<ConcretePrereqObject> token = new PreLst();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final CDOMPrimaryToken<ConcretePrereqObject> token = new PreLst();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public CDOMLoader<PCTemplate> getLoader()

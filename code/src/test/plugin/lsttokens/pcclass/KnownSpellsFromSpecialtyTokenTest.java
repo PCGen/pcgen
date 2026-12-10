@@ -28,8 +28,8 @@ public class KnownSpellsFromSpecialtyTokenTest extends
 		AbstractIntegerTokenTestCase<PCClass>
 {
 
-	static KnownspellsfromspecialtyToken token = new KnownspellsfromspecialtyToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final KnownspellsfromspecialtyToken token = new KnownspellsfromspecialtyToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCClass> getCDOMClass()

@@ -29,8 +29,8 @@ class RaceTypeIntegrationTest extends
 		AbstractTypeSafeIntegrationTestCase<Race>
 {
 
-	private static RacetypeToken token = new RacetypeToken();
-	private static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final RacetypeToken token = new RacetypeToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

@@ -28,8 +28,8 @@ public class LevelAdjustmentTokenTest extends
 		AbstractFormulaTokenTestCase<Race>
 {
 
-	static LeveladjustmentToken token = new LeveladjustmentToken();
-	static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final LeveladjustmentToken token = new LeveladjustmentToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

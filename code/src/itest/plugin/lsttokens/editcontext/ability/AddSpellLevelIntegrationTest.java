@@ -30,8 +30,8 @@ public class AddSpellLevelIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<Ability>
 {
 
-	private static AddspelllevelToken token = new AddspelllevelToken();
-	private static CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
+	private final AddspelllevelToken token = new AddspelllevelToken();
+	private final CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

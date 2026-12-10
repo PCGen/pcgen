@@ -37,8 +37,8 @@ import org.junit.jupiter.api.Test;
 class RaceTypeTokenTest extends AbstractCDOMTokenTestCase<PCClass>
 {
 
-	static PreracetypeToken token = new PreracetypeToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final PreracetypeToken token = new PreracetypeToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCClass> getCDOMClass()

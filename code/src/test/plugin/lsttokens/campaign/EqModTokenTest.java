@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class EqModTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static EquipmodToken token = new EquipmodToken();
+	private final EquipmodToken token = new EquipmodToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

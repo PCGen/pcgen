@@ -42,8 +42,8 @@ import org.junit.jupiter.api.Test;
 class BonusSpellStatTokenTest extends AbstractCDOMTokenTestCase<PCClass>
 {
 
-	static BonusspellstatToken token = new BonusspellstatToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final BonusspellstatToken token = new BonusspellstatToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 	private PCStat ps;
 
 	@Override

@@ -36,7 +36,7 @@ import util.TestURI;
 class GlobalMoveTest extends AbstractContentTokenTest
 {
 
-	private static MoveLst token = new MoveLst();
+	private final MoveLst token = new MoveLst();
 	private MovementFacet moveFacet;
 
 	@Override

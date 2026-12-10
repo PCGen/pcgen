@@ -49,7 +49,7 @@ import util.TestURI;
 
 class AutoWeaponProfListTargetTest extends AbstractTokenModelTest
 {
-	private static AutoFeatToken token = new AutoFeatToken();
+	private final AutoFeatToken token = new AutoFeatToken();
 	private static AbilityLst abLst = new AbilityLst();
 
 	@Test

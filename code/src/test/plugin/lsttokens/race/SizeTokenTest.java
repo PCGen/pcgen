@@ -41,8 +41,8 @@ import org.junit.jupiter.api.Test;
 class SizeTokenTest extends AbstractCDOMTokenTestCase<Race>
 {
 
-	static SizeToken token = new SizeToken();
-	static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final SizeToken token = new SizeToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 	private SizeAdjustment ps;
 
 	@Override

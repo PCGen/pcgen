@@ -24,7 +24,7 @@ import pcgen.rules.persistence.token.CDOMPrimaryToken;
 
 public class SpecialtyKnownTokenTest extends AbstractSpellCastingTokenTestCase
 {
-	private static final CDOMPrimaryToken<PCClassLevel> token = new SpecialtyknownToken();
+	private final CDOMPrimaryToken<PCClassLevel> token = new SpecialtyknownToken();
 
 	@Override
 	public CDOMPrimaryToken<PCClassLevel> getToken()

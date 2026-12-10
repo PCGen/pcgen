@@ -41,7 +41,7 @@ import util.TestURI;
 class TemplateFavoredClassTest extends AbstractTokenModelTest
 {
 
-	private static FavoredclassToken token = new FavoredclassToken();
+	private final FavoredclassToken token = new FavoredclassToken();
 	private static ClassToken CHOOSE_CLASS_TOKEN = new ClassToken();
 
 	private FavoredClassFacet fcFacet;

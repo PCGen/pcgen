@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class CoverTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static CoverToken token = new CoverToken();
+	private final CoverToken token = new CoverToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

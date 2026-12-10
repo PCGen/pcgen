@@ -34,8 +34,8 @@ class StackIntegrationTest extends
 		AbstractIntegrationTestCase<Ability>
 {
 
-	private static StackToken token = new StackToken();
-	private static CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
+	private final StackToken token = new StackToken();
+	private final CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

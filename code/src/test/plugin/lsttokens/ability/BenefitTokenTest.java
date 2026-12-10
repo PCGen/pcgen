@@ -42,8 +42,8 @@ import org.junit.jupiter.api.Test;
 class BenefitTokenTest extends AbstractCDOMTokenTestCase<Ability>
 {
 
-	static BenefitToken token = new BenefitToken();
-	static CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
+	private final BenefitToken token = new BenefitToken();
+	private final CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

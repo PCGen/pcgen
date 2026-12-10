@@ -37,7 +37,7 @@ import util.TestURI;
 class RaceLangbonusTest extends AbstractTokenModelTest
 {
 
-	private static LangbonusToken token = new LangbonusToken();
+	private final LangbonusToken token = new LangbonusToken();
 
 	protected StartingLanguageFacet startingLanguageFacet;
 	

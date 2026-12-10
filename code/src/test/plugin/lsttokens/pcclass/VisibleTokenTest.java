@@ -36,8 +36,8 @@ import plugin.lsttokens.testsupport.ConsolidationRule;
 class VisibleTokenTest extends AbstractCDOMTokenTestCase<PCClass>
 {
 
-	static VisibleToken token = new VisibleToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final VisibleToken token = new VisibleToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCClass> getCDOMClass()

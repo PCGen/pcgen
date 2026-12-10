@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class SubschoolTokenTest extends AbstractTypeSafeListTestCase<Spell, String>
 {
 
-	static SubschoolToken token = new SubschoolToken();
-	static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final SubschoolToken token = new SubschoolToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Spell> getCDOMClass()

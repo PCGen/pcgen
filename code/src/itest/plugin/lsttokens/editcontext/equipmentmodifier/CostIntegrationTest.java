@@ -28,8 +28,8 @@ public class CostIntegrationTest extends
 		AbstractFormulaIntegrationTestCase<EquipmentModifier>
 {
 
-	private static CostToken token = new CostToken();
-	private static CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
+	private final CostToken token = new CostToken();
+	private final CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<EquipmentModifier> getCDOMClass()

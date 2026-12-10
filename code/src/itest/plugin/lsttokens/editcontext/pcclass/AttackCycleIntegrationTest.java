@@ -35,8 +35,8 @@ class AttackCycleIntegrationTest extends
 		AbstractIntegrationTestCase<PCClass>
 {
 
-	private static AttackcycleToken token = new AttackcycleToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final AttackcycleToken token = new AttackcycleToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

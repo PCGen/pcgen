@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class LogoTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static LogoToken token = new LogoToken();
+	private final LogoToken token = new LogoToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

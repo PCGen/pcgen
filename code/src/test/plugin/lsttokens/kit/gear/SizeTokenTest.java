@@ -36,8 +36,8 @@ import org.junit.jupiter.api.Test;
 class SizeTokenTest extends AbstractKitTokenTestCase<KitGear>
 {
 
-	static SizeToken token = new SizeToken();
-	static CDOMSubLineLoader<KitGear> loader = new CDOMSubLineLoader<>(
+	private final SizeToken token = new SizeToken();
+	private final CDOMSubLineLoader<KitGear> loader = new CDOMSubLineLoader<>(
 			"TABLE", KitGear.class);
 
 	@Override

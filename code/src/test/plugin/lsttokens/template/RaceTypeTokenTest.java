@@ -29,8 +29,8 @@ public class RaceTypeTokenTest extends
 		AbstractTypeSafeTokenTestCase<PCTemplate, RaceType>
 {
 
-	static RacetypeToken token = new RacetypeToken();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final RacetypeToken token = new RacetypeToken();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCTemplate> getCDOMClass()

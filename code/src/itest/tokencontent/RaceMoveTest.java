@@ -38,7 +38,7 @@ import util.TestURI;
 class RaceMoveTest extends AbstractTokenModelTest
 {
 
-	private static MoveToken token = new MoveToken();
+	private final MoveToken token = new MoveToken();
 	private BaseMovementFacet baseMoveFacet;
 
 	@Override

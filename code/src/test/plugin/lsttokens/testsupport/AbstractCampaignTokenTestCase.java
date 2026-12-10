@@ -34,7 +34,7 @@ public abstract class AbstractCampaignTokenTestCase extends
 		AbstractCDOMTokenTestCase<Campaign>
 {
 
-	static CDOMTokenLoader<Campaign> loader =
+	private final CDOMTokenLoader<Campaign> loader =
 			new CDOMTokenLoader<>();
 
 	public abstract ListKey<?> getListKey();
