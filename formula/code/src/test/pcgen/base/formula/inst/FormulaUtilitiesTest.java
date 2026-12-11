@@ -17,8 +17,12 @@
  */
 package pcgen.base.formula.inst;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import org.junit.jupiter.api.Test;
 
+import pcgen.base.formula.base.OperatorLibrary;
+import pcgen.base.formula.parse.Operator;
 import pcgen.base.testsupport.TestUtilities;
 
 class FormulaUtilitiesTest
@@ -28,5 +32,18 @@ class FormulaUtilitiesTest
 	void testDepKey()
 	{
 		TestUtilities.invokePrivateConstructor(FormulaUtilities.class);
+	}
+
+	/** Built-in == and != compare Doubles by value, not by Double.equals. */
+	@Test
+	void testBuiltInEqualityComparesDoublesByValue()
+	{
+		OperatorLibrary opLib = FormulaUtilities.loadBuiltInOperators(new SimpleOperatorLibrary());
+		assertEquals(Boolean.TRUE, opLib.evaluate(Operator.EQ, 0.0, -0.0, null));
+		assertEquals(Boolean.FALSE, opLib.evaluate(Operator.NEQ, 0.0, -0.0, null));
+		assertEquals(Boolean.FALSE, opLib.evaluate(Operator.EQ, Double.NaN, Double.NaN, null));
+		assertEquals(Boolean.TRUE, opLib.evaluate(Operator.NEQ, Double.NaN, Double.NaN, null));
+		assertEquals(Boolean.TRUE, opLib.evaluate(Operator.EQ, 3, 3.0, null));
+		assertEquals(Boolean.TRUE, opLib.evaluate(Operator.EQ, 2.5, 2.5, null));
 	}
 }

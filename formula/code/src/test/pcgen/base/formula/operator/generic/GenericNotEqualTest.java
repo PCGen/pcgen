@@ -82,6 +82,15 @@ class GenericNotEqualTest
 	}
 
 	@Test
+	void testAbstractEvaluateRejectsNumbers()
+	{
+		GenericNotEqual op = new GenericNotEqual();
+		assertTrue(op.abstractEvaluate(Double.class, Double.class, null).isEmpty());
+		assertTrue(op.abstractEvaluate(TestUtilities.INTEGER_CLASS, TestUtilities.INTEGER_CLASS, null).isEmpty());
+		assertTrue(op.abstractEvaluate(FormatUtilities.NUMBER_CLASS, FormatUtilities.NUMBER_CLASS, null).isEmpty());
+	}
+
+	@Test
 	void testAbstractEvaluateLegal()
 	{
 		GenericNotEqual op = new GenericNotEqual();
