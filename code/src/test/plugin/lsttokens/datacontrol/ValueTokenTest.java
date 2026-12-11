@@ -45,7 +45,7 @@ import util.TestURI;
 class ValueTokenTest
 {
 
-	private static ValueToken token = new ValueToken();
+	private final ValueToken token = new ValueToken();
 	private static CampaignSourceEntry testCampaign;
 
 	private UserFunction function;
@@ -77,7 +77,6 @@ class ValueTokenTest
 	@AfterAll
 	static void classTearDown()
 	{
-		token = null;
 		testCampaign = null;
 	}
 

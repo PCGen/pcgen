@@ -33,8 +33,8 @@ import org.junit.jupiter.api.Test;
 class ChargesTokenTest extends AbstractCDOMTokenTestCase<EquipmentModifier>
 {
 
-	static ChargesToken token = new ChargesToken();
-	static CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
+	private final ChargesToken token = new ChargesToken();
+	private final CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<EquipmentModifier> getCDOMClass()

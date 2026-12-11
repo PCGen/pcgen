@@ -47,8 +47,8 @@ import org.junit.jupiter.api.Test;
 
 class SkillListTokenTest extends AbstractCDOMTokenTestCase<PCClass>
 {
-	static SkilllistToken token = new SkilllistToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final SkilllistToken token = new SkilllistToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<? extends PCClass> getCDOMClass()

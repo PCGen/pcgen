@@ -41,8 +41,8 @@ import org.junit.jupiter.api.Test;
 class TempValueLstTest extends AbstractGlobalTokenTestCase
 {
 
-	static CDOMPrimaryToken<CDOMObject> token = new TempValueLst();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final CDOMPrimaryToken<CDOMObject> token = new TempValueLst();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@BeforeEach
 	@Override

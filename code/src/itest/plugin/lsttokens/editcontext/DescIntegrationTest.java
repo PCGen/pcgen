@@ -31,8 +31,8 @@ public class DescIntegrationTest extends
 		AbstractTypeSafeListIntegrationTestCase<CDOMObject>
 {
 
-	private static DescLst token = new DescLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final DescLst token = new DescLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

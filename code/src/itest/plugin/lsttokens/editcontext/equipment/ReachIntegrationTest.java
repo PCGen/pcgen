@@ -27,8 +27,8 @@ public class ReachIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<Equipment>
 {
 
-	private static ReachToken token = new ReachToken();
-	private static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final ReachToken token = new ReachToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

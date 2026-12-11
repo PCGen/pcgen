@@ -32,8 +32,8 @@ import org.junit.jupiter.api.Test;
 class KitTokenTest extends AbstractKitTokenTestCase<KitKit>
 {
 
-	static KitToken token = new KitToken();
-	static CDOMSubLineLoader<KitKit> loader = new CDOMSubLineLoader<>(
+	private final KitToken token = new KitToken();
+	private final CDOMSubLineLoader<KitKit> loader = new CDOMSubLineLoader<>(
 			"SKILL", KitKit.class);
 
 	@Override

@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class VariantsTokenTest extends AbstractTypeSafeListTestCase<Spell, String>
 {
 
-	static VariantsToken token = new VariantsToken();
-	static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final VariantsToken token = new VariantsToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Spell> getCDOMClass()

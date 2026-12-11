@@ -32,8 +32,8 @@ import org.junit.jupiter.api.Test;
 class LevelAbilityTokenTest extends AbstractKitTokenTestCase<KitLevelAbility>
 {
 
-	static LevelAbilityToken token = new LevelAbilityToken();
-	static CDOMSubLineLoader<KitLevelAbility> loader = new CDOMSubLineLoader<>(
+	private final LevelAbilityToken token = new LevelAbilityToken();
+	private final CDOMSubLineLoader<KitLevelAbility> loader = new CDOMSubLineLoader<>(
 			"PCClassS", KitLevelAbility.class);
 
 	@Override

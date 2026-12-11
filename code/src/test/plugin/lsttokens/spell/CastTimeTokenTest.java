@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class CastTimeTokenTest extends AbstractTypeSafeListTestCase<Spell, String>
 {
 
-	static CasttimeToken token = new CasttimeToken();
-	static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final CasttimeToken token = new CasttimeToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Spell> getCDOMClass()

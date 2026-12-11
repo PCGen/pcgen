@@ -32,8 +32,8 @@ class ItemIntegrationTest extends
 		AbstractTypeSafeListIntegrationTestCase<Spell>
 {
 
-	private static ItemToken token = new ItemToken();
-	private static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final ItemToken token = new ItemToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Spell> getCDOMClass()

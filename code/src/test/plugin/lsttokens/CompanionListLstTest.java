@@ -51,8 +51,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 class CompanionListLstTest extends AbstractGlobalTokenTestCase
 {
 
-	static CDOMPrimaryToken<CDOMObject> token = new CompanionListLst();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final CDOMPrimaryToken<CDOMObject> token = new CompanionListLst();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	PreClassParser preclass = new PreClassParser();
 	PreClassWriter preclasswriter = new PreClassWriter();

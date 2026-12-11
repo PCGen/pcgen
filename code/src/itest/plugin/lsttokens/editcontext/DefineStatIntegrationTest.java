@@ -38,8 +38,8 @@ import org.junit.jupiter.api.Test;
 class DefineStatIntegrationTest extends
 		AbstractIntegrationTestCase<CDOMObject>
 {
-	private static DefineStatLst token = new DefineStatLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final DefineStatLst token = new DefineStatLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

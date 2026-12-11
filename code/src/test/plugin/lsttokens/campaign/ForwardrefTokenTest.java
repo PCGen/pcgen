@@ -35,8 +35,8 @@ import plugin.lsttokens.testsupport.ConsolidationRule;
 class ForwardrefTokenTest extends AbstractCDOMTokenTestCase<Campaign>
 {
 
-	static CDOMPrimaryToken<Campaign> token = new ForwardRefToken();
-	static CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
+	private final CDOMPrimaryToken<Campaign> token = new ForwardRefToken();
+	private final CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public CDOMLoader<Campaign> getLoader()

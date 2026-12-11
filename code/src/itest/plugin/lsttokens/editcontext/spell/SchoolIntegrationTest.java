@@ -28,8 +28,8 @@ public class SchoolIntegrationTest extends
 		AbstractTypeSafeListIntegrationTestCase<Spell>
 {
 
-	private static SchoolToken token = new SchoolToken();
-	private static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final SchoolToken token = new SchoolToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Spell> getCDOMClass()

@@ -42,8 +42,8 @@ import org.junit.jupiter.api.Test;
 class SpellStatTokenTest extends AbstractCDOMTokenTestCase<PCClass>
 {
 
-	static SpellstatToken token = new SpellstatToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final SpellstatToken token = new SpellstatToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 	private PCStat ps;
 
 	@Override

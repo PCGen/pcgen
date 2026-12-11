@@ -28,8 +28,8 @@ public class AssignToAllTokenTest extends
 		AbstractYesNoTokenTestCase<EquipmentModifier>
 {
 
-	static AssigntoallToken token = new AssigntoallToken();
-	static CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
+	private final AssigntoallToken token = new AssigntoallToken();
+	private final CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<EquipmentModifier> getCDOMClass()

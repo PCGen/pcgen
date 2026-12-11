@@ -39,8 +39,8 @@ import org.junit.jupiter.api.Test;
 class KnownspellsTokenTest extends AbstractListInputTokenTestCase<PCClass, Spell>
 {
 
-	static KnownspellsToken token = new KnownspellsToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final KnownspellsToken token = new KnownspellsToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCClass> getCDOMClass()

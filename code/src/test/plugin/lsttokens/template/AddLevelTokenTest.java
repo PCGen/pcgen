@@ -44,8 +44,8 @@ import org.junit.jupiter.api.Test;
 
 class AddLevelTokenTest extends AbstractCDOMTokenTestCase<PCTemplate>
 {
-	static AddLevelToken token = new AddLevelToken();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final AddLevelToken token = new AddLevelToken();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCTemplate> getCDOMClass()

@@ -38,8 +38,8 @@ import org.junit.jupiter.api.Test;
 class AbilityTokenTest extends AbstractKitTokenTestCase<KitAbilities>
 {
 
-	static AbilityToken token = new AbilityToken();
-	static CDOMSubLineLoader<KitAbilities> loader = new CDOMSubLineLoader<>(
+	private final AbilityToken token = new AbilityToken();
+	private final CDOMSubLineLoader<KitAbilities> loader = new CDOMSubLineLoader<>(
 			"SKILL", KitAbilities.class);
 
 	@BeforeEach

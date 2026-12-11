@@ -43,8 +43,8 @@ import org.junit.jupiter.api.Test;
 
 class FactLstTest extends AbstractGlobalTokenTestCase
 {
-	private static FactLst token = new FactLst();
-	private static CDOMTokenLoader<Domain> loader = new CDOMTokenLoader<>();
+	private final FactLst token = new FactLst();
+	private final CDOMTokenLoader<Domain> loader = new CDOMTokenLoader<>();
 
 	@BeforeEach
 	@Override

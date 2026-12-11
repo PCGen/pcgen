@@ -38,8 +38,8 @@ import org.junit.jupiter.api.Test;
 class NaturalAttacksIntegrationTest extends
 		AbstractIntegrationTestCase<CDOMObject>
 {
-	private static NaturalattacksLst token = new NaturalattacksLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final NaturalattacksLst token = new NaturalattacksLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

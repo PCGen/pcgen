@@ -28,8 +28,8 @@ public class BonusSkillPointsIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<PCTemplate>
 {
 
-	private static BonusskillpointsToken token = new BonusskillpointsToken();
-	private static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final BonusskillpointsToken token = new BonusskillpointsToken();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCTemplate> getCDOMClass()

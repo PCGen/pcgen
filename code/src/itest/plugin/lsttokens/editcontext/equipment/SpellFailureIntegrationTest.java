@@ -28,8 +28,8 @@ public class SpellFailureIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<Equipment>
 {
 
-	private static SpellfailureToken token = new SpellfailureToken();
-	private static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final SpellfailureToken token = new SpellfailureToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

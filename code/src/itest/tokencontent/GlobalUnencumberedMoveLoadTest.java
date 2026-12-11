@@ -34,7 +34,7 @@ import util.TestURI;
 class GlobalUnencumberedMoveLoadTest extends AbstractContentTokenTest
 {
 
-	private static UnencumberedmoveLst token = new UnencumberedmoveLst();
+	private final UnencumberedmoveLst token = new UnencumberedmoveLst();
 	private UnencumberedLoadFacet unencLoadFacet;
 
 	@BeforeEach

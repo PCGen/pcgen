@@ -29,8 +29,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class AddspelllevelTokenTest extends AbstractIntegerTokenTestCase<Ability>
 {
 
-	static AddspelllevelToken token = new AddspelllevelToken();
-	static CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
+	private final AddspelllevelToken token = new AddspelllevelToken();
+	private final CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

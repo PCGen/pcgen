@@ -51,8 +51,8 @@ import org.junit.jupiter.api.Test;
 class AbilityLstTest extends AbstractGlobalTokenTestCase
 {
 
-	static CDOMPrimaryToken<CDOMObject> token = new AbilityLst();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final CDOMPrimaryToken<CDOMObject> token = new AbilityLst();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@BeforeEach
 	@Override

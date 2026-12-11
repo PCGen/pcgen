@@ -36,8 +36,8 @@ import org.junit.jupiter.api.Test;
 class AttackCycleTokenTest extends AbstractCDOMTokenTestCase<PCClass>
 {
 
-	static AttackcycleToken token = new AttackcycleToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final AttackcycleToken token = new AttackcycleToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCClass> getCDOMClass()

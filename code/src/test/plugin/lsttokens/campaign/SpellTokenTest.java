@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class SpellTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static SpellToken token = new SpellToken();
+	private final SpellToken token = new SpellToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

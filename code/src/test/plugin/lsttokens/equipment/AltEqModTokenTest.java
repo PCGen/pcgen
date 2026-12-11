@@ -23,7 +23,7 @@ import pcgen.rules.persistence.token.CDOMPrimaryToken;
 public class AltEqModTokenTest extends AbstractEqModTokenTestCase
 {
 
-	static AlteqmodToken token = new AlteqmodToken();
+	private final AlteqmodToken token = new AlteqmodToken();
 
 	@Override
 	public CDOMPrimaryToken<Equipment> getToken()

@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class FumbleRangeTokenTest extends AbstractStringTokenTestCase<Equipment>
 {
 
-	static FumblerangeToken token = new FumblerangeToken();
-	static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final FumblerangeToken token = new FumblerangeToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

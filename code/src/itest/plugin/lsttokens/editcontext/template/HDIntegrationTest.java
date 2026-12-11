@@ -41,8 +41,8 @@ class HDIntegrationTest extends
 		AbstractIntegrationTestCase<PCTemplate>
 {
 
-	private static HdToken token = new HdToken();
-	private static CDOMTokenLoader<PCTemplate> loader =
+	private final HdToken token = new HdToken();
+	private final CDOMTokenLoader<PCTemplate> loader =
             new CDOMTokenLoader<>();
 
 	@BeforeAll

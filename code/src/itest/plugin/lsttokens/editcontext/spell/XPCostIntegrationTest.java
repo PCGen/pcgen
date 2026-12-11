@@ -28,8 +28,8 @@ public class XPCostIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<Spell>
 {
 
-	private static XpcostToken token = new XpcostToken();
-	private static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final XpcostToken token = new XpcostToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Spell> getCDOMClass()

@@ -32,8 +32,8 @@ class ArmortypeIntegrationTest extends
 		AbstractIntegrationTestCase<EquipmentModifier>
 {
 
-	private static ArmortypeToken token = new ArmortypeToken();
-	private static CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
+	private final ArmortypeToken token = new ArmortypeToken();
+	private final CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<EquipmentModifier> getCDOMClass()

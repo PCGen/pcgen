@@ -35,8 +35,8 @@ import org.junit.jupiter.api.Test;
 
 class ModsTokenTest extends AbstractCDOMTokenTestCase<Equipment>
 {
-	static ModsToken token = new ModsToken();
-	static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final ModsToken token = new ModsToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

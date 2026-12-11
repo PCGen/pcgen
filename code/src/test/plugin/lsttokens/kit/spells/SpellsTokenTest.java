@@ -35,8 +35,8 @@ import org.junit.jupiter.api.Test;
 class SpellsTokenTest extends AbstractKitTokenTestCase<KitSpells>
 {
 
-	static SpellsToken token = new SpellsToken();
-	static CDOMSubLineLoader<KitSpells> loader = new CDOMSubLineLoader<>(
+	private final SpellsToken token = new SpellsToken();
+	private final CDOMSubLineLoader<KitSpells> loader = new CDOMSubLineLoader<>(
 			"SPELLS", KitSpells.class);
 
 	@Override

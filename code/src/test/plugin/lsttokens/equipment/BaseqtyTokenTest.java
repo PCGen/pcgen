@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class BaseqtyTokenTest extends AbstractIntegerTokenTestCase<Equipment>
 {
 
-	static BaseqtyToken token = new BaseqtyToken();
-	static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final BaseqtyToken token = new BaseqtyToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

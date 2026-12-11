@@ -33,8 +33,8 @@ class StartSkillPtsIntegrationTest extends
 		AbstractFormulaIntegrationTestCase<PCClass>
 {
 
-	private static StartskillptsToken token = new StartskillptsToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final StartskillptsToken token = new StartskillptsToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class ArmorProfTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static ArmorprofToken token = new ArmorprofToken();
+	private final ArmorprofToken token = new ArmorprofToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

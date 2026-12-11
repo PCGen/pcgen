@@ -34,8 +34,8 @@ class SkillListIntegrationTest extends
 		AbstractListIntegrationTestCase<PCClass, ClassSkillList>
 {
 
-	private static SkilllistToken token = new SkilllistToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final SkilllistToken token = new SkilllistToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

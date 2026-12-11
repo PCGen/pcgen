@@ -39,7 +39,7 @@ import org.junit.jupiter.api.Test;
 
 class HitDieTokenTest extends AbstractPCClassLevelTokenTestCase
 {
-	private static final CDOMPrimaryToken<PCClassLevel> token = new HitdieLst();
+	private final CDOMPrimaryToken<PCClassLevel> token = new HitdieLst();
 
 	@Override
 	public CDOMPrimaryToken<PCClassLevel> getToken()

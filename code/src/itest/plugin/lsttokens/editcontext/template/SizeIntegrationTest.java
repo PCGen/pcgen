@@ -37,8 +37,8 @@ class SizeIntegrationTest extends
 		AbstractIntegrationTestCase<PCTemplate>
 {
 
-	private static SizeToken token = new SizeToken();
-	private static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final SizeToken token = new SizeToken();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCTemplate> getCDOMClass()

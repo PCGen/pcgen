@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class TemplateTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static TemplateToken token = new TemplateToken();
+	private final TemplateToken token = new TemplateToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class BioSetTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static BiosetToken token = new BiosetToken();
+	private final BiosetToken token = new BiosetToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

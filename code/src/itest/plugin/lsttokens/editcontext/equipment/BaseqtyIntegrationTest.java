@@ -28,8 +28,8 @@ public class BaseqtyIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<Equipment>
 {
 
-	private static BaseqtyToken token = new BaseqtyToken();
-	private static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final BaseqtyToken token = new BaseqtyToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

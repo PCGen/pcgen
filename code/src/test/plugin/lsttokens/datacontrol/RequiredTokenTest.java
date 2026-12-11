@@ -44,7 +44,7 @@ import util.TestURI;
 
 class RequiredTokenTest
 {
-	private static final RequiredToken token = new RequiredToken();
+	private final RequiredToken token = new RequiredToken();
 	private FactDefinition<CDOMObject, Object> cd;
 
 	private LoadContext context;

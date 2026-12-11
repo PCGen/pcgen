@@ -35,8 +35,8 @@ import org.junit.jupiter.api.Test;
 class FollowersIntegrationTest extends
 		AbstractIntegrationTestCase<CDOMObject>
 {
-	private static FollowersLst token = new FollowersLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final FollowersLst token = new FollowersLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

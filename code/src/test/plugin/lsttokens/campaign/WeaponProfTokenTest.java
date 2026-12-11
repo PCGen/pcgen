@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class WeaponProfTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static WeaponprofToken token = new WeaponprofToken();
+	private final WeaponprofToken token = new WeaponprofToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

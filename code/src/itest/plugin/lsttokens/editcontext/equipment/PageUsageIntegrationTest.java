@@ -28,8 +28,8 @@ public class PageUsageIntegrationTest extends
 		AbstractFormulaIntegrationTestCase<Equipment>
 {
 
-	private static PageUsageToken token = new PageUsageToken();
-	private static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final PageUsageToken token = new PageUsageToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

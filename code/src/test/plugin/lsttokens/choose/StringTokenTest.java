@@ -49,9 +49,9 @@ import org.junit.jupiter.api.Test;
 class StringTokenTest extends AbstractCDOMTokenTestCase<CDOMObject>
 {
 
-	static ChooseLst token = new ChooseLst();
+	private final ChooseLst token = new ChooseLst();
 	static StringToken subtoken = new StringToken();
-	static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@BeforeEach
 	@Override

@@ -28,8 +28,8 @@ public class AllowBaseClassTokenTest extends
 		AbstractYesNoTokenTestCase<PCClass>
 {
 
-	static AllowBaseClassToken token = new AllowBaseClassToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final AllowBaseClassToken token = new AllowBaseClassToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCClass> getCDOMClass()

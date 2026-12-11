@@ -38,8 +38,8 @@ class ShieldProfIntegrationTest extends
 {
 
 	private static ShieldProfToken ft = new ShieldProfToken();
-	private static AutoLst token = new AutoLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final AutoLst token = new AutoLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

@@ -38,8 +38,8 @@ class MonSkillIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<PCClass>
 {
 
-	private static MonskillToken token = new MonskillToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final MonskillToken token = new MonskillToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	PreRaceParser prerace = new PreRaceParser();
 	PreRaceWriter preracewriter = new PreRaceWriter();

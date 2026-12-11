@@ -29,8 +29,8 @@ public class TempdescIntegrationTest extends
 		AbstractStringIntegrationTestCase<CDOMObject>
 {
 
-	private static TempdescLst token = new TempdescLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final TempdescLst token = new TempdescLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Deity> getCDOMClass()

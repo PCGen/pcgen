@@ -28,8 +28,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class LevelAdjustmentTokenTest extends AbstractFormulaTokenTestCase<PCTemplate>
 {
 
-	static LeveladjustmentToken token = new LeveladjustmentToken();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final LeveladjustmentToken token = new LeveladjustmentToken();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCTemplate> getCDOMClass()

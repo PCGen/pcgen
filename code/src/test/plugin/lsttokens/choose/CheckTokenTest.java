@@ -32,9 +32,9 @@ public class CheckTokenTest extends
 		AbstractChooseTokenTestCase<CDOMObject, PCCheck>
 {
 
-	static ChooseLst token = new ChooseLst();
+	private final ChooseLst token = new ChooseLst();
 	static CheckToken subtoken = new CheckToken();
-	static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

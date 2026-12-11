@@ -70,8 +70,8 @@ class TemplateLstTest extends
 		return false;
 	}
 
-	static CDOMPrimaryToken<CDOMObject> token = new TemplateLst();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final CDOMPrimaryToken<CDOMObject> token = new TemplateLst();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public CDOMLoader<PCTemplate> getLoader()

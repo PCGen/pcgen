@@ -32,8 +32,8 @@ class HitDiceAdvancementIntegrationTest extends
 		AbstractIntegrationTestCase<Race>
 {
 
-	private static HitdiceadvancementToken token = new HitdiceadvancementToken();
-	private static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final HitdiceadvancementToken token = new HitdiceadvancementToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

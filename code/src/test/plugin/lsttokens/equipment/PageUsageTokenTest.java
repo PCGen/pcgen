@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class PageUsageTokenTest extends AbstractFormulaTokenTestCase<Equipment>
 {
 
-	static PageUsageToken token = new PageUsageToken();
-	static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final PageUsageToken token = new PageUsageToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

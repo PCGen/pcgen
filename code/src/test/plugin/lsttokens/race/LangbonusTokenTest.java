@@ -30,8 +30,8 @@ public class LangbonusTokenTest extends
 		AbstractListContextTokenTestCase<Race, Language>
 {
 
-	static LangbonusToken token = new LangbonusToken();
-	static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final LangbonusToken token = new LangbonusToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

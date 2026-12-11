@@ -36,7 +36,7 @@ import util.TestURI;
 class PCClassLevelDomainTest extends AbstractTokenModelTest
 {
 
-	private static DomainToken token = new DomainToken();
+	private final DomainToken token = new DomainToken();
 
 	@Test
 	void testSimple()

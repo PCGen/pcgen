@@ -32,8 +32,8 @@ import org.junit.jupiter.api.Test;
 class LangBonusTokenTest extends AbstractKitTokenTestCase<KitLangBonus>
 {
 
-	static LangBonusToken token = new LangBonusToken();
-	static CDOMSubLineLoader<KitLangBonus> loader = new CDOMSubLineLoader<>(
+	private final LangBonusToken token = new LangBonusToken();
+	private final CDOMSubLineLoader<KitLangBonus> loader = new CDOMSubLineLoader<>(
 			"SKILL", KitLangBonus.class);
 
 	@Override

@@ -35,7 +35,7 @@ import util.TestURI;
 class RaceMonsterClassTest extends AbstractTokenModelTest
 {
 
-	private static MonsterclassToken token = new MonsterclassToken();
+	private final MonsterclassToken token = new MonsterclassToken();
 
 	@Test
 	void testSimple()

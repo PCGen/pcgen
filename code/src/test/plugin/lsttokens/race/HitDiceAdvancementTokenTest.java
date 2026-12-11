@@ -36,8 +36,8 @@ import org.junit.jupiter.api.Test;
 class HitDiceAdvancementTokenTest extends AbstractCDOMTokenTestCase<Race>
 {
 
-	static HitdiceadvancementToken token = new HitdiceadvancementToken();
-	static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final HitdiceadvancementToken token = new HitdiceadvancementToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

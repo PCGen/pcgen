@@ -36,7 +36,7 @@ import util.TestURI;
 class GlobalUdamTest extends AbstractContentTokenTest
 {
 
-	private static UdamLst token = new UdamLst();
+	private final UdamLst token = new UdamLst();
 	private UnarmedDamageFacet unarmedDamageFacet;
 
 	@BeforeEach

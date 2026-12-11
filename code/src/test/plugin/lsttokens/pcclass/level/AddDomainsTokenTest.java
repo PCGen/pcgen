@@ -44,8 +44,8 @@ class AddDomainsTokenTest extends
 		AbstractListContextTokenTestCase<PCClassLevel, Domain>
 {
 
-	static AdddomainsToken token = new AdddomainsToken();
-	static CDOMTokenLoader<PCClassLevel> loader = new CDOMTokenLoader<>();
+	private final AdddomainsToken token = new AdddomainsToken();
+	private final CDOMTokenLoader<PCClassLevel> loader = new CDOMTokenLoader<>();
 
 	PreRaceParser prerace = new PreRaceParser();
 	PreRaceWriter preracewriter = new PreRaceWriter();

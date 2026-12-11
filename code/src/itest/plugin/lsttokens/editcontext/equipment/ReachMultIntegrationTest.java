@@ -28,8 +28,8 @@ public class ReachMultIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<Equipment>
 {
 
-	private static ReachMultToken token = new ReachMultToken();
-	private static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final ReachMultToken token = new ReachMultToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

@@ -28,8 +28,8 @@ public class HitDieIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<PCClassLevel>
 {
 
-	private static HitdieLst token = new HitdieLst();
-	private static CDOMTokenLoader<PCClassLevel> loader = new CDOMTokenLoader<>();
+	private final HitdieLst token = new HitdieLst();
+	private final CDOMTokenLoader<PCClassLevel> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCClassLevel> getCDOMClass()

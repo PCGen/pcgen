@@ -47,7 +47,7 @@ import util.TestURI;
 class ExplanationTokenTest
 {
 
-	private static ExplanationToken token = new ExplanationToken();
+	private final ExplanationToken token = new ExplanationToken();
 	private static CampaignSourceEntry testCampaign;
 
 	private ContentDefinition cd;
@@ -79,7 +79,6 @@ class ExplanationTokenTest
 	@AfterAll
 	static void classTearDown()
 	{
-		token = null;
 		testCampaign = null;
 	}
 

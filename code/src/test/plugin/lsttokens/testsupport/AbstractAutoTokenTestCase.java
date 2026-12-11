@@ -40,8 +40,8 @@ import org.junit.jupiter.api.Test;
 public abstract class AbstractAutoTokenTestCase<TC extends CDOMObject> extends
 		AbstractSelectionTokenTestCase<CDOMObject, TC>
 {
-	static AutoLst token = new AutoLst();
-	static CDOMTokenLoader<CDOMObject> loader =
+	private final AutoLst token = new AutoLst();
+	private final CDOMTokenLoader<CDOMObject> loader =
 			new CDOMTokenLoader<>();
 	PreRaceParser prerace = new PreRaceParser();
 	PreRaceWriter preracewriter = new PreRaceWriter();

@@ -45,8 +45,8 @@ class FactIntegrationTest extends
 
 	private static final String PROP_1 = "Property";
 	private static final StringManager STRING_MGR = new StringManager();
-	private static FactLst token = new FactLst();
-	private static CDOMTokenLoader<CDOMObject> loader =
+	private final FactLst token = new FactLst();
+	private final CDOMTokenLoader<CDOMObject> loader =
             new CDOMTokenLoader<>();
 	private FactDefinition cd;
 

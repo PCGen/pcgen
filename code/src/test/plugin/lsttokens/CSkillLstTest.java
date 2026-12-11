@@ -67,8 +67,8 @@ class CSkillLstTest extends AbstractGlobalListTokenTestCase<Skill>
 		return true;
 	}
 
-	static CDOMPrimaryToken<CDOMObject> token = new CskillLst();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final CDOMPrimaryToken<CDOMObject> token = new CskillLst();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public CDOMLoader<PCTemplate> getLoader()

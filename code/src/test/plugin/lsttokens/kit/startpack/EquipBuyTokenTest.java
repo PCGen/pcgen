@@ -59,8 +59,8 @@ class EquipBuyTokenTest extends AbstractFormulaTokenTestCase<Kit>
 		TokenRegistration.register(preracewriter);
 	}
 
-	static EquipBuyToken token = new EquipBuyToken();
-	static CDOMTokenLoader<Kit> loader = new CDOMTokenLoader<>();
+	private final EquipBuyToken token = new EquipBuyToken();
+	private final CDOMTokenLoader<Kit> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Kit> getCDOMClass()

@@ -35,8 +35,8 @@ import org.junit.jupiter.api.Test;
 class VisionIntegrationTest extends
 		AbstractIntegrationTestCase<CDOMObject>
 {
-	private static VisionLst token = new VisionLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final VisionLst token = new VisionLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

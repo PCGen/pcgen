@@ -39,8 +39,8 @@ import util.GameModeSupport;
 class WieldIntegrationTest extends
 		AbstractIntegrationTestCase<Equipment>
 {
-	private static final CDOMPrimaryToken<Equipment> token = new WieldToken();
-	private static final CDOMLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final CDOMPrimaryToken<Equipment> token = new WieldToken();
+	private final CDOMLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

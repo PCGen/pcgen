@@ -28,8 +28,8 @@ import org.junit.jupiter.api.Test;
 class NameTokenTest extends AbstractKitTokenTestCase<KitBio>
 {
 
-	static NameToken token = new NameToken();
-	static CDOMSubLineLoader<KitBio> loader = new CDOMSubLineLoader<>(
+	private final NameToken token = new NameToken();
+	private final CDOMSubLineLoader<KitBio> loader = new CDOMSubLineLoader<>(
 			"TABLE", KitBio.class);
 
 	@Override

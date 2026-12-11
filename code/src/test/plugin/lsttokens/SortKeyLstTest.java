@@ -32,8 +32,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
  */
 public class SortKeyLstTest extends AbstractGlobalStringTokenTestCase
 {
-	static CDOMPrimaryToken<CDOMObject> token = new SortKeyLst();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final CDOMPrimaryToken<CDOMObject> token = new SortKeyLst();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public CDOMLoader<PCTemplate> getLoader()

@@ -35,8 +35,8 @@ class MaxLevelIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<PCClass>
 {
 
-	private static MaxlevelToken token = new MaxlevelToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final MaxlevelToken token = new MaxlevelToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

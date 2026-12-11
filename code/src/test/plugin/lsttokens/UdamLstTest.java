@@ -39,8 +39,8 @@ import org.junit.jupiter.api.Test;
 
 class UdamLstTest extends AbstractGlobalTokenTestCase
 {
-	static UdamLst token = new UdamLst();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final UdamLst token = new UdamLst();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	protected SizeAdjustment colossal;
 	protected SizeAdjustment gargantuan;

@@ -30,8 +30,8 @@ import org.junit.jupiter.api.Test;
 class DescTokenTest extends AbstractStringTokenTestCase<Campaign>
 {
 
-	static DescToken token = new DescToken();
-	static CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
+	private final DescToken token = new DescToken();
+	private final CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Campaign> getCDOMClass()

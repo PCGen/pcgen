@@ -35,8 +35,8 @@ import org.junit.jupiter.api.Test;
 class UDamIntegrationTest extends
 		AbstractIntegrationTestCase<CDOMObject>
 {
-	private static UdamLst token = new UdamLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final UdamLst token = new UdamLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

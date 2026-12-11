@@ -37,8 +37,8 @@ import org.junit.jupiter.api.Test;
 class TypeLstTest extends AbstractGlobalTypeSafeListTestCase
 {
 
-	static TypeLst token = new TypeLst();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final TypeLst token = new TypeLst();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCTemplate> getCDOMClass()

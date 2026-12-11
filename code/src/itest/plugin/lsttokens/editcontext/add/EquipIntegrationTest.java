@@ -37,8 +37,8 @@ class EquipIntegrationTest extends
 {
 
 	private static EquipToken ft = new EquipToken();
-	private static AddLst token = new AddLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final AddLst token = new AddLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

@@ -29,8 +29,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class CRTokenTest extends AbstractBigDecimalTokenTestCase<PCTemplate>
 {
 
-	static CrToken token = new CrToken();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final CrToken token = new CrToken();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCTemplate> getCDOMClass()

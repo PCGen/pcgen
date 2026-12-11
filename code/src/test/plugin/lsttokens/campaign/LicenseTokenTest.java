@@ -41,8 +41,8 @@ import util.TestURI;
 class LicenseTokenTest extends AbstractCDOMTokenTestCase<Campaign>
 {
 
-	static LicenseToken token = new LicenseToken();
-	static CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
+	private final LicenseToken token = new LicenseToken();
+	private final CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Campaign> getCDOMClass()

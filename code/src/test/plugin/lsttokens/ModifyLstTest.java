@@ -44,8 +44,8 @@ import org.junit.jupiter.api.Test;
 
 class ModifyLstTest extends AbstractGlobalTokenTestCase
 {
-	private static ModifyLst token = new ModifyLst();
-	private static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final ModifyLst token = new ModifyLst();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@BeforeEach
 	@Override

@@ -40,8 +40,8 @@ import org.junit.jupiter.api.Test;
 class MonsterClassTokenTest extends AbstractCDOMTokenTestCase<Race>
 {
 
-	static MonsterclassToken token = new MonsterclassToken();
-	static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final MonsterclassToken token = new MonsterclassToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

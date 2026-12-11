@@ -37,8 +37,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 class SpellCastTest extends AbstractGlobalTokenTestCase
 {
-	static BonusLst token = new BonusLst();
-	static CDOMTokenLoader<PCTemplate> loader =
+	private final BonusLst token = new BonusLst();
+	private final CDOMTokenLoader<PCTemplate> loader =
 			new CDOMTokenLoader<>();
 
 	@Override

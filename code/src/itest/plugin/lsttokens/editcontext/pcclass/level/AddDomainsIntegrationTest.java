@@ -36,8 +36,8 @@ class AddDomainsIntegrationTest extends
 		AbstractListIntegrationTestCase<PCClassLevel, Domain>
 {
 
-	private static AdddomainsToken token = new AdddomainsToken();
-	private static CDOMTokenLoader<PCClassLevel> loader = new CDOMTokenLoader<>();
+	private final AdddomainsToken token = new AdddomainsToken();
+	private final CDOMTokenLoader<PCClassLevel> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

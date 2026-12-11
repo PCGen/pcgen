@@ -41,8 +41,8 @@ import org.junit.jupiter.api.Test;
 class GenderLockTokenTest extends AbstractCDOMTokenTestCase<PCTemplate>
 {
 
-	static GenderlockToken token = new GenderlockToken();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final GenderlockToken token = new GenderlockToken();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCTemplate> getCDOMClass()

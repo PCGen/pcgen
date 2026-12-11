@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class SchoolTokenTest extends AbstractListInputTokenTestCase<Spell, SpellSchool>
 {
 
-	static SchoolToken token = new SchoolToken();
-	static CDOMTokenLoader<Spell> loader =
+	private final SchoolToken token = new SchoolToken();
+	private final CDOMTokenLoader<Spell> loader =
 			new CDOMTokenLoader<>();
 
 	@Override

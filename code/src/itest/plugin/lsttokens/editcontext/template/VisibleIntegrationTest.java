@@ -32,8 +32,8 @@ class VisibleIntegrationTest extends
 		AbstractIntegrationTestCase<PCTemplate>
 {
 
-	private static VisibleToken token = new VisibleToken();
-	private static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final VisibleToken token = new VisibleToken();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCTemplate> getCDOMClass()

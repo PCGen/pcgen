@@ -38,8 +38,8 @@ class FavoredClassIntegrationTest extends
 		AbstractListIntegrationTestCase<PCTemplate, PCClass>
 {
 
-	private static FavoredclassToken token = new FavoredclassToken();
-	private static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final FavoredclassToken token = new FavoredclassToken();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCTemplate> getCDOMClass()

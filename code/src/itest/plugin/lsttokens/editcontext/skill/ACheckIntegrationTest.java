@@ -31,8 +31,8 @@ import org.junit.jupiter.api.Test;
 class ACheckIntegrationTest extends AbstractIntegrationTestCase<Skill>
 {
 
-	private static AcheckToken token = new AcheckToken();
-	private static CDOMTokenLoader<Skill> loader = new CDOMTokenLoader<>();
+	private final AcheckToken token = new AcheckToken();
+	private final CDOMTokenLoader<Skill> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Skill> getCDOMClass()

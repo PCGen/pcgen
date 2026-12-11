@@ -28,8 +28,8 @@ import org.junit.jupiter.api.Test;
 class LocationTokenTest extends AbstractKitTokenTestCase<KitGear>
 {
 
-	static LocationToken token = new LocationToken();
-	static CDOMSubLineLoader<KitGear> loader = new CDOMSubLineLoader<>(
+	private final LocationToken token = new LocationToken();
+	private final CDOMSubLineLoader<KitGear> loader = new CDOMSubLineLoader<>(
 			"TABLE", KitGear.class);
 
 	@Override

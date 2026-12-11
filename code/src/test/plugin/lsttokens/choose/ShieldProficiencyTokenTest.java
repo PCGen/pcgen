@@ -39,9 +39,9 @@ import plugin.qualifier.shieldprof.PCToken;
 public class ShieldProficiencyTokenTest extends
 		AbstractChooseTokenTestCase<CDOMObject, ShieldProf>
 {
-	static ChooseLst token = new ChooseLst();
+	private final ChooseLst token = new ChooseLst();
 	static ShieldProficiencyToken subtoken = new ShieldProficiencyToken();
-	static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

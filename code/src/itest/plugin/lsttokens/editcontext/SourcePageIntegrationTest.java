@@ -29,8 +29,8 @@ public class SourcePageIntegrationTest extends
 		AbstractStringIntegrationTestCase<CDOMObject>
 {
 
-	private static SourcepageLst token = new SourcepageLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final SourcepageLst token = new SourcepageLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Deity> getCDOMClass()

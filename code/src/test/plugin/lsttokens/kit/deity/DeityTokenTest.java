@@ -31,8 +31,8 @@ import org.junit.jupiter.api.Test;
 class DeityTokenTest extends AbstractKitTokenTestCase<KitDeity>
 {
 
-	static DeityToken token = new DeityToken();
-	static CDOMSubLineLoader<KitDeity> loader = new CDOMSubLineLoader<>(
+	private final DeityToken token = new DeityToken();
+	private final CDOMSubLineLoader<KitDeity> loader = new CDOMSubLineLoader<>(
 			"SKILL", KitDeity.class);
 
 	@Override

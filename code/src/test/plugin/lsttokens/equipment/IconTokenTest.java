@@ -34,8 +34,8 @@ import util.TestURI;
  */
 public class IconTokenTest extends AbstractStringTokenTestCase<Equipment>
 {
-	static IconToken token = new IconToken();
-	static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final IconToken token = new IconToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

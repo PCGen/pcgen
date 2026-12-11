@@ -29,8 +29,8 @@ class DeityWeapIntegrationTest extends
 		AbstractListIntegrationTestCase<Deity, WeaponProf>
 {
 
-	private static DeityweapToken token = new DeityweapToken();
-	private static CDOMTokenLoader<Deity> loader = new CDOMTokenLoader<>();
+	private final DeityweapToken token = new DeityweapToken();
+	private final CDOMTokenLoader<Deity> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Deity> getCDOMClass()

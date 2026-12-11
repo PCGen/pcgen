@@ -43,8 +43,8 @@ import org.junit.jupiter.api.Test;
 class MonCCSkillTokenTest extends
 		AbstractListContextTokenTestCase<Race, Skill>
 {
-	static MonccskillToken token = new MonccskillToken();
-	static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final MonccskillToken token = new MonccskillToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@BeforeEach
 	@Override

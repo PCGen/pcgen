@@ -32,8 +32,8 @@ class MonsterClassIntegrationTest extends
 		AbstractIntegrationTestCase<Race>
 {
 
-	private static MonsterclassToken token = new MonsterclassToken();
-	private static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final MonsterclassToken token = new MonsterclassToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

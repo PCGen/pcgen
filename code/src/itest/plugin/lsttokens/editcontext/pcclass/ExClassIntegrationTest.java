@@ -35,8 +35,8 @@ class ExClassIntegrationTest extends
 		AbstractIntegrationTestCase<PCClass>
 {
 
-	private static ExclassToken token = new ExclassToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final ExclassToken token = new ExclassToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

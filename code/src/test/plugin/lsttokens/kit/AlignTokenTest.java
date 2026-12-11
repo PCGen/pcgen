@@ -35,8 +35,8 @@ import org.junit.jupiter.api.Test;
 class AlignTokenTest extends AbstractKitTokenTestCase<KitAlignment>
 {
 
-	static AlignToken token = new AlignToken();
-	static CDOMSubLineLoader<KitAlignment> loader = new CDOMSubLineLoader<>(
+	private final AlignToken token = new AlignToken();
+	private final CDOMSubLineLoader<KitAlignment> loader = new CDOMSubLineLoader<>(
 			"SPELLS", KitAlignment.class);
 
 	@Override

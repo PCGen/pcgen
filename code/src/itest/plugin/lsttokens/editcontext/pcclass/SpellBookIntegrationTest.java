@@ -35,8 +35,8 @@ class SpellBookIntegrationTest extends
 		AbstractIntegrationTestCase<PCClass>
 {
 
-	private static SpellbookToken token = new SpellbookToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final SpellbookToken token = new SpellbookToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

@@ -35,8 +35,8 @@ class ExplanationTokenTest extends
 		AbstractTokenTestCase<DatasetVariable>
 {
 
-	private static ExplanationToken token = new ExplanationToken();
-	private static CDOMTokenLoader<DatasetVariable> loader =
+	private final ExplanationToken token = new ExplanationToken();
+	private final CDOMTokenLoader<DatasetVariable> loader =
 			new CDOMTokenLoader<>();
 
 	@Override

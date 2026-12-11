@@ -33,8 +33,8 @@ class CRFormulaIntegrationTest extends
 		AbstractFormulaIntegrationTestCase<PCClass>
 {
 
-	private static CrformulaToken token = new CrformulaToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final CrformulaToken token = new CrformulaToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

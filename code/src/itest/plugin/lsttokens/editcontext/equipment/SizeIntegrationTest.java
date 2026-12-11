@@ -36,8 +36,8 @@ import org.junit.jupiter.api.Test;
 class SizeIntegrationTest extends AbstractIntegrationTestCase<Equipment>
 {
 
-	private static SizeToken token = new SizeToken();
-	private static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final SizeToken token = new SizeToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

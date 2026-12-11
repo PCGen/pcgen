@@ -28,8 +28,8 @@ public class StartSkillPtsTokenTest extends
 		AbstractFormulaTokenTestCase<PCClass>
 {
 
-	static StartskillptsToken token = new StartskillptsToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final StartskillptsToken token = new StartskillptsToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCClass> getCDOMClass()

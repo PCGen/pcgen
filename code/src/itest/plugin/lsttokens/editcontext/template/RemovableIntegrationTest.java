@@ -32,8 +32,8 @@ class RemovableIntegrationTest extends
 		AbstractIntegrationTestCase<PCTemplate>
 {
 
-	private static RemovableToken token = new RemovableToken();
-	private static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final RemovableToken token = new RemovableToken();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCTemplate> getCDOMClass()

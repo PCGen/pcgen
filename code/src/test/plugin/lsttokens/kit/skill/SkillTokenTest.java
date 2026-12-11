@@ -34,8 +34,8 @@ import org.junit.jupiter.api.Test;
 class SkillTokenTest extends AbstractKitTokenTestCase<KitSkill>
 {
 
-	static SkillToken token = new SkillToken();
-	static CDOMSubLineLoader<KitSkill> loader = new CDOMSubLineLoader<>(
+	private final SkillToken token = new SkillToken();
+	private final CDOMSubLineLoader<KitSkill> loader = new CDOMSubLineLoader<>(
 			"SKILL", KitSkill.class);
 
 	@Override

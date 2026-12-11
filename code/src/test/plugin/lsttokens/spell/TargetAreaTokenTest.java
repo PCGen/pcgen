@@ -32,8 +32,8 @@ import org.junit.jupiter.api.Test;
 class TargetAreaTokenTest extends AbstractStringTokenTestCase<Spell>
 {
 
-	static TargetareaToken token = new TargetareaToken();
-	static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final TargetareaToken token = new TargetareaToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Spell> getCDOMClass()

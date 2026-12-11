@@ -28,8 +28,8 @@ public class CostdoubleTokenTest extends
 		AbstractYesNoTokenTestCase<EquipmentModifier>
 {
 
-	static CostdoubleToken token = new CostdoubleToken();
-	static CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
+	private final CostdoubleToken token = new CostdoubleToken();
+	private final CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<EquipmentModifier> getCDOMClass()

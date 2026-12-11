@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class MaxDexTokenTest extends AbstractIntegerTokenTestCase<Equipment>
 {
 
-	static MaxdexToken token = new MaxdexToken();
-	static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final MaxdexToken token = new MaxdexToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

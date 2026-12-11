@@ -46,7 +46,7 @@ import util.TestURI;
 class GlobalModifyTest extends AbstractContentTokenTest
 {
 
-	private static ModifyLst token = new ModifyLst();
+	private final ModifyLst token = new ModifyLst();
 	private static final plugin.modifier.number.SetModifierFactory SMF =
 			new plugin.modifier.number.SetModifierFactory();
 	private static EquipmentFacet equipmentFacet =

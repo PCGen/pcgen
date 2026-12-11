@@ -39,8 +39,8 @@ import org.junit.jupiter.api.Test;
 class ChoiceTokenTest extends AbstractCDOMTokenTestCase<SubClass>
 {
 
-	static ChoiceToken token = new ChoiceToken();
-	static CDOMTokenLoader<SubClass> loader = new CDOMTokenLoader<>();
+	private final ChoiceToken token = new ChoiceToken();
+	private final CDOMTokenLoader<SubClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<SubClass> getCDOMClass()

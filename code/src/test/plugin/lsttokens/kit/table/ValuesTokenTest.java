@@ -37,10 +37,10 @@ import org.junit.jupiter.api.Test;
 class ValuesTokenTest extends AbstractKitTokenTestCase<KitTable>
 {
 
-	static ValuesToken token = new ValuesToken();
+	private final ValuesToken token = new ValuesToken();
 	static EqmodToken eqmodToken = new EqmodToken();
 	static LookupToken lookupToken = new LookupToken();
-	static CDOMSubLineLoader<KitTable> loader = new CDOMSubLineLoader<>(
+	private final CDOMSubLineLoader<KitTable> loader = new CDOMSubLineLoader<>(
 			"TABLE", KitTable.class);
 
 	@BeforeEach

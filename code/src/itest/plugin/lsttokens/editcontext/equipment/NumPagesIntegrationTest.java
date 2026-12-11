@@ -28,8 +28,8 @@ public class NumPagesIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<Equipment>
 {
 
-	private static NumPagesToken token = new NumPagesToken();
-	private static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final NumPagesToken token = new NumPagesToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

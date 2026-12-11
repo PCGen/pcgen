@@ -30,8 +30,8 @@ public class ProhibitcostTokenTest extends
 		AbstractIntegerTokenTestCase<SubClass>
 {
 
-	static ProhibitcostToken token = new ProhibitcostToken();
-	static CDOMTokenLoader<SubClass> loader = new CDOMTokenLoader<>();
+	private final ProhibitcostToken token = new ProhibitcostToken();
+	private final CDOMTokenLoader<SubClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<SubClass> getCDOMClass()

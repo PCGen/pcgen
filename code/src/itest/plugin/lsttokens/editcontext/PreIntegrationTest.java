@@ -36,8 +36,8 @@ import org.junit.jupiter.api.Test;
 class PreIntegrationTest extends
 		AbstractIntegrationTestCase<CDOMObject>
 {
-	private static PreLst token = new PreLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final PreLst token = new PreLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

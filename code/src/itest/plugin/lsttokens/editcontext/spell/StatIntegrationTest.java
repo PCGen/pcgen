@@ -35,8 +35,8 @@ class StatIntegrationTest extends
 		AbstractItemIntegrationTestCase<Spell, PCStat>
 {
 
-	private static StatToken token = new StatToken();
-	private static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final StatToken token = new StatToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 
 	@Override
 	protected String getFirstConstant()

@@ -35,9 +35,9 @@ import org.junit.jupiter.api.BeforeEach;
 class UserInputTokenTest extends AbstractCDOMTokenTestCase<CDOMObject>
 {
 
-	static ChooseLst token = new ChooseLst();
+	private final ChooseLst token = new ChooseLst();
 	static UserInputToken subtoken = new UserInputToken();
-	static CDOMTokenLoader<CDOMObject> loader =
+	private final CDOMTokenLoader<CDOMObject> loader =
 			new CDOMTokenLoader<>();
 
 

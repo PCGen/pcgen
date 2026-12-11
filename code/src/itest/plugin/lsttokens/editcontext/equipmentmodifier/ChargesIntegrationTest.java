@@ -32,8 +32,8 @@ class ChargesIntegrationTest extends
 		AbstractIntegrationTestCase<EquipmentModifier>
 {
 
-	private static ChargesToken token = new ChargesToken();
-	private static CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
+	private final ChargesToken token = new ChargesToken();
+	private final CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<EquipmentModifier> getCDOMClass()

@@ -48,8 +48,8 @@ import org.junit.jupiter.api.Test;
 class ClassesTokenTest extends AbstractCDOMTokenTestCase<Spell>
 {
 
-	static ClassesToken token = new ClassesToken();
-	static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final ClassesToken token = new ClassesToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 
 	PreRaceParser prerace = new PreRaceParser();
 	PreRaceWriter preracewriter = new PreRaceWriter();

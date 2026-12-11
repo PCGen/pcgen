@@ -36,8 +36,8 @@ import org.junit.jupiter.api.Test;
 class ServesAsTokenTest extends AbstractGlobalTokenTestCase
 {
 
-	static CDOMPrimaryToken<CDOMObject> token = new ServesAsToken();
-	static CDOMTokenLoader<Skill> loader = new CDOMTokenLoader<>();
+	private final CDOMPrimaryToken<CDOMObject> token = new ServesAsToken();
+	private final CDOMTokenLoader<Skill> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public CDOMLoader<Skill> getLoader()

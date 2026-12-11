@@ -36,8 +36,8 @@ import org.junit.jupiter.api.Test;
 class GlobalTokenTest extends AbstractTokenTestCase<DatasetVariable>
 {
 
-	private static GlobalToken token = new GlobalToken();
-	private static CDOMTokenLoader<DatasetVariable> loader =
+	private final GlobalToken token = new GlobalToken();
+	private final CDOMTokenLoader<DatasetVariable> loader =
 			new CDOMTokenLoader<>();
 
 	@Override

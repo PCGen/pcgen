@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class PubnamewebTokenTest extends AbstractStringTokenTestCase<Campaign>
 {
 
-	static PubnamewebToken token = new PubnamewebToken();
-	static CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
+	private final PubnamewebToken token = new PubnamewebToken();
+	private final CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Campaign> getCDOMClass()

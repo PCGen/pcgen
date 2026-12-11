@@ -29,8 +29,8 @@ import plugin.lsttokens.testsupport.ConsolidationRule;
 public class ReplacesTokenTest extends
 		AbstractTypeSafeListTestCase<EquipmentModifier, CDOMSingleRef<EquipmentModifier>>
 {
-	static ReplacesToken token = new ReplacesToken();
-	static CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
+	private final ReplacesToken token = new ReplacesToken();
+	private final CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<EquipmentModifier> getCDOMClass()

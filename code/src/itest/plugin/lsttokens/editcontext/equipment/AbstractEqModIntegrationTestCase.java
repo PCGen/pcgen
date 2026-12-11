@@ -31,7 +31,7 @@ public abstract class AbstractEqModIntegrationTestCase extends
 		AbstractListIntegrationTestCase<Equipment, EquipmentModifier>
 {
 
-	private static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

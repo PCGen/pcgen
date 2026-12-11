@@ -40,10 +40,10 @@ import org.junit.jupiter.api.Test;
 
 class AbbTokenTest extends AbstractCDOMTokenTestCase<SizeAdjustment>
 {
-	static AbbToken token = new AbbToken();
+	private final AbbToken token = new AbbToken();
 	static KeyLst keyToken = new KeyLst();
 
-	static CDOMTokenLoader<SizeAdjustment> loader = new CDOMTokenLoader<>();
+	private final CDOMTokenLoader<SizeAdjustment> loader = new CDOMTokenLoader<>();
 
 	@BeforeEach
 	@Override

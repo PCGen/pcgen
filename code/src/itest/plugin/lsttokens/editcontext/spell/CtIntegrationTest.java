@@ -28,8 +28,8 @@ public class CtIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<Spell>
 {
 
-	private static CtToken token = new CtToken();
-	private static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final CtToken token = new CtToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Spell> getCDOMClass()

@@ -47,7 +47,7 @@ import util.TestURI;
 class SpellDomainsTest extends AbstractTokenModelTest
 {
 
-	private static DomainsToken token = new DomainsToken();
+	private final DomainsToken token = new DomainsToken();
 	private Spell sp;
 	private PCClass dragon;
 	protected AvailableSpellFacet availableSpellFacet = FacetLibrary

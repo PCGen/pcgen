@@ -30,8 +30,8 @@ public class ProhibitcostIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<SubClass>
 {
 
-	private static ProhibitcostToken token = new ProhibitcostToken();
-	private static CDOMTokenLoader<SubClass> loader = new CDOMTokenLoader<>();
+	private final ProhibitcostToken token = new ProhibitcostToken();
+	private final CDOMTokenLoader<SubClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<SubClass> getCDOMClass()

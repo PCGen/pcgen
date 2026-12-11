@@ -28,8 +28,8 @@ class ReplacesIntegrationTest extends
 		AbstractTypeSafeListIntegrationTestCase<EquipmentModifier>
 {
 
-	private static ReplacesToken token = new ReplacesToken();
-	private static CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
+	private final ReplacesToken token = new ReplacesToken();
+	private final CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<EquipmentModifier> getCDOMClass()

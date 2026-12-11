@@ -30,8 +30,8 @@ import org.junit.jupiter.api.Test;
 class SpellResTokenTest extends AbstractTypeSafeListTestCase<Spell, String>
 {
 
-	static SpellresToken token = new SpellresToken();
-	static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final SpellresToken token = new SpellresToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Spell> getCDOMClass()

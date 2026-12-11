@@ -34,8 +34,8 @@ class SrIntegrationTest extends
 		AbstractFormulaIntegrationTestCase<CDOMObject>
 {
 
-	private static SrLst token = new SrLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final SrLst token = new SrLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

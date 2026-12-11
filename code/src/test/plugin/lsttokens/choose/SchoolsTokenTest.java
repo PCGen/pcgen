@@ -44,11 +44,11 @@ import org.junit.jupiter.api.Test;
 class SchoolsTokenTest extends AbstractChooseTokenTestCase
 {
 
-	static ChooseLst token = new ChooseLst();
+	private final ChooseLst token = new ChooseLst();
 	static SchoolsToken subtoken = new SchoolsToken();
 	static plugin.primitive.pobject.AbilityToken<?> abprim =
 			new plugin.primitive.pobject.AbilityToken();
-	static CDOMTokenLoader<CDOMObject> loader =
+	private final CDOMTokenLoader<CDOMObject> loader =
 			new CDOMTokenLoader<>();
 
 	@BeforeEach

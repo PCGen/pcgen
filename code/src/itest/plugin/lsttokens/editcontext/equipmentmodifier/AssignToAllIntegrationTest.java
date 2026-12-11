@@ -32,8 +32,8 @@ class AssignToAllIntegrationTest extends
 		AbstractIntegrationTestCase<EquipmentModifier>
 {
 
-	private static AssigntoallToken token = new AssigntoallToken();
-	private static CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
+	private final AssigntoallToken token = new AssigntoallToken();
+	private final CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<EquipmentModifier> getCDOMClass()

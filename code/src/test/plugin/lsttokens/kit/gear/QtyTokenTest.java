@@ -28,8 +28,8 @@ import org.junit.jupiter.api.Test;
 class QtyTokenTest extends AbstractKitTokenTestCase<KitGear>
 {
 
-	static QtyToken token = new QtyToken();
-	static CDOMSubLineLoader<KitGear> loader = new CDOMSubLineLoader<>(
+	private final QtyToken token = new QtyToken();
+	private final CDOMSubLineLoader<KitGear> loader = new CDOMSubLineLoader<>(
             "SPELLS", KitGear.class);
 
 	@Override

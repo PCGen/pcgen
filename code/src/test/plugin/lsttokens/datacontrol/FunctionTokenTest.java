@@ -43,7 +43,7 @@ import util.TestURI;
 class FunctionTokenTest
 {
 
-	private static CDOMToken<UserFunction> token = new FunctionToken();
+	private final CDOMToken<UserFunction> token = new FunctionToken();
 	private static CampaignSourceEntry testCampaign;
 
 	private UserFunction function;
@@ -76,7 +76,6 @@ class FunctionTokenTest
 	@AfterAll
 	static void classTearDown()
 	{
-		token = null;
 		testCampaign = null;
 	}
 

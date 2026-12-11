@@ -36,8 +36,8 @@ import org.junit.jupiter.api.Test;
 class ExClassTokenTest extends AbstractCDOMTokenTestCase<PCClass>
 {
 
-	static ExclassToken token = new ExclassToken();
-	static CDOMTokenLoader<PCClass> loader =
+	private final ExclassToken token = new ExclassToken();
+	private final CDOMTokenLoader<PCClass> loader =
 			new CDOMTokenLoader<>();
 
 	@Override

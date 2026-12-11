@@ -32,8 +32,8 @@ import org.junit.jupiter.api.Test;
 class ProfTokenTest extends AbstractKitTokenTestCase<KitProf>
 {
 
-	static ProfToken token = new ProfToken();
-	static CDOMSubLineLoader<KitProf> loader = new CDOMSubLineLoader<>(
+	private final ProfToken token = new ProfToken();
+	private final CDOMSubLineLoader<KitProf> loader = new CDOMSubLineLoader<>(
 			"PROF", KitProf.class);
 
 	@Override

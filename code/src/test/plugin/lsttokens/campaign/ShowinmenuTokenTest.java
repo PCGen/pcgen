@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class ShowinmenuTokenTest extends AbstractYesNoTokenTestCase<Campaign>
 {
 
-	static ShowinmenuToken token = new ShowinmenuToken();
-	static CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
+	private final ShowinmenuToken token = new ShowinmenuToken();
+	private final CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Campaign> getCDOMClass()

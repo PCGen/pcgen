@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class PccTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static PccToken token = new PccToken();
+	private final PccToken token = new PccToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

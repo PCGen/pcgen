@@ -31,8 +31,8 @@ import org.junit.jupiter.api.Test;
 class GearTokenTest extends AbstractKitTokenTestCase<KitGear>
 {
 
-	static GearToken token = new GearToken();
-	static CDOMSubLineLoader<KitGear> loader = new CDOMSubLineLoader<>(
+	private final GearToken token = new GearToken();
+	private final CDOMSubLineLoader<KitGear> loader = new CDOMSubLineLoader<>(
 			"SKILL", KitGear.class);
 
 	@Override

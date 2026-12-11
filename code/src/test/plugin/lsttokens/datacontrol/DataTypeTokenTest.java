@@ -50,7 +50,7 @@ import util.TestURI;
 class DataTypeTokenTest
 {
 
-	private static DataFormatToken token = new DataFormatToken();
+	private final DataFormatToken token = new DataFormatToken();
 	private static CampaignSourceEntry testCampaign;
 
 	private ContentDefinition cd;
@@ -82,7 +82,6 @@ class DataTypeTokenTest
 	@AfterAll
 	static void classTearDown()
 	{
-		token = null;
 		testCampaign = null;
 	}
 

@@ -29,8 +29,8 @@ import org.junit.jupiter.api.Test;
 class TemplateTokenTest extends AbstractKitTokenTestCase<KitTemplate>
 {
 
-	static TemplateToken token = new TemplateToken();
-	static CDOMSubLineLoader<KitTemplate> loader = new CDOMSubLineLoader<>(
+	private final TemplateToken token = new TemplateToken();
+	private final CDOMSubLineLoader<KitTemplate> loader = new CDOMSubLineLoader<>(
 			"PCTemplateS", KitTemplate.class);
 
 	@Override

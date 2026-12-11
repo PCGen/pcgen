@@ -28,8 +28,8 @@ public class LevelAdjustmentIntegrationTest extends
 		AbstractFormulaIntegrationTestCase<PCTemplate>
 {
 
-	private static LeveladjustmentToken token = new LeveladjustmentToken();
-	private static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final LeveladjustmentToken token = new LeveladjustmentToken();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCTemplate> getCDOMClass()

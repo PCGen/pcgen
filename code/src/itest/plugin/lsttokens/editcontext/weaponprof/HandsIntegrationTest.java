@@ -32,8 +32,8 @@ class HandsIntegrationTest extends
 		AbstractIntegerIntegrationTestCase<WeaponProf>
 {
 
-	private static HandsToken token = new HandsToken();
-	private static CDOMTokenLoader<WeaponProf> loader = new CDOMTokenLoader<>();
+	private final HandsToken token = new HandsToken();
+	private final CDOMTokenLoader<WeaponProf> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<WeaponProf> getCDOMClass()

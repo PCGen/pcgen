@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class SkillTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static SkillToken token = new SkillToken();
+	private final SkillToken token = new SkillToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

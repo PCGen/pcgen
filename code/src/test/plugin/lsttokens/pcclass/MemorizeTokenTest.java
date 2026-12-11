@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class MemorizeTokenTest extends AbstractYesNoTokenTestCase<PCClass>
 {
 
-	static MemorizeToken token = new MemorizeToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final MemorizeToken token = new MemorizeToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCClass> getCDOMClass()

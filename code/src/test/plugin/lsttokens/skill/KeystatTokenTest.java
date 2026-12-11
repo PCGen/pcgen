@@ -42,8 +42,8 @@ import org.junit.jupiter.api.Test;
 class KeystatTokenTest extends AbstractCDOMTokenTestCase<Skill>
 {
 
-	static KeystatToken token = new KeystatToken();
-	static CDOMTokenLoader<Skill> loader = new CDOMTokenLoader<>();
+	private final KeystatToken token = new KeystatToken();
+	private final CDOMTokenLoader<Skill> loader = new CDOMTokenLoader<>();
 	private PCStat ps;
 
 	@Override

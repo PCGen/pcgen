@@ -29,8 +29,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class MultTokenTest extends AbstractYesNoTokenTestCase<Ability>
 {
 
-	static MultToken token = new MultToken();
-	static CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
+	private final MultToken token = new MultToken();
+	private final CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

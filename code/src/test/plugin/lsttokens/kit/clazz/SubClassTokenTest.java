@@ -35,8 +35,8 @@ import org.junit.jupiter.api.Test;
 class SubClassTokenTest extends AbstractKitTokenTestCase<KitClass>
 {
 
-	static SubclassToken token = new SubclassToken();
-	static CDOMSubLineLoader<KitClass> loader = new CDOMSubLineLoader<>(
+	private final SubclassToken token = new SubclassToken();
+	private final CDOMSubLineLoader<KitClass> loader = new CDOMSubLineLoader<>(
 			"SKILL", KitClass.class);
 
 	@BeforeEach

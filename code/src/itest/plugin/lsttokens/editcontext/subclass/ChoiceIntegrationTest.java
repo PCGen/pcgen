@@ -37,8 +37,8 @@ class ChoiceIntegrationTest extends
 		AbstractIntegrationTestCase<SubClass>
 {
 
-	private static ChoiceToken token = new ChoiceToken();
-	private static CDOMTokenLoader<SubClass> loader = new CDOMTokenLoader<>();
+	private final ChoiceToken token = new ChoiceToken();
+	private final CDOMTokenLoader<SubClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

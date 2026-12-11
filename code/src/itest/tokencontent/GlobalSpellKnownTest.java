@@ -54,7 +54,7 @@ import util.TestURI;
 class GlobalSpellKnownTest extends AbstractContentTokenTest
 {
 
-	private static final CDOMToken<CDOMObject> token = new SpellknownLst();
+	private final CDOMToken<CDOMObject> token = new SpellknownLst();
 	private KnownSpellFacet knownSpellFacet;
 	private ClassSpellList wizardSpellList;
 	private Spell fb;

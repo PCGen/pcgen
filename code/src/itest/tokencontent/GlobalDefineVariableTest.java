@@ -34,7 +34,7 @@ import util.TestURI;
 class GlobalDefineVariableTest extends AbstractContentTokenTest
 {
 
-	private static DefineLst token = new DefineLst();
+	private final DefineLst token = new DefineLst();
 	private VariableFacet variableFacet;
 
 	@BeforeEach

@@ -42,8 +42,8 @@ class FavoredClassTokenTest
 		extends AbstractListInputTokenTestCase<PCTemplate, PCClass>
 {
 
-	static FavoredclassToken token = new FavoredclassToken();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final FavoredclassToken token = new FavoredclassToken();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCTemplate> getCDOMClass()

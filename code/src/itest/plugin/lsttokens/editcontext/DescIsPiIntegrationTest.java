@@ -33,8 +33,8 @@ class DescIsPiIntegrationTest extends
 		AbstractIntegrationTestCase<CDOMObject>
 {
 
-	private static DescispiLst token = new DescispiLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final DescispiLst token = new DescispiLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCClass> getCDOMClass()

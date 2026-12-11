@@ -31,8 +31,8 @@ import org.junit.jupiter.api.Test;
 class RaceTokenTest extends AbstractKitTokenTestCase<KitRace>
 {
 
-	static RaceToken token = new RaceToken();
-	static CDOMSubLineLoader<KitRace> loader = new CDOMSubLineLoader<>(
+	private final RaceToken token = new RaceToken();
+	private final CDOMSubLineLoader<KitRace> loader = new CDOMSubLineLoader<>(
 			"SKILL", KitRace.class);
 
 	@Override

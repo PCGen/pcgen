@@ -62,8 +62,8 @@ class TotalCostTokenTest extends AbstractFormulaTokenTestCase<Kit>
 		TokenRegistration.register(preracewriter);
 	}
 
-	static TotalCostToken token = new TotalCostToken();
-	static CDOMTokenLoader<Kit> loader = new CDOMTokenLoader<>();
+	private final TotalCostToken token = new TotalCostToken();
+	private final CDOMTokenLoader<Kit> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Kit> getCDOMClass()

@@ -29,8 +29,8 @@ import org.junit.jupiter.api.Test;
 
 class CSkillTokenTest extends AbstractListInputTokenTestCase<PCClassLevel, Skill>
 {
-	private static CDOMPrimaryToken<PCClassLevel> token = new CskillToken();
-	private static CDOMTokenLoader<PCClassLevel> loader =
+	private final CDOMPrimaryToken<PCClassLevel> token = new CskillToken();
+	private final CDOMTokenLoader<PCClassLevel> loader =
 			new CDOMTokenLoader<>();
 
 	@Override

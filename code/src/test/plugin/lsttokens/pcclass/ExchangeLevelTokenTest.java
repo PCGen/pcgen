@@ -36,8 +36,8 @@ import org.junit.jupiter.api.Test;
 class ExchangeLevelTokenTest extends AbstractCDOMTokenTestCase<PCClass>
 {
 
-	static ExchangelevelToken token = new ExchangelevelToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final ExchangelevelToken token = new ExchangelevelToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCClass> getCDOMClass()

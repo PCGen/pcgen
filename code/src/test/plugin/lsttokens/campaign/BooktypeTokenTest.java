@@ -28,8 +28,8 @@ import plugin.lsttokens.testsupport.ConsolidationRule;
 public class BooktypeTokenTest extends AbstractTypeSafeListTestCase<Campaign, String>
 {
 
-	static BooktypeToken token = new BooktypeToken();
-	static CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
+	private final BooktypeToken token = new BooktypeToken();
+	private final CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Campaign> getCDOMClass()

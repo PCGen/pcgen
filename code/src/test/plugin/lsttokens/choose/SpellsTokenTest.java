@@ -56,9 +56,9 @@ class SpellsTokenTest extends
 		AbstractChooseTokenTestCase<CDOMObject, Spell>
 {
 
-	static ChooseLst token = new ChooseLst();
+	private final ChooseLst token = new ChooseLst();
 	static SpellsToken subtoken = new SpellsToken();
-	static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@BeforeEach
 	@Override

@@ -28,8 +28,8 @@ import org.junit.jupiter.api.Test;
 class GenderTokenTest extends AbstractKitTokenTestCase<KitBio>
 {
 
-	static GenderToken token = new GenderToken();
-	static CDOMSubLineLoader<KitBio> loader = new CDOMSubLineLoader<>(
+	private final GenderToken token = new GenderToken();
+	private final CDOMSubLineLoader<KitBio> loader = new CDOMSubLineLoader<>(
 			"TABLE", KitBio.class);
 
 	@Override

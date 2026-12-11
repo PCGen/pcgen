@@ -29,8 +29,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class StackTokenTest extends AbstractYesNoTokenTestCase<Ability>
 {
 
-	static StackToken token = new StackToken();
-	static CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
+	private final StackToken token = new StackToken();
+	private final CDOMTokenLoader<Ability> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

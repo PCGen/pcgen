@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class ReachTokenTest extends AbstractIntegerTokenTestCase<Race>
 {
 
-	static ReachToken token = new ReachToken();
-	static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final ReachToken token = new ReachToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

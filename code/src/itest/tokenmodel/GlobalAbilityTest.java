@@ -38,7 +38,7 @@ import util.TestURI;
 public class GlobalAbilityTest extends AbstractGrantedListTokenTest<Ability>
 {
 
-	private static AbilityLst token = new AbilityLst();
+	private final AbilityLst token = new AbilityLst();
 
 	@Override
 	public void processToken(CDOMObject source)

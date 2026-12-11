@@ -34,7 +34,7 @@ import util.TestURI;
 class GlobalSRTest extends AbstractContentTokenTest
 {
 
-	private static SrLst token = new SrLst();
+	private final SrLst token = new SrLst();
 	private CharacterSpellResistanceFacet srFacet;
 
 	@BeforeEach

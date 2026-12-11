@@ -34,8 +34,8 @@ import org.junit.jupiter.api.Test;
 class MoveCloneIntegrationTest extends
 		AbstractIntegrationTestCase<CDOMObject>
 {
-	private static MovecloneLst token = new MovecloneLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final MovecloneLst token = new MovecloneLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

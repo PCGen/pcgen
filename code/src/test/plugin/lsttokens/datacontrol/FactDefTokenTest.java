@@ -49,7 +49,7 @@ import util.TestURI;
 class FactDefTokenTest
 {
 
-	private static FactDefToken token = new FactDefToken();
+	private final FactDefToken token = new FactDefToken();
 	private static CampaignSourceEntry testCampaign;
 
 	private LoadContext context;
@@ -81,7 +81,6 @@ class FactDefTokenTest
 	@AfterAll
 	static void classTearDown()
 	{
-		token = null;
 		testCampaign = null;
 	}
 

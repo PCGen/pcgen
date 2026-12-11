@@ -31,8 +31,8 @@ class ExclusiveIntegrationTest extends
 		AbstractIntegrationTestCase<Skill>
 {
 
-	private static ExclusiveToken token = new ExclusiveToken();
-	private static CDOMTokenLoader<Skill> loader = new CDOMTokenLoader<>();
+	private final ExclusiveToken token = new ExclusiveToken();
+	private final CDOMTokenLoader<Skill> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Skill> getCDOMClass()

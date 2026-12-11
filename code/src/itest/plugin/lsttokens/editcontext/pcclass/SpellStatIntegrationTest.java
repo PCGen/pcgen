@@ -37,8 +37,8 @@ class SpellStatIntegrationTest extends
 		AbstractIntegrationTestCase<PCClass>
 {
 
-	private static SpellstatToken token = new SpellstatToken();
-	private static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final SpellstatToken token = new SpellstatToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

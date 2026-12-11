@@ -38,8 +38,8 @@ import org.junit.jupiter.api.Test;
 class CRTokenTest extends AbstractCDOMTokenTestCase<Race>
 {
 
-	static CrToken token = new CrToken();
-	static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final CrToken token = new CrToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

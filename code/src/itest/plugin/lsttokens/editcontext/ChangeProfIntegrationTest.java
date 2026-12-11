@@ -35,8 +35,8 @@ import org.junit.jupiter.api.Test;
 class ChangeProfIntegrationTest extends
 		AbstractIntegrationTestCase<CDOMObject>
 {
-	private static ChangeprofLst token = new ChangeprofLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final ChangeprofLst token = new ChangeprofLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Ability> getCDOMClass()

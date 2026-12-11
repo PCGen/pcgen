@@ -28,8 +28,8 @@ import org.junit.jupiter.api.Test;
 class FundsTokenTest extends AbstractKitTokenTestCase<KitFunds>
 {
 
-	private static FundsToken token = new FundsToken();
-	private static CDOMSubLineLoader<KitFunds> loader = new CDOMSubLineLoader<>(
+	private final FundsToken token = new FundsToken();
+	private final CDOMSubLineLoader<KitFunds> loader = new CDOMSubLineLoader<>(
 			"TABLE", KitFunds.class);
 
 	@Override

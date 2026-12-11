@@ -30,8 +30,8 @@ import org.junit.jupiter.api.Test;
 class RankTokenTest extends AbstractKitTokenTestCase<KitSkill>
 {
 
-	static RankToken token = new RankToken();
-	static CDOMSubLineLoader<KitSkill> loader = new CDOMSubLineLoader<>(
+	private final RankToken token = new RankToken();
+	private final CDOMSubLineLoader<KitSkill> loader = new CDOMSubLineLoader<>(
 			"SPELLS", KitSkill.class);
 
 	@Override

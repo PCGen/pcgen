@@ -28,8 +28,8 @@ public class PlusTokenTest extends
 		AbstractIntegerTokenTestCase<EquipmentModifier>
 {
 
-	static PlusToken token = new PlusToken();
-	static CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
+	private final PlusToken token = new PlusToken();
+	private final CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<EquipmentModifier> getCDOMClass()

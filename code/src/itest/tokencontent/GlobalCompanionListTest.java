@@ -38,7 +38,7 @@ import util.TestURI;
 class GlobalCompanionListTest extends AbstractContentTokenTest
 {
 
-	private static CompanionListLst token = new CompanionListLst();
+	private final CompanionListLst token = new CompanionListLst();
 	private FollowerOptionFacet foFacet;
 
 	@BeforeEach

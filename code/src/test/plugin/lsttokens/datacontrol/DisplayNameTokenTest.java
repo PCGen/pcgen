@@ -48,7 +48,7 @@ import util.TestURI;
 class DisplayNameTokenTest
 {
 
-	private static DisplayNameToken token = new DisplayNameToken();
+	private final DisplayNameToken token = new DisplayNameToken();
 	private static CampaignSourceEntry testCampaign;
 
 	private ContentDefinition cd;
@@ -80,7 +80,6 @@ class DisplayNameTokenTest
 	@AfterAll
 	static void classTearDown()
 	{
-		token = null;
 		testCampaign = null;
 	}
 

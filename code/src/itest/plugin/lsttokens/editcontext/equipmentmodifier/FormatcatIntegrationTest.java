@@ -32,8 +32,8 @@ class FormatcatIntegrationTest extends
 		AbstractIntegrationTestCase<EquipmentModifier>
 {
 
-	private static FormatcatToken token = new FormatcatToken();
-	private static CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
+	private final FormatcatToken token = new FormatcatToken();
+	private final CDOMTokenLoader<EquipmentModifier> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<EquipmentModifier> getCDOMClass()

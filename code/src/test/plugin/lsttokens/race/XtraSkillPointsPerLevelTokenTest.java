@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class XtraSkillPointsPerLevelTokenTest extends AbstractFormulaTokenTestCase<Race>
 {
 
-	static XtraskillptsperlvlToken token = new XtraskillptsperlvlToken();
-	static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final XtraskillptsperlvlToken token = new XtraskillptsperlvlToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

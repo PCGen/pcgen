@@ -35,8 +35,8 @@ import org.junit.jupiter.api.Test;
 class ClassesIntegrationTest extends AbstractIntegrationTestCase<Skill>
 {
 
-	private static ClassesToken token = new ClassesToken();
-	private static CDOMTokenLoader<Skill> loader = new CDOMTokenLoader<>();
+	private final ClassesToken token = new ClassesToken();
+	private final CDOMTokenLoader<Skill> loader = new CDOMTokenLoader<>();
 
 	@BeforeAll
 	static void ltClassSetUp() throws PersistenceLayerException

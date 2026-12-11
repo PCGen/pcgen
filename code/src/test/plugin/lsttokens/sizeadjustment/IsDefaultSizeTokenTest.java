@@ -28,8 +28,8 @@ public class IsDefaultSizeTokenTest extends
 		AbstractYesNoTokenTestCase<SizeAdjustment>
 {
 
-	private static IsdefaultsizeToken token = new IsdefaultsizeToken();
-	private static CDOMTokenLoader<SizeAdjustment> loader = new CDOMTokenLoader<>();
+	private final IsdefaultsizeToken token = new IsdefaultsizeToken();
+	private final CDOMTokenLoader<SizeAdjustment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<SizeAdjustment> getCDOMClass()

@@ -39,8 +39,8 @@ import org.junit.jupiter.api.Test;
 class ItemTokenTest extends AbstractTypeSafeListTestCase<Spell, Type>
 {
 
-	static ItemToken token = new ItemToken();
-	static CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
+	private final ItemToken token = new ItemToken();
+	private final CDOMTokenLoader<Spell> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Spell> getCDOMClass()

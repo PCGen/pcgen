@@ -31,8 +31,8 @@ import org.junit.jupiter.api.Test;
 class QualityIntegrationTest extends
 		AbstractIntegrationTestCase<Equipment>
 {
-	private static QualityToken token = new QualityToken();
-	private static CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
+	private final QualityToken token = new QualityToken();
+	private final CDOMTokenLoader<Equipment> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Equipment> getCDOMClass()

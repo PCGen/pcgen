@@ -25,7 +25,7 @@ import plugin.lsttokens.testsupport.AbstractCampaignTokenTestCase;
 public class RaceTokenTest extends AbstractCampaignTokenTestCase
 {
 
-	static RaceToken token = new RaceToken();
+	private final RaceToken token = new RaceToken();
 
 	@Override
 	public CDOMPrimaryToken<Campaign> getToken()

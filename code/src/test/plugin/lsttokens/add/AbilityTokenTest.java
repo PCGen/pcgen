@@ -60,9 +60,9 @@ import org.junit.jupiter.api.Test;
 class AbilityTokenTest extends AbstractCDOMTokenTestCase<CDOMObject>
 {
 
-	static AddLst token = new AddLst();
+	private final AddLst token = new AddLst();
 	static AbilityToken subtoken = new AbilityToken();
-	static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@BeforeEach
 	@Override

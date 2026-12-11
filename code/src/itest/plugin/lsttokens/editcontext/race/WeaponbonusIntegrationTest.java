@@ -29,8 +29,8 @@ class WeaponbonusIntegrationTest extends
 		AbstractListIntegrationTestCase<Race, WeaponProf>
 {
 
-	private static WeaponbonusToken token = new WeaponbonusToken();
-	private static CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
+	private final WeaponbonusToken token = new WeaponbonusToken();
+	private final CDOMTokenLoader<Race> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Race> getCDOMClass()

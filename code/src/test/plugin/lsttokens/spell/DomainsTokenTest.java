@@ -45,8 +45,8 @@ import org.junit.jupiter.api.Test;
 class DomainsTokenTest extends AbstractCDOMTokenTestCase<Spell>
 {
 
-	static DomainsToken token = new DomainsToken();
-	static CDOMTokenLoader<Spell> loader =
+	private final DomainsToken token = new DomainsToken();
+	private final CDOMTokenLoader<Spell> loader =
 			new CDOMTokenLoader<>();
 
 	PreRaceParser prerace = new PreRaceParser();

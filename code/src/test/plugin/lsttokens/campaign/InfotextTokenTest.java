@@ -38,8 +38,8 @@ import org.junit.jupiter.api.Test;
 class InfotextTokenTest extends AbstractCDOMTokenTestCase<Campaign>
 {
 
-	static InfotextToken token = new InfotextToken();
-	static CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
+	private final InfotextToken token = new InfotextToken();
+	private final CDOMTokenLoader<Campaign> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<Campaign> getCDOMClass()

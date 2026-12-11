@@ -43,7 +43,7 @@ import util.TestURI;
 class GlobalQualifyTest extends AbstractContentTokenTest
 {
 
-	private static QualifyToken token = new QualifyToken();
+	private final QualifyToken token = new QualifyToken();
 	private QualifyFacet qualifyFacet;
 
 	@BeforeEach

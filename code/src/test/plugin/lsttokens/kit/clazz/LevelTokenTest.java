@@ -28,8 +28,8 @@ import org.junit.jupiter.api.Test;
 class LevelTokenTest extends AbstractKitTokenTestCase<KitClass>
 {
 
-	static LevelToken token = new LevelToken();
-	static CDOMSubLineLoader<KitClass> loader = new CDOMSubLineLoader<>(
+	private final LevelToken token = new LevelToken();
+	private final CDOMSubLineLoader<KitClass> loader = new CDOMSubLineLoader<>(
 			"SPELLS", KitClass.class);
 
 	@Override

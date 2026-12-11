@@ -27,8 +27,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class CRFormulaTokenTest extends AbstractFormulaTokenTestCase<PCClass>
 {
 
-	static CrformulaToken token = new CrformulaToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final CrformulaToken token = new CrformulaToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCClass> getCDOMClass()

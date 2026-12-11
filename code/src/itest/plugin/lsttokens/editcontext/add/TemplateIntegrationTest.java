@@ -37,8 +37,8 @@ class TemplateIntegrationTest extends
 {
 
 	private static TemplateToken ft = new TemplateToken();
-	private static AddLst token = new AddLst();
-	private static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final AddLst token = new AddLst();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	@BeforeEach

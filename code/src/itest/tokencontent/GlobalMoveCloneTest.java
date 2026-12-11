@@ -35,7 +35,7 @@ import util.TestURI;
 class GlobalMoveCloneTest extends AbstractContentTokenTest
 {
 
-	private static MovecloneLst token = new MovecloneLst();
+	private final MovecloneLst token = new MovecloneLst();
 	private MoveCloneFacet moveCloneFacet;
 
 	@BeforeEach

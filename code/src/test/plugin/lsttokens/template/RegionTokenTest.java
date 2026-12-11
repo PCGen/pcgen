@@ -29,8 +29,8 @@ public class RegionTokenTest extends
 		AbstractTypeSafeTokenTestCase<PCTemplate, Region>
 {
 
-	static RegionToken token = new RegionToken();
-	static CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
+	private final RegionToken token = new RegionToken();
+	private final CDOMTokenLoader<PCTemplate> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCTemplate> getCDOMClass()

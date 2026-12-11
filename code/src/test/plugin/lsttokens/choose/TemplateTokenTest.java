@@ -32,9 +32,9 @@ public class TemplateTokenTest extends
 		AbstractChooseTokenTestCase<CDOMObject, PCTemplate>
 {
 
-	static ChooseLst token = new ChooseLst();
+	private final ChooseLst token = new ChooseLst();
 	static TemplateToken subtoken = new TemplateToken();
-	static CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
+	private final CDOMTokenLoader<CDOMObject> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<PCTemplate> getCDOMClass()

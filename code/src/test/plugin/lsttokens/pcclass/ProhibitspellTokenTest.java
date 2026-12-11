@@ -45,8 +45,8 @@ import org.junit.jupiter.api.Test;
 class ProhibitspellTokenTest extends AbstractCDOMTokenTestCase<PCClass>
 {
 
-	static ProhibitspellToken token = new ProhibitspellToken();
-	static CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
+	private final ProhibitspellToken token = new ProhibitspellToken();
+	private final CDOMTokenLoader<PCClass> loader = new CDOMTokenLoader<>();
 
 	PreClassParser preclass = new PreClassParser();
 	PreClassWriter preclasswriter = new PreClassWriter();

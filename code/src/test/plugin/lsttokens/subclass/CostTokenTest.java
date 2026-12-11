@@ -29,8 +29,8 @@ import plugin.lsttokens.testsupport.CDOMTokenLoader;
 public class CostTokenTest extends AbstractIntegerTokenTestCase<SubClass>
 {
 
-	static CostToken token = new CostToken();
-	static CDOMTokenLoader<SubClass> loader = new CDOMTokenLoader<>();
+	private final CostToken token = new CostToken();
+	private final CDOMTokenLoader<SubClass> loader = new CDOMTokenLoader<>();
 
 	@Override
 	public Class<SubClass> getCDOMClass()
