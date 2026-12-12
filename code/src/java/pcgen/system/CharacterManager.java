@@ -18,6 +18,7 @@
 package pcgen.system;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -413,6 +414,13 @@ public final class CharacterManager
 			try
 			{
 				characterFacade.save();
+			}
+			catch (final IOException e)
+			{
+				Logging.errorPrint("Could not save " + character.getNameRef().get(), e); //$NON-NLS-1$
+				delegate.showErrorMessage(Constants.APPLICATION_NAME,
+					LanguageBundle.getFormattedString("in_saveFailMsg", file.getName())); //$NON-NLS-1$
+				return false;
 			}
 			catch (final NullPointerException e)
 			{

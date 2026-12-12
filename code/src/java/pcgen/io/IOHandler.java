@@ -25,6 +25,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.Path;
 import java.util.List;
 
 import pcgen.core.Campaign;
@@ -122,8 +123,8 @@ public abstract class IOHandler
 	}
 
 	/**
-	 * Create a backup of the specified file, but only if backups are enabled, 
-	 * the file exists and the file is not empty.
+	 * Copy the specified file to the backup folder, but only if backups are enabled,
+	 * the file exists and the file is not empty. The file itself stays in place.
 	 *  
 	 * @param outFile The file to be backed up.
 	 */
@@ -132,20 +133,20 @@ public abstract class IOHandler
 		// Make a backup of the old file, if it exists and isn't empty
 		if (PCGenSettings.getCreatePcgBackup() && outFile.exists() && outFile.length() > 0)
 		{
-			String file = outFile.getName();
 			String backupPcgPath = PCGenSettings.getBackupPcgDir();
 			if (backupPcgPath == null || backupPcgPath.isEmpty())
 			{
 				backupPcgPath = outFile.getParent();
 			}
-			final String BAK_PREFIX = ".bak"; //$NON-NLS-1$
-			File bakFile = new File(backupPcgPath, file + BAK_PREFIX);
-
-			if (bakFile.exists() && outFile.exists() && outFile.length() > 0)
+			try
 			{
-				bakFile.delete();
+				SafeFileWriter.backup(outFile.toPath(), Path.of(backupPcgPath));
 			}
-			outFile.renameTo(bakFile);
+			catch (IOException e)
+			{
+				// The original stays in place, so the save can still go ahead safely.
+				Logging.errorPrint("Could not back up " + outFile + " before saving it", e); //$NON-NLS-1$ //$NON-NLS-2$
+			}
 		}
 	}
 
