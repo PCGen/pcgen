@@ -571,6 +571,8 @@ tasks.register("smokeTestLauncher", LauncherSmokeTest) {
     group = 'verification'
     description = "Runs the jpackage launcher with --version to check that the packaged app starts"
     dependsOn tasks.named("jpackageImage")
+    // jpackage writes installers into the same build/jpackage dir; release builds run both.
+    mustRunAfter tasks.named("jpackage")
     launcher = layout.buildDirectory.file("jpackage/${launcherPathInImage}")
     expectedVersion = version.toString()
     checkOutput = hostOs != "windows"
