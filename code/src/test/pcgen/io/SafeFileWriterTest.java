@@ -474,6 +474,29 @@ class SafeFileWriterTest
 	}
 
 	@Test
+	void backup_should_preserveCreationAndModificationTimesWhereSupported() throws IOException
+	{
+		Path target = Files.writeString(dir.resolve("hero.pcg"), "current");
+		Files.writeString(dir.resolve("hero.pcg.bak"), "previous backup");
+		FileTime creation = FileTime.fromMillis(946684800000L);
+		FileTime modified = FileTime.fromMillis(1262304000000L);
+		Files.getFileAttributeView(target, BasicFileAttributeView.class).setTimes(modified, null, creation);
+		assumeTrue(creation.equals(Files.readAttributes(target, BasicFileAttributes.class).creationTime()),
+			"Requires a filesystem that supports setting creation time");
+
+		Path backup = SafeFileWriter.backup(target, dir);
+
+		BasicFileAttributes attributes = Files.readAttributes(backup, BasicFileAttributes.class);
+		assertEquals(creation, attributes.creationTime());
+		assertEquals(modified, attributes.lastModifiedTime());
+		assertEquals(creation, Files.readAttributes(target, BasicFileAttributes.class).creationTime());
+		assertEquals(modified, Files.getLastModifiedTime(target));
+		assertEquals("current", Files.readString(backup));
+		assertEquals("current", Files.readString(target));
+		assertEquals(2, listDir().size(), "No staging directory remains");
+	}
+
+	@Test
 	void backup_should_keepTheOlderBackupWhenReadingFails() throws IOException
 	{
 		assumeTrue(Files.getFileStore(dir).supportsFileAttributeView("posix"));

@@ -26,39 +26,32 @@ import java.nio.file.attribute.AclEntryFlag;
 import java.nio.file.attribute.AclEntryPermission;
 import java.nio.file.attribute.AclEntryType;
 import java.nio.file.attribute.AclFileAttributeView;
-import java.nio.file.attribute.BasicFileAttributeView;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.FileTime;
 import java.nio.file.attribute.PosixFileAttributes;
 import java.util.EnumSet;
 import java.util.List;
 
-import org.apache.commons.lang3.SystemUtils;
-
-/** Copies save content with the file metadata supported by the host platform. */
+/** Copies save content and checks file attributes exposed by the Java NIO provider. */
 final class FileMetadata
 {
 	private FileMetadata()
 	{
 	}
 
-	/**
-	 * Copies to an unused staging path. macOS needs its system copy utility because the
-	 * JDK's copy provider omits ACLs and exposes no ACL attribute view there.
-	 */
+	/** Copies to an unused staging path with the metadata supported by the Java NIO provider. */
 	static void copy(Path source, Path destination) throws IOException
 	{
-		if (!SystemUtils.IS_OS_MAC)
-		{
-			Files.copy(source, destination, StandardCopyOption.COPY_ATTRIBUTES);
-			verifyAccess(source, destination);
-			return;
-		}
-		// Absolute arguments and no shell prevent filenames from becoming options or commands.
-		runMacTool("/bin/cp", "-p", source.toAbsolutePath().toString(), destination.toAbsolutePath().toString());
-		// cp -p preserves ACLs but does not retain the original birth time.
-		Files.getFileAttributeView(destination, BasicFileAttributeView.class).setTimes(null, null,
-			Files.readAttributes(source, BasicFileAttributes.class).creationTime());
+		Files.copy(source, destination, StandardCopyOption.COPY_ATTRIBUTES);
+		copyCreationTime(source, destination);
 		verifyAccess(source, destination);
+	}
+
+	/** Preserves creation time explicitly because the platform's copy operation may omit it. */
+	private static void copyCreationTime(Path source, Path destination) throws IOException
+	{
+		FileTime creationTime = Files.readAttributes(source, BasicFileAttributes.class).creationTime();
+		Files.setAttribute(destination, "basic:creationTime", creationTime);
 	}
 
 	/** Removes inherited access grants before staged content is written. */
