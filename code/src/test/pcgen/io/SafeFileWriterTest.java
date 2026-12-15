@@ -30,6 +30,8 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.AclEntry;
+import java.nio.file.attribute.AclEntryPermission;
 import java.nio.file.attribute.AclEntryType;
 import java.nio.file.attribute.AclFileAttributeView;
 import java.nio.file.attribute.BasicFileAttributeView;
@@ -38,6 +40,7 @@ import java.nio.file.attribute.FileTime;
 import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.nio.file.attribute.UserDefinedFileAttributeView;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
@@ -46,7 +49,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.stream.Stream;
 
-import org.apache.commons.lang3.SystemUtils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -292,53 +294,19 @@ class SafeFileWriterTest
 	}
 
 	@Test
-	void write_should_removeInheritedMacAclsFromStagingDirectories() throws Exception
+	void write_should_preserveAccessControlListsWhereSupported() throws IOException
 	{
-		assumeTrue(SystemUtils.IS_OS_MAC);
 		Path target = Files.writeString(dir.resolve("hero.pcg"), "old");
-		assertEquals(0, new ProcessBuilder("/bin/chmod", "+a",
-			"everyone allow read,execute,file_inherit,directory_inherit", dir.toString())
-			.inheritIO().start().waitFor());
-
-		SafeFileWriter.write(target, writer -> {
-			Path stage = listDir().stream().filter(Files::isDirectory).findFirst().orElseThrow();
-			assertEquals(List.of(), readMacAcl(stage));
-			writer.write("new");
-		});
-
-		assertEquals("new", Files.readString(target));
-	}
-
-	@Test
-	void write_should_preserveMacAccessControlLists() throws Exception
-	{
-		assumeTrue(SystemUtils.IS_OS_MAC);
-		Path target = Files.writeString(dir.resolve("hero.pcg"), "old");
-		assertEquals(0, new ProcessBuilder("/bin/chmod", "+a", "everyone allow read", target.toString())
-			.inheritIO().start().waitFor());
-		List<String> originalAcl = readMacAcl(target);
-		assertEquals(1, originalAcl.size());
+		AclFileAttributeView view = Files.getFileAttributeView(target, AclFileAttributeView.class);
+		assumeTrue(view != null, "Requires a provider that exposes ACLs through Java NIO");
+		List<AclEntry> originalAcl = List.of(AclEntry.newBuilder().setType(AclEntryType.ALLOW)
+			.setPrincipal(view.getOwner()).setPermissions(EnumSet.allOf(AclEntryPermission.class)).build());
+		view.setAcl(originalAcl);
 
 		SafeFileWriter.write(target, writer -> writer.write("new"));
 
-		assertEquals(originalAcl, readMacAcl(target));
-	}
-
-	/** Reads only ACL entries, excluding the listing's filename, owner, and timestamps. */
-	private List<String> readMacAcl(Path file) throws IOException
-	{
-		Process process = new ProcessBuilder("/bin/ls", "-led", file.toString()).start();
-		String listing = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-		try
-		{
-			assertEquals(0, process.waitFor());
-		}
-		catch (InterruptedException e)
-		{
-			Thread.currentThread().interrupt();
-			throw new IOException("Interrupted while reading test ACLs", e);
-		}
-		return listing.lines().skip(1).toList();
+		assertEquals(originalAcl, Files.getFileAttributeView(target, AclFileAttributeView.class).getAcl());
+		assertEquals("new", Files.readString(target));
 	}
 
 	@Test

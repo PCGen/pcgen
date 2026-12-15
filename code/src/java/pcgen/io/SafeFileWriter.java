@@ -36,13 +36,18 @@ import pcgen.util.Logging;
 
 /**
  * Replaces complete files atomically on filesystems supporting atomic moves. Content is staged
- * privately on the destination filesystem, with the original retained until replacement succeeds.
+ * on the destination filesystem, with the original retained until replacement succeeds.
  * File content and metadata are forced before replacement; directory synchronization is attempted
  * on POSIX filesystems afterward. Java does not provide portable directory synchronization on
  * Windows, or guarantees for network storage and cloud synchronization.
  *
+ * <p>Metadata preservation and staging-directory access restrictions use only Java NIO attribute
+ * views. The macOS provider does not expose ACLs: original file ACLs may be lost on replacement,
+ * and inherited directory ACLs cannot be inspected or removed. Owner-only directory permissions
+ * therefore do not guarantee private staging on every platform.
+ *
  * <p>Cleanup failures are suppressed onto the save exception, or logged if replacement already
- * succeeded. Process termination can leave a private staging directory. Independent processes
+ * succeeded. Process termination can leave a staging directory. Independent processes
  * must coordinate their saves separately; this class serializes saves only within this JVM.
  */
 public final class SafeFileWriter
@@ -83,7 +88,7 @@ public final class SafeFileWriter
 	 * staged content. Existing metadata is copied where supported by the host provider, with access
 	 * rules verified where Java exposes them. Existing symlinks are followed; dangling symlinks and
 	 * Unix hard-linked targets are rejected. New POSIX files use default creation permissions;
-	 * new files on ACL-only filesystems inherit the private staging directory's owner-only ACL.
+	 * new files on ACL-only filesystems inherit the staging directory's owner-only ACL.
 	 *
 	 * @param target  the file to create or replace
 	 * @param content writes the new content

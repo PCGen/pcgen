@@ -54,58 +54,28 @@ final class FileMetadata
 		Files.setAttribute(destination, "basic:creationTime", creationTime);
 	}
 
-	/** Removes inherited access grants before staged content is written. */
+	/** Restricts directory ACLs where Java NIO exposes them. */
 	static void restrictDirectory(Path directory) throws IOException
 	{
-		if (SystemUtils.IS_OS_MAC)
+		AclFileAttributeView view = Files.getFileAttributeView(directory, AclFileAttributeView.class);
+		if (view != null)
 		{
-			runMacTool("/bin/chmod", "-N", directory.toAbsolutePath().toString());
-		}
-		else
-		{
-			AclFileAttributeView view = Files.getFileAttributeView(directory, AclFileAttributeView.class);
-			if (view != null)
+			List<AclEntry> acl = List.of(AclEntry.newBuilder().setType(AclEntryType.ALLOW)
+				.setPrincipal(view.getOwner()).setPermissions(EnumSet.allOf(AclEntryPermission.class))
+				.setFlags(AclEntryFlag.DIRECTORY_INHERIT, AclEntryFlag.FILE_INHERIT).build());
+			view.setAcl(acl);
+			if (!view.getAcl().equals(acl))
 			{
-				List<AclEntry> acl = List.of(AclEntry.newBuilder().setType(AclEntryType.ALLOW)
-					.setPrincipal(view.getOwner()).setPermissions(EnumSet.allOf(AclEntryPermission.class))
-					.setFlags(AclEntryFlag.DIRECTORY_INHERIT, AclEntryFlag.FILE_INHERIT).build());
-				view.setAcl(acl);
-				if (!view.getAcl().equals(acl))
-				{
-					throw new IOException("Could not restrict access to the temporary save directory");
-				}
+				throw new IOException("Could not restrict access to the temporary save directory");
 			}
 		}
 	}
 
-	/** Runs a fixed system utility and waits for its writer to stop before allowing cleanup. */
-	private static void runMacTool(String... command) throws IOException
-	{
-		Process process = new ProcessBuilder(command).redirectErrorStream(true)
-			.redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
-		try
-		{
-			int result = process.waitFor();
-			if (result != 0)
-			{
-				throw new IOException("Could not preserve macOS file access rules (exit code " + result + ")");
-			}
-		}
-		catch (InterruptedException e)
-		{
-			process.destroyForcibly();
-			process.onExit().join();
-			Thread.currentThread().interrupt();
-			throw new IOException("Interrupted while preserving file metadata", e);
-		}
-	}
-
-
-	/** Rejects copies whose provider silently omitted ownership or access rules. */
+	/** Rejects copies whose provider silently omitted ownership or access rules exposed by Java NIO. */
 	private static void verifyAccess(Path from, Path to) throws IOException
 	{
 		// Matching permission bits alone is insufficient: a new owner or group can grant access to different people.
-		// COPY_ATTRIBUTES may silently omit ownership or security attributes. Do not publish a weaker replacement.
+		// COPY_ATTRIBUTES may silently omit attributes, so check the access rules exposed by Java NIO.
 		if (Files.getFileStore(from).supportsFileAttributeView("owner") && !Files.getOwner(from).equals(Files.getOwner(to)))
 		{
 			throw new IOException("Could not preserve the save target's owner. Use Save As to create a new file.");

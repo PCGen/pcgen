@@ -31,7 +31,7 @@ import java.util.List;
 
 import pcgen.util.Logging;
 
-/** Owns staged save content in a private directory on the destination filesystem. */
+/** Owns staged save content in a directory with Java NIO access restrictions on the destination filesystem. */
 final class TemporarySaveFile implements AutoCloseable
 {
 	private final Path directory;
@@ -44,7 +44,7 @@ final class TemporarySaveFile implements AutoCloseable
 		file = directory.resolve("content.tmp");
 	}
 
-	/** Creates the directory with restricted access before any content is written. */
+	/** Requests owner-only directory access through the attribute views supported by Java NIO. */
 	static TemporarySaveFile create(Path parent) throws IOException
 	{
 		FileAttribute<?> access;
