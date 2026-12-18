@@ -56,12 +56,15 @@ class SafeFileWriterTest
 	@TempDir
 	private Path dir;
 
+	@TempDir
+	private Path backupDir;
+
 	@Test
 	void write_should_createTheFile() throws IOException
 	{
 		Path target = dir.resolve("new.pcg");
 
-		SafeFileWriter.write(target, writer -> writer.write("content"));
+		writeWithBackup(target, writer -> writer.write("content"));
 
 		assertEquals("content", Files.readString(target));
 		assertEquals(List.of(target), listDir(), "No temporary file is left behind");
@@ -73,9 +76,10 @@ class SafeFileWriterTest
 		Path target = dir.resolve("a".repeat(216) + ".pcg");
 		Files.writeString(target, "old");
 
-		SafeFileWriter.write(target, writer -> writer.write("new"));
+		writeWithBackup(target, writer -> writer.write("new"));
 
 		assertEquals("new", Files.readString(target));
+		assertEquals("old", Files.readString(backupDir.resolve(target.getFileName() + ".bak")));
 		assertEquals(List.of(target), listDir());
 	}
 
@@ -85,9 +89,10 @@ class SafeFileWriterTest
 		Path target = dir.resolve("hero.pcg");
 		Files.writeString(target, "old content that is longer than the new one");
 
-		SafeFileWriter.write(target, writer -> writer.write("new"));
+		writeWithBackup(target, writer -> writer.write("new"));
 
 		assertEquals("new", Files.readString(target));
+		assertEquals("old content that is longer than the new one", Files.readString(backupDir.resolve("hero.pcg.bak")));
 		assertEquals(List.of(target), listDir(), "No temporary file is left behind");
 	}
 
@@ -97,7 +102,7 @@ class SafeFileWriterTest
 		Path target = dir.resolve("hero.pcg");
 		Files.writeString(target, "old");
 
-		IOException failure = assertThrows(IOException.class, () -> SafeFileWriter.write(target, writer -> {
+		IOException failure = assertThrows(IOException.class, () -> writeWithBackup(target, writer -> {
 			writer.write("half of the new con");
 			throw new IOException("disk full");
 		}));
@@ -117,7 +122,7 @@ class SafeFileWriterTest
 		{
 			Files.setPosixFilePermissions(dir, PosixFilePermissions.fromString("-wx------"));
 			assumeTrue(!Files.isReadable(dir), "Requires a user subject to directory permissions");
-			assertDoesNotThrow(() -> SafeFileWriter.write(target, writer -> writer.write("new")));
+			assertDoesNotThrow(() -> writeWithBackup(target, writer -> writer.write("new")));
 			assertEquals("new", Files.readString(target));
 		}
 		finally
@@ -133,7 +138,7 @@ class SafeFileWriterTest
 		Path target = Files.writeString(dir.resolve("hero.pcg"), "old");
 		AssertionError failure = new AssertionError("content failed");
 
-		assertSame(failure, assertThrows(AssertionError.class, () -> SafeFileWriter.write(target, writer -> {
+		assertSame(failure, assertThrows(AssertionError.class, () -> writeWithBackup(target, writer -> {
 			writer.write("partial");
 			throw failure;
 		})));
@@ -153,7 +158,7 @@ class SafeFileWriterTest
 			Files.setPosixFilePermissions(dir, PosixFilePermissions.fromString("r-x------"));
 			assumeTrue(!Files.isWritable(dir), "Requires a user subject to directory permissions");
 			Files.setPosixFilePermissions(dir, originalPermissions);
-			assertSame(failure, assertThrows(IOException.class, () -> SafeFileWriter.write(target, writer -> {
+			assertSame(failure, assertThrows(IOException.class, () -> writeWithBackup(target, writer -> {
 				writer.write("partial");
 				Files.setPosixFilePermissions(dir, PosixFilePermissions.fromString("r-x------"));
 				throw failure;
@@ -172,7 +177,7 @@ class SafeFileWriterTest
 	{
 		Path target = dir.resolve("new.pcg");
 
-		assertThrows(IllegalStateException.class, () -> SafeFileWriter.write(target, _ -> {
+		assertThrows(IllegalStateException.class, () -> writeWithBackup(target, _ -> {
 			throw new IllegalStateException("cannot build the content");
 		}));
 
@@ -184,7 +189,7 @@ class SafeFileWriterTest
 	{
 		Path target = dir.resolve("Внаэсса.pcg");
 
-		SafeFileWriter.write(target, writer -> writer.write("Внаэсса é"));
+		writeWithBackup(target, writer -> writer.write("Внаэсса é"));
 
 		assertEquals("Внаэсса é", Files.readString(target, StandardCharsets.UTF_8));
 	}
@@ -195,7 +200,7 @@ class SafeFileWriterTest
 		assumeTrue(Files.getFileStore(dir).supportsFileAttributeView("acl"));
 		Path target = dir.resolve("hero.pcg");
 
-		SafeFileWriter.write(target, writer -> {
+		writeWithBackup(target, writer -> {
 			Path stage = listDir().stream().filter(Files::isDirectory).findFirst().orElseThrow();
 			AclFileAttributeView view = Files.getFileAttributeView(stage, AclFileAttributeView.class);
 			var owner = view.getOwner();
@@ -215,7 +220,7 @@ class SafeFileWriterTest
 		Path target = Files.writeString(dir.resolve("hero.pcg"), "old");
 		Files.setPosixFilePermissions(target, PosixFilePermissions.fromString("rw-------"));
 
-		SafeFileWriter.write(target, writer -> {
+		writeWithBackup(target, writer -> {
 			writer.write("private content");
 			writer.flush();
 			Path stage = listDir().stream().filter(Files::isDirectory).findFirst().orElseThrow();
@@ -235,7 +240,7 @@ class SafeFileWriterTest
 		Path direct = Files.writeString(dir.resolve("direct.pcg"), "direct");
 		Path target = dir.resolve("new.pcg");
 
-		SafeFileWriter.write(target, writer -> writer.write("new"));
+		writeWithBackup(target, writer -> writer.write("new"));
 
 		assertEquals(Files.getPosixFilePermissions(direct), Files.getPosixFilePermissions(target));
 	}
@@ -249,7 +254,7 @@ class SafeFileWriterTest
 		Set<PosixFilePermission> permissions = PosixFilePermissions.fromString("rwx------");
 		Files.setPosixFilePermissions(target, permissions);
 
-		SafeFileWriter.write(target, writer -> writer.write("new"));
+		writeWithBackup(target, writer -> writer.write("new"));
 
 		assertEquals(permissions, Files.getPosixFilePermissions(target));
 	}
@@ -261,7 +266,7 @@ class SafeFileWriterTest
 		Path target = Files.writeString(dir.resolve("hero.pcg"), "old");
 		Path link = Files.createSymbolicLink(dir.resolve("link.pcg"), target.getFileName());
 
-		SafeFileWriter.write(link, writer -> writer.write("new"));
+		writeWithBackup(link, writer -> writer.write("new"));
 
 		assertTrue(Files.isSymbolicLink(link));
 		assertEquals("new", Files.readString(target));
@@ -274,7 +279,7 @@ class SafeFileWriterTest
 		assumeTrue(Files.getFileStore(dir).supportsFileAttributeView("posix"));
 		Path link = Files.createSymbolicLink(dir.resolve("link.pcg"), Path.of("missing.pcg"));
 
-		assertThrows(IOException.class, () -> SafeFileWriter.write(link, writer -> writer.write("new")));
+		assertThrows(IOException.class, () -> writeWithBackup(link, writer -> writer.write("new")));
 		assertTrue(Files.isSymbolicLink(link));
 		assertEquals(List.of(link), listDir());
 	}
@@ -286,7 +291,7 @@ class SafeFileWriterTest
 		Path target = Files.writeString(dir.resolve("hero.pcg"), "old");
 		Path link = Files.createLink(dir.resolve("linked.pcg"), target);
 
-		assertThrows(IOException.class, () -> SafeFileWriter.write(target, writer -> writer.write("new")));
+		assertThrows(IOException.class, () -> writeWithBackup(target, writer -> writer.write("new")));
 		assertTrue(Files.isSameFile(target, link));
 		assertEquals("old", Files.readString(link));
 	}
@@ -301,7 +306,7 @@ class SafeFileWriterTest
 			.setPrincipal(view.getOwner()).setPermissions(EnumSet.allOf(AclEntryPermission.class)).build());
 		view.setAcl(originalAcl);
 
-		SafeFileWriter.write(target, writer -> writer.write("new"));
+		writeWithBackup(target, writer -> writer.write("new"));
 
 		assertEquals(originalAcl, Files.getFileAttributeView(target, AclFileAttributeView.class).getAcl());
 		assertEquals("new", Files.readString(target));
@@ -334,7 +339,7 @@ class SafeFileWriterTest
 		FileTime previousSave = FileTime.fromMillis(946684800000L);
 		Files.setLastModifiedTime(target, previousSave);
 
-		SafeFileWriter.write(target, writer -> writer.write("new"));
+		writeWithBackup(target, writer -> writer.write("new"));
 
 		assertTrue(Files.getLastModifiedTime(target).compareTo(previousSave) > 0);
 		assertEquals("new", Files.readString(target));
@@ -348,7 +353,7 @@ class SafeFileWriterTest
 		Files.setPosixFilePermissions(target, PosixFilePermissions.fromString("r--------"));
 		assumeTrue(!Files.isWritable(target), "Requires a user subject to file permissions");
 
-		assertThrows(IOException.class, () -> SafeFileWriter.write(target, writer -> writer.write("new")));
+		assertThrows(IOException.class, () -> writeWithBackup(target, writer -> writer.write("new")));
 		assertEquals("old", Files.readString(target));
 		assertEquals(List.of(target), listDir());
 	}
@@ -489,6 +494,17 @@ class SafeFileWriterTest
 		Path backup = SafeFileWriter.backup(target, dir);
 
 		assertEquals("second", Files.readString(backup));
+	}
+
+	/** Saves with real backups outside the target directory so staging cleanup remains independently observable. */
+	private void writeWithBackup(Path target, SafeFileWriter.Content content) throws IOException
+	{
+		SafeFileWriter.write(target, content, () -> {
+			if (Files.exists(target))
+			{
+				SafeFileWriter.backup(target, backupDir);
+			}
+		});
 	}
 
 	private List<Path> listDir()

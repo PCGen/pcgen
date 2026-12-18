@@ -70,6 +70,19 @@ class IOHandlerBackupTest
 	}
 
 	@Test
+	void partyWrite_should_honorDisabledBackups() throws IOException
+	{
+		Path target = Files.writeString(dir.resolve("party.pcp"), "previous party");
+		Path backup = Files.writeString(dir.resolve("party.pcp.bak"), "older backup");
+		PCGenSettings.OPTIONS_CONTEXT.setBoolean(PCGenSettings.OPTION_CREATE_PCG_BACKUP, false);
+
+		PCGIOHandler.write(target.toFile(), List.of());
+
+		assertEquals("older backup", Files.readString(backup));
+		assertEquals("VERSION:" + PCGenPropBundle.getVersionNumber() + "\n\n", Files.readString(target));
+	}
+
+	@Test
 	void partyWrite_should_keepTheOriginalWhenBackupFails() throws IOException
 	{
 		Path target = Files.writeString(dir.resolve("party.pcp"), "previous party");

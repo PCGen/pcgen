@@ -128,7 +128,7 @@ public abstract class IOHandler
 	public static void createBackupForFile(File outFile) throws IOException
 	{
 		// Make a backup of the old file, if it exists and isn't empty
-		if (PCGenSettings.getCreatePcgBackup() && outFile.exists() && outFile.length() > 0)
+		if (PCGenSettings.getCreatePcgBackup() && outFile.length() > 0)
 		{
 			String backupPcgPath = PCGenSettings.getBackupPcgDir();
 			if (backupPcgPath == null || backupPcgPath.isEmpty())

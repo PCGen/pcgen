@@ -73,12 +73,12 @@ public final class SafeFileWriter
 	{
 	}
 
-	/** Creates a required backup immediately before the saved file is replaced. */
+	/** Applies the backup policy immediately before the saved file is replaced. */
 	@FunctionalInterface
 	public interface Backup
 	{
 		/**
-		 * Creates the backup of the version about to be replaced.
+		 * Creates a backup of the version about to be replaced when the backup policy requires it.
 		 * @throws IOException if the backup cannot be created and the save must abort
 		 */
 		void create() throws IOException;
@@ -92,22 +92,12 @@ public final class SafeFileWriter
 	 * Unix hard-linked targets are rejected. New POSIX files use default creation permissions;
 	 * new files on ACL-only filesystems inherit the staging directory's owner-only ACL.
 	 *
-	 * @param target  the file to create or replace
-	 * @param content writes the new content
-	 * @throws IOException if the content cannot be written or the target cannot be replaced
-	 */
-	public static void write(Path target, Content content) throws IOException
-	{
-		write(target, content, null);
-	}
-
-	/**
-	 * Serializes staging, backup, and replacement within this JVM. A backup is attempted only
+	 * <p>Serializes staging, backup, and replacement within this JVM. The backup policy runs only
 	 * after the new content has been written successfully; other processes need their own coordination.
 	 *
 	 * @param target the file to create or replace
 	 * @param content supplies the complete new content
-	 * @param backup the backup operation, or {@code null} when no backup is requested
+	 * @param backup the required, non-null backup policy; decides whether a backup is needed
 	 * @throws IOException if staging, backup, or replacement fails
 	 */
 	public static synchronized void write(Path target, Content content, Backup backup) throws IOException
@@ -124,10 +114,7 @@ public final class SafeFileWriter
 				writer.flush();
 				channel.force(true);
 			}
-			if (backup != null)
-			{
-				backup.create();
-			}
+			backup.create();
 			replace(temp, absoluteTarget);
 			stage.committed();
 		}
