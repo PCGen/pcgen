@@ -14,9 +14,13 @@
 package pcgen.system;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.lang.reflect.Proxy;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -25,10 +29,12 @@ import pcgen.facade.core.CharacterFacade;
 import pcgen.facade.util.DefaultReferenceFacade;
 import pcgen.facade.util.event.ListEvent;
 import pcgen.facade.util.event.ListListener;
+import pcgen.gui2.facade.MockUIDelegate;
 import pcgen.gui2.facade.PartyFacadeImpl;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /** Tests the order in which open characters are detached from list listeners and closed. */
 class CharacterManagerTest
@@ -36,6 +42,7 @@ class CharacterManagerTest
 	private final PartyFacadeImpl party = (PartyFacadeImpl) CharacterManager.getCharacters();
 	private final List<String> closed = new ArrayList<>();
 	private ListListener<CharacterFacade> listener;
+	private final File previousPartyFile = party.getFileRef().get();
 
 	@AfterEach
 	void tearDown()
@@ -45,6 +52,40 @@ class CharacterManagerTest
 			party.removeListListener(listener);
 		}
 		party.clearContents();
+		party.setFile(previousPartyFile);
+	}
+
+	@Test
+	void saveParty_should_reportFailureWhenTheFileCannotBeWritten(@TempDir Path dir)
+	{
+		Path target = dir.resolve("missing/party.pcp");
+		party.setFile(target.toFile());
+		List<String> errors = new ArrayList<>();
+		MockUIDelegate delegate = new MockUIDelegate()
+		{
+			@Override
+			public void showErrorMessage(String title, String message)
+			{
+				errors.add(message);
+			}
+		};
+
+		assertFalse(CharacterManager.saveCurrentParty(delegate));
+		assertFalse(Files.exists(target));
+		assertEquals(1, errors.size());
+		assertTrue(errors.getFirst().startsWith(LanguageBundle.getFormattedString("in_saveFailMsg", "party.pcp")));
+		assertTrue(errors.getFirst().contains(target.getParent().toString()),
+			"The save dialog must include the missing directory reported by the filesystem");
+	}
+
+	@Test
+	void saveParty_should_reportSuccessOnlyAfterWriting(@TempDir Path dir)
+	{
+		Path target = dir.resolve("party.pcp");
+		party.setFile(target.toFile());
+
+		assertTrue(CharacterManager.saveCurrentParty(new MockUIDelegate()));
+		assertTrue(Files.isRegularFile(target));
 	}
 
 	/**

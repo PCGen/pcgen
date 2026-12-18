@@ -2445,13 +2445,14 @@ public class CharacterFacadeImpl
 	 * Save the character to disc using its filename. Note this method is not
 	 * part of the CharacterFacade and should only be used by the
 	 * ChracterManager class.
+	 *
+	 * @throws IOException if the file cannot be written; it then keeps its previous content
 	 */
-	public void save()
+	public void save() throws IOException
 	{
 		GameMode mode = dataSet.getGameMode();
 		List<Campaign> campaigns = ListFacades.wrap(dataSet.getCampaigns());
 		(new PCGIOHandler()).write(theCharacter, mode, campaigns, file.get());
-		theCharacter.setDirty(false);
 	}
 
 	@Override

@@ -25,16 +25,13 @@ import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
-import java.io.Writer;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -215,11 +212,15 @@ public final class PCGIOHandler extends IOHandler
      *
      * @param pcToBeWritten the PlayerCharacter to write
      * @param out           the stream to be written to
+     * Writing a stream does not mark the character as saved. The stream is closed on return.
+     *
+     * @throws IOException if writing or closing the stream fails
      * @deprecated The write to a file method should be used in preference as it has safe backup handling.
      */
     @Deprecated
     @Override
     public void write(PlayerCharacter pcToBeWritten, GameMode mode, List<Campaign> campaigns, OutputStream out)
+        throws IOException
     {
         final String pcgString;
         pcgString = (new PCGVer2Creator(pcToBeWritten, mode, campaigns)).createPCGString();
@@ -227,45 +228,31 @@ public final class PCGIOHandler extends IOHandler
         try (BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(out, StandardCharsets.UTF_8)))
         {
             bw.write(pcgString);
-            bw.flush();
-
-            pcToBeWritten.setDirty(false);
-        } catch (IOException ioe)
-        {
-            Logging.errorPrint("Exception in PCGIOHandler::write", ioe);
         }
     }
 
     /**
      * Writes the contents of the given PlayerCharacter to a file. This method also includes
      * safely backing up the original character file, but only once we know we have
-     * successfully exported the character to a string ready for writing. This means that if
-     * the save fails, the file system is untouched.
+     * successfully exported the character and staged its complete content. The file is replaced only once the new
+     * content is completely written, and the character is marked as saved only after that.
      *
      * @param pcToBeWritten the PlayerCharacter to write
      * @param mode          The character's game mode.
      * @param campaigns     The character's sources.
      * @param outFile       The file to write the character to.
+     * @throws IOException if staging, backup, or replacement fails; the target keeps its previous content
      */
+    @Override
     public void write(PlayerCharacter pcToBeWritten, GameMode mode, List<Campaign> campaigns, File outFile)
+        throws IOException
     {
         final String pcgString;
         pcgString = (new PCGVer2Creator(pcToBeWritten, mode, campaigns)).createPCGString();
 
-        // Do backup now that we have the character ready to save
-        createBackupForFile(outFile);
-
-        // Now save the character
-
-        try (FileWriter fileWriter = new FileWriter(outFile, StandardCharsets.UTF_8);
-             Writer bw = new BufferedWriter(fileWriter))
-        {
-            pcToBeWritten.setDirty(false);
-            bw.write(pcgString);
-        } catch (IOException ioe)
-        {
-            Logging.errorPrint("Exception in PCGIOHandler::write", ioe);
-        }
+        SafeFileWriter.write(outFile.toPath(), writer -> writer.write(pcgString),
+            () -> createBackupForFile(outFile));
+        pcToBeWritten.setDirty(false);
     }
 
     /*
@@ -512,21 +499,23 @@ public final class PCGIOHandler extends IOHandler
         return fileList;
     }
 
-    public static void write(File partyFile, List<File> characterFiles)
+    /**
+     * Saves a party's character filenames with the configured backup policy.
+     *
+     * @param partyFile the party file to create or replace
+     * @param characterFiles the ordered character files in the party
+     * @throws IOException if staging, backup, or replacement fails
+     */
+    public static void write(File partyFile, List<File> characterFiles) throws IOException
     {
         String versionLine = "VERSION:" + PCGenPropBundle.getVersionNumber();
         String[] files = new String[characterFiles.size()];
         Arrays.setAll(files, i -> FileHelper.findRelativePath(partyFile, characterFiles.get(i)));
         String filesLine = StringUtils.join(files, ',');
-        try
-        {
-            // Same line ending as .pcg files, so party files are identical on every OS.
-            String eol = IOConstants.LINE_SEP;
-            Files.writeString(partyFile.toPath(), versionLine + eol + filesLine + eol, StandardCharsets.UTF_8);
-        } catch (IOException ex)
-        {
-            Logging.errorPrint("Could not save the party file: " + partyFile.getAbsolutePath(), ex);
-        }
+        // Same line ending as .pcg files, so party files are identical on every OS.
+        String eol = IOConstants.LINE_SEP;
+        SafeFileWriter.write(partyFile.toPath(), writer -> writer.write(versionLine + eol + filesLine + eol),
+            () -> createBackupForFile(partyFile));
     }
 
     /**

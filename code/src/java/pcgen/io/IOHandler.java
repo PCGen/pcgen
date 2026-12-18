@@ -21,10 +21,11 @@ package pcgen.io;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
 import java.util.List;
 
 import pcgen.core.Campaign;
@@ -113,39 +114,36 @@ public abstract class IOHandler
 			throws FileNotFoundException, IOException
 		
 	{
-		try (OutputStream out = new FileOutputStream(filename))
-		{
-			File outFile = new File(filename);
-			createBackupForFile(outFile);
-			write(aPC, mode, campaigns, out);
-		}
+		write(aPC, mode, campaigns, new File(filename));
 	}
 
 	/**
-	 * Create a backup of the specified file, but only if backups are enabled, 
-	 * the file exists and the file is not empty.
+	 * Copy the specified file to the backup folder, but only if backups are enabled,
+	 * the file exists and the file is not empty. The file itself stays in place.
+	 * A backup failure aborts the save rather than discarding the only previous version.
 	 *  
 	 * @param outFile The file to be backed up.
+	 * @throws IOException if the configured backup cannot be created
 	 */
-	public void createBackupForFile(File outFile)
+	public static void createBackupForFile(File outFile) throws IOException
 	{
 		// Make a backup of the old file, if it exists and isn't empty
-		if (PCGenSettings.getCreatePcgBackup() && outFile.exists() && outFile.length() > 0)
+		if (PCGenSettings.getCreatePcgBackup() && outFile.length() > 0)
 		{
-			String file = outFile.getName();
 			String backupPcgPath = PCGenSettings.getBackupPcgDir();
 			if (backupPcgPath == null || backupPcgPath.isEmpty())
 			{
-				backupPcgPath = outFile.getParent();
+				backupPcgPath = outFile.getAbsoluteFile().getParent();
 			}
-			final String BAK_PREFIX = ".bak"; //$NON-NLS-1$
-			File bakFile = new File(backupPcgPath, file + BAK_PREFIX);
-
-			if (bakFile.exists() && outFile.exists() && outFile.length() > 0)
+			try
 			{
-				bakFile.delete();
+				SafeFileWriter.backup(outFile.toPath(), Path.of(backupPcgPath));
 			}
-			outFile.renameTo(bakFile);
+			catch (IOException | InvalidPathException e)
+			{
+				throw new IOException("Could not create the required backup. Check the backup folder in Preferences. "
+					+ e.getLocalizedMessage(), e);
+			}
 		}
 	}
 
@@ -172,5 +170,18 @@ public abstract class IOHandler
 	 * @param aPC   the PlayerCharacter to write
 	 * @param out   the stream to be written to
 	 */
-	protected abstract void write(PlayerCharacter aPC, GameMode mode, List<Campaign> campaigns, OutputStream out);
+	protected abstract void write(PlayerCharacter aPC, GameMode mode, List<Campaign> campaigns, OutputStream out)
+		throws IOException;
+
+	/**
+	 * Saves a character to a file and marks it saved only after replacement succeeds.
+	 *
+	 * @param aPC the character to save
+	 * @param mode the character's game mode
+	 * @param campaigns the character's sources
+	 * @param file the destination file
+	 * @throws IOException if the file cannot be saved
+	 */
+	public abstract void write(PlayerCharacter aPC, GameMode mode, List<Campaign> campaigns, File file)
+		throws IOException;
 }

@@ -18,6 +18,7 @@
 package pcgen.system;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -414,10 +415,11 @@ public final class CharacterManager
 			{
 				characterFacade.save();
 			}
-			catch (final NullPointerException e)
+			catch (final IOException | RuntimeException e)
 			{
-				Logging.errorPrint("Could not save " + character.getNameRef().get(), e);
-				delegate.showErrorMessage(Constants.APPLICATION_NAME, "Could not save " + character.getNameRef().get());
+				Logging.errorPrint("Could not save " + character.getNameRef().get(), e); //$NON-NLS-1$
+				delegate.showErrorMessage(Constants.APPLICATION_NAME,
+					saveFailureMessage(file, e));
 				return false;
 			}
 		}
@@ -432,16 +434,36 @@ public final class CharacterManager
 		return true;
 	}
 
-	public static boolean saveCurrentParty()
+	/**
+	 * Saves the current party to the filename already selected by its UI host and reports failures.
+	 *
+	 * @param delegate displays save errors
+	 * @return whether the party was saved
+	 */
+	public static boolean saveCurrentParty(UIDelegate delegate)
 	{
 		File file = CHARACTERS.getFileRef().get();
-		if (file == null)
+		Logging.log(Logging.INFO, "Saving party " + file.getAbsolutePath()); //$NON-NLS-1$
+		try
 		{
+			CHARACTERS.save();
+			return true;
+		}
+		catch (IOException | RuntimeException e)
+		{
+			Logging.errorPrint("Could not save party " + file, e);
+			delegate.showErrorMessage(Constants.APPLICATION_NAME,
+				saveFailureMessage(file, e));
 			return false;
 		}
-		Logging.log(Logging.INFO, "Saving party " + file.getAbsolutePath()); //$NON-NLS-1$
-		CHARACTERS.save();
-		return true;
+	}
+
+	/** Adds the reported cause to the localized save failure when the exception supplies one. */
+	private static String saveFailureMessage(File file, Exception failure)
+	{
+		String message = LanguageBundle.getFormattedString("in_saveFailMsg", file.getName()); //$NON-NLS-1$
+		String reason = failure.getLocalizedMessage();
+		return StringUtils.isBlank(reason) ? message : message + "\n\n" + reason;
 	}
 
 	/**

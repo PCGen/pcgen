@@ -20,6 +20,7 @@ package pcgen.gui2.facade;
 
 import java.io.BufferedWriter;
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -64,7 +65,11 @@ public class PartyFacadeImpl extends DefaultListFacade<CharacterFacade> implemen
 		fileRef.set(file);
 	}
 
-	public void save()
+	/**
+	 * Saves the party to its selected file.
+	 * @throws IOException if the party or its required backup cannot be written
+	 */
+	public void save() throws IOException
 	{
 		File partyFile = fileRef.get();
 		List<File> characterFiles = new ArrayList<>();
