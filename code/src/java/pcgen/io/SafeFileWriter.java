@@ -41,10 +41,12 @@ import pcgen.util.Logging;
  * on POSIX filesystems afterward. Java does not provide portable directory synchronization on
  * Windows, or guarantees for network storage and cloud synchronization.
  *
- * <p>Metadata preservation and staging-directory access restrictions use only Java NIO attribute
- * views. The macOS provider does not expose ACLs: original file ACLs may be lost on replacement,
- * and inherited directory ACLs cannot be inspected or removed. Owner-only directory permissions
- * therefore do not guarantee private staging on every platform.
+ * <p>Metadata such as tags is retained where Java NIO's copy provider supports it. Writing the
+ * staged content sets its last-modified time; creation time is left to the provider. Access
+ * restrictions use only Java NIO attribute views. The macOS provider does not expose ACLs:
+ * original file ACLs may be lost on replacement, and inherited directory ACLs cannot be inspected
+ * or removed. Owner-only directory permissions therefore do not guarantee private staging on
+ * every platform.
  *
  * <p>Cleanup failures are suppressed onto the save exception, or logged if replacement already
  * succeeded. Process termination can leave a staging directory. Independent processes

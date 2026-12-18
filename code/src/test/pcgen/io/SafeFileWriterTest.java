@@ -34,8 +34,6 @@ import java.nio.file.attribute.AclEntry;
 import java.nio.file.attribute.AclEntryPermission;
 import java.nio.file.attribute.AclEntryType;
 import java.nio.file.attribute.AclFileAttributeView;
-import java.nio.file.attribute.BasicFileAttributeView;
-import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileTime;
 import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
@@ -310,7 +308,7 @@ class SafeFileWriterTest
 	}
 
 	@Test
-	void write_should_preserveExtendedAttributes() throws IOException
+	void writeAndBackup_should_preserveExtendedAttributes() throws IOException
 	{
 		assumeTrue(Files.getFileStore(dir).supportsFileAttributeView("user"));
 		Path target = Files.writeString(dir.resolve("hero.pcg"), "old");
@@ -318,26 +316,28 @@ class SafeFileWriterTest
 		Files.getFileAttributeView(target, UserDefinedFileAttributeView.class)
 			.write("pcgen.test", ByteBuffer.wrap(attribute));
 
-		SafeFileWriter.write(target, writer -> writer.write("new"));
+		SafeFileWriter.write(target, writer -> writer.write("new"), () -> SafeFileWriter.backup(target, dir));
 
-		UserDefinedFileAttributeView view = Files.getFileAttributeView(target, UserDefinedFileAttributeView.class);
-		ByteBuffer actual = ByteBuffer.allocate(view.size("pcgen.test"));
-		view.read("pcgen.test", actual);
-		assertArrayEquals(attribute, actual.array());
+		for (Path saved : List.of(target, dir.resolve("hero.pcg.bak")))
+		{
+			UserDefinedFileAttributeView view = Files.getFileAttributeView(saved, UserDefinedFileAttributeView.class);
+			ByteBuffer actual = ByteBuffer.allocate(view.size("pcgen.test"));
+			view.read("pcgen.test", actual);
+			assertArrayEquals(attribute, actual.array(), saved.toString());
+		}
 	}
 
 	@Test
-	void write_should_preserveCreationTimeWhereSupported() throws IOException
+	void write_should_updateModificationTime() throws IOException
 	{
 		Path target = Files.writeString(dir.resolve("hero.pcg"), "old");
-		FileTime creation = FileTime.fromMillis(946684800000L);
-		Files.getFileAttributeView(target, BasicFileAttributeView.class).setTimes(null, null, creation);
-		assumeTrue(creation.equals(Files.readAttributes(target, BasicFileAttributes.class).creationTime()),
-			"Requires a filesystem that supports setting creation time");
+		FileTime previousSave = FileTime.fromMillis(946684800000L);
+		Files.setLastModifiedTime(target, previousSave);
 
 		SafeFileWriter.write(target, writer -> writer.write("new"));
 
-		assertEquals(creation, Files.readAttributes(target, BasicFileAttributes.class).creationTime());
+		assertTrue(Files.getLastModifiedTime(target).compareTo(previousSave) > 0);
+		assertEquals("new", Files.readString(target));
 	}
 
 	@Test
@@ -442,22 +442,16 @@ class SafeFileWriterTest
 	}
 
 	@Test
-	void backup_should_preserveCreationAndModificationTimesWhereSupported() throws IOException
+	void backup_should_preserveModificationTime() throws IOException
 	{
 		Path target = Files.writeString(dir.resolve("hero.pcg"), "current");
 		Files.writeString(dir.resolve("hero.pcg.bak"), "previous backup");
-		FileTime creation = FileTime.fromMillis(946684800000L);
 		FileTime modified = FileTime.fromMillis(1262304000000L);
-		Files.getFileAttributeView(target, BasicFileAttributeView.class).setTimes(modified, null, creation);
-		assumeTrue(creation.equals(Files.readAttributes(target, BasicFileAttributes.class).creationTime()),
-			"Requires a filesystem that supports setting creation time");
+		Files.setLastModifiedTime(target, modified);
 
 		Path backup = SafeFileWriter.backup(target, dir);
 
-		BasicFileAttributes attributes = Files.readAttributes(backup, BasicFileAttributes.class);
-		assertEquals(creation, attributes.creationTime());
-		assertEquals(modified, attributes.lastModifiedTime());
-		assertEquals(creation, Files.readAttributes(target, BasicFileAttributes.class).creationTime());
+		assertEquals(modified, Files.getLastModifiedTime(backup));
 		assertEquals(modified, Files.getLastModifiedTime(target));
 		assertEquals("current", Files.readString(backup));
 		assertEquals("current", Files.readString(target));

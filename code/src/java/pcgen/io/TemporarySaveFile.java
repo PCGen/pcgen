@@ -24,6 +24,7 @@ import java.nio.file.attribute.AclEntry;
 import java.nio.file.attribute.AclEntryFlag;
 import java.nio.file.attribute.AclEntryPermission;
 import java.nio.file.attribute.AclEntryType;
+import java.nio.file.attribute.AclFileAttributeView;
 import java.nio.file.attribute.FileAttribute;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.EnumSet;
@@ -81,7 +82,7 @@ final class TemporarySaveFile implements AutoCloseable
 		TemporarySaveFile stage = new TemporarySaveFile(Files.createTempDirectory(parent, ".pcgen-save-", access));
 		try
 		{
-			FileMetadata.restrictDirectory(stage.directory);
+			stage.restrictDirectory();
 			return stage;
 		}
 		catch (IOException | RuntimeException | Error e)
@@ -95,6 +96,23 @@ final class TemporarySaveFile implements AutoCloseable
 				e.addSuppressed(cleanupFailure);
 			}
 			throw e;
+		}
+	}
+
+	/** Restricts the staging directory's ACL where Java NIO exposes it. */
+	private void restrictDirectory() throws IOException
+	{
+		AclFileAttributeView view = Files.getFileAttributeView(directory, AclFileAttributeView.class);
+		if (view != null)
+		{
+			List<AclEntry> acl = List.of(AclEntry.newBuilder().setType(AclEntryType.ALLOW)
+				.setPrincipal(view.getOwner()).setPermissions(EnumSet.allOf(AclEntryPermission.class))
+				.setFlags(AclEntryFlag.DIRECTORY_INHERIT, AclEntryFlag.FILE_INHERIT).build());
+			view.setAcl(acl);
+			if (!view.getAcl().equals(acl))
+			{
+				throw new IOException("Could not restrict access to the temporary save directory");
+			}
 		}
 	}
 

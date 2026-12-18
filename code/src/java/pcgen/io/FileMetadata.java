@@ -21,16 +21,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.nio.file.attribute.AclEntry;
-import java.nio.file.attribute.AclEntryFlag;
-import java.nio.file.attribute.AclEntryPermission;
-import java.nio.file.attribute.AclEntryType;
 import java.nio.file.attribute.AclFileAttributeView;
-import java.nio.file.attribute.BasicFileAttributes;
-import java.nio.file.attribute.FileTime;
 import java.nio.file.attribute.PosixFileAttributes;
-import java.util.EnumSet;
-import java.util.List;
 
 /** Copies save content and checks file attributes exposed by the Java NIO provider. */
 final class FileMetadata
@@ -39,36 +31,11 @@ final class FileMetadata
 	{
 	}
 
-	/** Copies to an unused staging path with the metadata supported by the Java NIO provider. */
+	/** Copies to an unused staging path, retaining provider-supported metadata such as tags and permissions. */
 	static void copy(Path source, Path destination) throws IOException
 	{
 		Files.copy(source, destination, StandardCopyOption.COPY_ATTRIBUTES);
-		copyCreationTime(source, destination);
 		verifyAccess(source, destination);
-	}
-
-	/** Preserves creation time explicitly because the platform's copy operation may omit it. */
-	private static void copyCreationTime(Path source, Path destination) throws IOException
-	{
-		FileTime creationTime = Files.readAttributes(source, BasicFileAttributes.class).creationTime();
-		Files.setAttribute(destination, "basic:creationTime", creationTime);
-	}
-
-	/** Restricts directory ACLs where Java NIO exposes them. */
-	static void restrictDirectory(Path directory) throws IOException
-	{
-		AclFileAttributeView view = Files.getFileAttributeView(directory, AclFileAttributeView.class);
-		if (view != null)
-		{
-			List<AclEntry> acl = List.of(AclEntry.newBuilder().setType(AclEntryType.ALLOW)
-				.setPrincipal(view.getOwner()).setPermissions(EnumSet.allOf(AclEntryPermission.class))
-				.setFlags(AclEntryFlag.DIRECTORY_INHERIT, AclEntryFlag.FILE_INHERIT).build());
-			view.setAcl(acl);
-			if (!view.getAcl().equals(acl))
-			{
-				throw new IOException("Could not restrict access to the temporary save directory");
-			}
-		}
 	}
 
 	/** Rejects copies whose provider silently omitted ownership or access rules exposed by Java NIO. */
