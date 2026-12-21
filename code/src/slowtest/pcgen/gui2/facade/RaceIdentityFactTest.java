@@ -51,8 +51,9 @@ import org.junit.jupiter.params.provider.CsvSource;
  * "Race ~ X" template, which each race's racial traits ability must apply. Uses the real
  * Pathfinder data.
  * <p>
- * Regression: half-orcs were never given "Race ~ Half-Orc", so every IsHalfOrc requirement
- * failed for them.
+ * Regression: half-orcs were never given "Race ~ Half-Orc", and half-elves had no
+ * "Race ~ Half-Elf" template at all, so every IsHalfOrc / IsHalfElf requirement failed
+ * for them.
  */
 class RaceIdentityFactTest
 {
@@ -98,6 +99,8 @@ class RaceIdentityFactTest
 		"Half-Orc, IsHalfOrc, true",
 		"Human, IsHalfOrc, false",
 		"Human, IsHuman, true",
+		"Half-Elf, IsHalfElf, true",
+		"Human, IsHalfElf, false",
 	})
 	void raceIdentityFact(String raceKey, String fact, boolean expected) throws Exception
 	{
