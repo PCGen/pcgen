@@ -22,5 +22,6 @@ ABILITYCATEGORY:halfelf_abilitycategories.lst
 BIOSET:halfelf_biosettings.lst
 RACE:halfelf_races.lst
 
+TEMPLATE:halfelf_templates.lst
 TEMPLATE:../elf/elf_templates.lst
 TEMPLATE:../human/human_templates.lst
